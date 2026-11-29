@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsEmail, IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export enum StaffRoleDto {
   ADMIN = 'ADMIN',
@@ -32,6 +32,7 @@ export class StaffIdParamDto {
 export class CreateStaffDto {
   @IsString() @MaxLength(32) mobile: string;
   @IsString() @MinLength(2) @MaxLength(80) displayName: string;
+  @IsOptional() @IsEmail() @MaxLength(160) email?: string;
   @IsString() @MinLength(10) @MaxLength(128) password: string;
   @IsEnum(StaffRoleDto) role: StaffRoleDto;
 }

@@ -50,6 +50,6 @@ async function mutate(path: string, method: "POST" | "PATCH", body: unknown) {
   return value;
 }
 
-export const createStaff = (body: { mobile: string; displayName: string; password: string; role: StaffRole }) => mutate("", "POST", body);
+export const createStaff = (body: { mobile: string; displayName: string; email?: string; password: string; role: StaffRole }) => mutate("", "POST", body);
 export const changeStaffRole = (id: string, role: StaffRole, expectedVersion: number) => mutate(`/${encodeURIComponent(id)}/role`, "PATCH", { role, expectedVersion });
 export const changeStaffStatus = (id: string, status: StaffStatus, expectedVersion: number) => mutate(`/${encodeURIComponent(id)}/status`, "PATCH", { status, expectedVersion });

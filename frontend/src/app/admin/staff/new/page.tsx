@@ -88,6 +88,17 @@ export default async function NewStaffPage({
             helpText="حداقل ۱۰ نویسه"
           />
         </AdminFormRow>
+        <AdminFormRow>
+          <Input
+            label="ایمیل (اختیاری — برای ورود به پنل استراپی)"
+            name="email"
+            type="email"
+            maxLength={160}
+            dir="ltr"
+            autoComplete="off"
+            helpText="برای مدیر و اپراتور محتوا حساب استراپی با همین ایمیل و رمز ساخته می‌شود؛ در صورت خالی‌ماندن از شماره موبایل استفاده می‌شود."
+          />
+        </AdminFormRow>
       </AdminForm>
     </AdminPage>
   );

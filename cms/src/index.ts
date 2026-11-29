@@ -105,8 +105,8 @@ export default {
         });
 
         if (superAdminRole) {
-          const defaultPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD || 'Toranj@Admin2026';
-          const defaultEmail = 'admin@toranjplastic.com';
+          const defaultPassword = process.env.STRAPI_ADMIN_PASSWORD || process.env.BOOTSTRAP_ADMIN_PASSWORD || 'Toranj@Admin2026';
+          const defaultEmail = process.env.STRAPI_ADMIN_EMAIL || 'admin@toranjplastic.com';
           const hashedPassword = await strapi.service('admin::auth').hashPassword(defaultPassword);
 
           await strapi.db.query('admin::user').create({

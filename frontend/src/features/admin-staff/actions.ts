@@ -5,7 +5,8 @@ import type { StaffRole, StaffStatus } from "./types";
 
 const errorCode = (error: unknown) => error instanceof StaffApiError ? error.code : "failed";
 export async function createStaffAction(form: FormData) {
-  try { await createStaff({ mobile: String(form.get("mobile") ?? ""), displayName: String(form.get("displayName") ?? ""), password: String(form.get("password") ?? ""), role: String(form.get("role") ?? "") as StaffRole }); }
+  const email = String(form.get("email") ?? "").trim();
+  try { await createStaff({ mobile: String(form.get("mobile") ?? ""), displayName: String(form.get("displayName") ?? ""), ...(email ? { email } : {}), password: String(form.get("password") ?? ""), role: String(form.get("role") ?? "") as StaffRole }); }
   catch (error) { redirect(`/admin/staff/new?error=${encodeURIComponent(errorCode(error))}`); }
   redirect("/admin/staff?success=created");
 }

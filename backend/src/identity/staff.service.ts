@@ -8,9 +8,13 @@ import type { CreateStaffDto, StaffListQueryDto } from './dto/staff.dto.js';
 
 const staffRoles = ['ADMIN', 'SALES', 'OPERATOR'] as const;
 const staffSelect = {
-  id: true, mobile: true, displayName: true, role: true, status: true, version: true,
+  id: true, mobile: true, email: true, displayName: true, role: true, status: true, version: true,
   createdAt: true, updatedAt: true, lastLoginAt: true,
 } satisfies Prisma.UserSelect;
+
+function fallbackStaffEmail(mobile: string): string {
+  return `${mobile.replace(/[^0-9]/g, '')}@staff.toranjplastic.ir`;
+}
 
 const conflict = (code: string, message: string) => new ConflictException({ code, message });
 
@@ -46,13 +50,27 @@ export class StaffService {
 
   async create(input: CreateStaffDto, actorId: string) {
     const mobile = normalizeIranianMobile(input.mobile);
+    const email = input.email?.trim().toLowerCase() || undefined;
     const passwordHash = await hashPassword(input.password);
     try {
-      return await this.prisma.$transaction(async (transaction) => {
-        const user = await transaction.user.create({ data: { mobile, displayName: input.displayName.trim(), role: input.role, status: 'ACTIVE', password: { create: { passwordHash } } }, select: staffSelect });
+      const created = await this.prisma.$transaction(async (transaction) => {
+        const user = await transaction.user.create({
+          data: { mobile, ...(email ? { email } : {}), displayName: input.displayName.trim(), role: input.role, status: 'ACTIVE', password: { create: { passwordHash } } },
+          select: staffSelect,
+        });
         await recordAuditEvent(transaction, 'STAFF_CREATED', actorId, { targetUserId: user.id, role: user.role, version: user.version });
         return user;
       });
+      if (created.role === 'ADMIN' || created.role === 'OPERATOR') {
+        await this.syncStrapiStaff({
+          email: created.email ?? fallbackStaffEmail(created.mobile),
+          displayName: created.displayName,
+          password: input.password,
+          role: created.role,
+          status: created.status,
+        });
+      }
+      return created;
     } catch (error) {
       if (typeof error === 'object' && error && 'code' in error && error.code === 'P2002') throw conflict('STAFF_ACCOUNT_CONFLICT', 'امکان ایجاد حساب با اطلاعات واردشده وجود ندارد.');
       throw error;
@@ -69,7 +87,7 @@ export class StaffService {
 
   private async mutate(id: string, change: { role?: UserRole; status?: AccountStatus }, expectedVersion: number, actorId: string, action: string) {
     if (id === actorId) throw new ForbiddenException({ code: 'STAFF_SELF_CHANGE_FORBIDDEN', message: 'تغییر نقش یا وضعیت حساب جاری مجاز نیست.' });
-    return this.prisma.$transaction(async (transaction) => {
+    const updated = await this.prisma.$transaction(async (transaction) => {
       await transaction.$executeRawUnsafe('SELECT pg_advisory_xact_lock($1)', 20261015);
       const current = await transaction.user.findUnique({ where: { id }, select: staffSelect });
       if (!current || current.role === 'CUSTOMER') throw new NotFoundException('کارمند پیدا نشد.');
@@ -81,14 +99,47 @@ export class StaffService {
       const updatedCount = await transaction.user.updateMany({ where: { id, version: expectedVersion }, data: { ...change, version: { increment: 1 } } });
       if (updatedCount.count !== 1) throw conflict('STAFF_VERSION_CONFLICT', 'اطلاعات این کارمند تغییر کرده است.');
       await transaction.authSession.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
-      const updated = await transaction.user.findUniqueOrThrow({ where: { id }, select: staffSelect });
+      const row = await transaction.user.findUniqueOrThrow({ where: { id }, select: staffSelect });
       await recordAuditEvent(transaction, action, actorId, {
         targetUserId: id,
-        ...(change.role ? { previousRole: current.role, nextRole: updated.role } : {}),
-        ...(change.status ? { previousStatus: current.status, nextStatus: updated.status } : {}),
-        version: updated.version,
+        ...(change.role ? { previousRole: current.role, nextRole: row.role } : {}),
+        ...(change.status ? { previousStatus: current.status, nextStatus: row.status } : {}),
+        version: row.version,
       });
-      return updated;
+      return row;
     });
+    await this.syncStrapiStaff({
+      email: updated.email ?? fallbackStaffEmail(updated.mobile),
+      displayName: updated.displayName,
+      role: updated.role,
+      status: updated.status,
+    });
+    return updated;
+  }
+
+  private async syncStrapiStaff(payload: {
+    email: string;
+    displayName: string;
+    password?: string;
+    role: UserRole;
+    status: AccountStatus;
+  }): Promise<void> {
+    const strapiUrl = process.env.STRAPI_API_URL?.trim().replace(/\/+$/, '');
+    const secret = process.env.STRAPI_SYNC_SECRET || process.env.STRAPI_REVALIDATE_SECRET;
+    if (!strapiUrl || !secret) return;
+    try {
+      await fetch(`${strapiUrl}/api/staff-sync`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-internal-secret': secret,
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(5000),
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      process.stderr.write(`Strapi staff sync warning: ${message}\n`);
+    }
   }
 }
