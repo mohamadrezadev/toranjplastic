@@ -16,12 +16,19 @@ function isContentStatus(value: string | undefined): value is ContentStatus {
   return value !== undefined && (statuses as string[]).includes(value);
 }
 
+function resolveStrapiAdminUrl(): string {
+  const configured = (process.env.STRAPI_ADMIN_URL ?? process.env.NEXT_PUBLIC_STRAPI_ADMIN_URL ?? "").trim().replace(/\/+$/, "");
+  if (!configured) return "http://localhost:1337/admin";
+  return configured.endsWith("/admin") ? configured : `${configured}/admin`;
+}
+
 export default async function AdminArticlesPage({ searchParams }: { searchParams: Promise<{ page?: string; status?: string }> }) {
   const params = await searchParams;
   const page = Number(params.page ?? "1") || 1;
   const status = isContentStatus(params.status) ? params.status : undefined;
   const result = await listArticles({ page, status });
   const query = status ? `&status=${status}` : "";
+  const strapiAdminUrl = resolveStrapiAdminUrl();
 
   return (
     <AdminListPage
@@ -38,7 +45,7 @@ export default async function AdminArticlesPage({ searchParams }: { searchParams
               <Text as="p" weight="bold" color="inherit">سامانه مدیریت تخصصی محتوا و مقالات (Strapi CMS)</Text>
               <Text as="p" type="supporting" color="secondary">مقالات دانشنامه عمومی با سامانه Strapi مدیریت و منتشر می‌شوند. برای ایجاد و ویرایش پیشرفته، مستقیماً وارد پنل شوید.</Text>
             </VStack>
-            <Button href="http://localhost:1337/admin" target="_blank" rel="noreferrer" variant="secondary">ورود مستقیم به پنل استرپی (Strapi) ↗</Button>
+            <Button href={strapiAdminUrl} target="_blank" rel="noreferrer" variant="secondary">ورود مستقیم به پنل استرپی (Strapi) ↗</Button>
           </HStack>
         </Card>
       }
