@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
+import { Heading } from '@astryxdesign/core/Heading';
 import { TableCell, TableRow } from '@astryxdesign/core/Table';
-import { AdminFieldset, AdminListPage } from '@/components/admin/AdminContent';
+import { AdminListPage } from '@/components/admin/AdminContent';
 import { AdminSubmitButton } from '@/components/admin/AdminSubmitButton';
 import { Alert } from '@/components/feedback';
 import { Input, Select, StatusBadge, type StatusBadgeTone } from '@/components/ui';
 import { deleteMediaAction, listMedia, uploadMediaAction, type MediaAssetStatus } from '@/features/admin-media';
+import { MediaLibraryUploadForm } from './MediaLibraryUploadForm';
+import styles from './MediaLibrary.module.css';
 
 export const metadata: Metadata = { title: 'کتابخانه رسانه', robots: { index: false, follow: false } };
 export const instant = false;
@@ -53,14 +56,49 @@ export default async function AdminMediaPage({ searchParams }: {
         {params.uploaded ? <Alert variant="success" title="رسانه با موفقیت بارگذاری و پردازش شد." /> : null}
         {params.deleted ? <Alert variant="success" title="رسانه حذف شد." /> : null}
       </>}
-      intro={
-        <form action={uploadMediaAction} aria-label="بارگذاری تصویر">
-          <AdminFieldset legend={<>بارگذاری تصویر</>}>
-            <Input label="فایل JPEG، PNG یا WebP" name="file" type="file" accept="image/jpeg,image/png,image/webp" required />
-            <Input label="متن جایگزین پیش‌فرض" name="defaultAlt" required maxLength={300} />
-            <div><AdminSubmitButton pendingText="در حال بارگذاری و پردازش…">بارگذاری</AdminSubmitButton></div>
-          </AdminFieldset>
-        </form>
+      intro={<MediaLibraryUploadForm action={uploadMediaAction} />}
+      before={
+        result.items.length > 0 ? (
+          <section className={styles.gallerySection} aria-label="گالری تصاویر بارگذاری‌شده">
+            <Heading level={2} color="inherit">گالری تصاویر</Heading>
+            <div className={styles.galleryGrid}>
+              {result.items.map((asset) => {
+                const detailHref = `/api/admin-media/${encodeURIComponent(asset.id)}/preview?variant=detail`;
+                const thumbSrc = `/api/admin-media/${encodeURIComponent(asset.id)}/preview?variant=thumb`;
+                return (
+                  <article key={asset.id} className={styles.galleryCard}>
+                    {asset.status === 'READY' ? (
+                      <a href={detailHref} target="_blank" rel="noreferrer" className={styles.galleryThumbLink} title="مشاهده تصویر کامل">
+                        <img src={thumbSrc} alt={asset.defaultAlt ?? ''} className={styles.galleryThumb} />
+                      </a>
+                    ) : (
+                      <div className={styles.galleryThumbLink}>
+                        <span className={styles.galleryPlaceholder}>{statusLabels[asset.status]}</span>
+                      </div>
+                    )}
+                    <div className={styles.galleryBody}>
+                      <span className={styles.galleryAlt}>{asset.defaultAlt ?? 'بدون متن جایگزین'}</span>
+                      <div className={styles.galleryMeta}>
+                        <StatusBadge label={statusLabels[asset.status]} tone={statusTones[asset.status]} />
+                        <span dir="ltr">
+                          {asset.sourceWidth && asset.sourceHeight ? `${asset.sourceWidth} × ${asset.sourceHeight}` : '—'}
+                        </span>
+                      </div>
+                      <div className={styles.galleryActions}>
+                        <span>{asset.referenceCount.toLocaleString('fa-IR')} استفاده</span>
+                        {asset.referenceCount === 0 ? (
+                          <form action={deleteMediaAction.bind(null, asset.id)}>
+                            <AdminSubmitButton variant="danger" pendingText="در حال حذف…">حذف</AdminSubmitButton>
+                          </form>
+                        ) : null}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ) : null
       }
       filters={<>
         <Input label="جست‌وجوی متن جایگزین" name="search" defaultValue={search ?? ''} maxLength={100} />
@@ -83,14 +121,7 @@ export default async function AdminMediaPage({ searchParams }: {
                 <img
                   src={`/api/admin-media/${encodeURIComponent(asset.id)}/preview?variant=thumb`}
                   alt={asset.defaultAlt ?? ''}
-                  style={{
-                    width: '3.5rem',
-                    height: '3.5rem',
-                    objectFit: 'cover',
-                    borderRadius: 'var(--radius-sm)',
-                    display: 'block',
-                    background: 'var(--color-surface-subtle)',
-                  }}
+                  className={styles.tableThumb}
                 />
               </a>
             ) : (

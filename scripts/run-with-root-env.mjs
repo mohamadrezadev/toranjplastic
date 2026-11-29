@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 
@@ -9,7 +9,7 @@ if (!script) {
 }
 
 const envPath = fileURLToPath(new URL('../.env', import.meta.url));
-const rootEnvironment = parseEnv(readFileSync(envPath, 'utf8'));
+const rootEnvironment = existsSync(envPath) ? parseEnv(readFileSync(envPath, 'utf8')) : {};
 const packageManagerCli = process.env.npm_execpath;
 if (!packageManagerCli) {
   throw new Error('Run this command through pnpm so npm_execpath is available.');
