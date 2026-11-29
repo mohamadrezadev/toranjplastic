@@ -8,7 +8,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { AdminHeader, AdminPagination, AdminSection, AdminStat } from "@/components/admin/AdminContent";
 import { EmptyState } from "@/components/feedback";
-import { Button, Input, Select, StatusBadge } from "@/components/ui";
+import { Button, Input, JalaliDateInput, Select, StatusBadge } from "@/components/ui";
 import { inquiryStatusTone } from "@/components/account/inquiry-labels";
 import { getAdminInquirySummary, inquiryStatusLabels, inquiryStatuses, inquiryTypeLabels, inquiryTypes, listAdminAssignees, listAdminInquiries } from "@/features/admin-inquiries";
 import styles from "./Inquiry.module.css";
@@ -81,8 +81,8 @@ export default async function AdminInquiriesPage({ searchParams }: { searchParam
                 <option value="unassigned">بدون مسئول</option>
                 {assignees.map((item) => <option key={item.id} value={item.id}>{item.displayName}</option>)}
               </Select>
-              <Input label="از تاریخ" name="from" type="date" defaultValue={params.from ?? ""} />
-              <Input label="تا قبل از تاریخ" name="to" type="date" defaultValue={params.to ?? ""} />
+              <JalaliDateInput label="از تاریخ" name="from" defaultValue={params.from ?? ""} />
+              <JalaliDateInput label="تا قبل از تاریخ" name="to" defaultValue={params.to ?? ""} />
             </Grid>
             <HStack gap={2} wrap="wrap" className={styles.filterActions}>
               <Button type="submit">اعمال فیلتر</Button>

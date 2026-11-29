@@ -8,7 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminFieldset } from "@/components/admin/AdminContent";
 import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
-import { Button, Input, Textarea } from "@/components/ui";
+import { Button, Input, JalaliDateInput, Textarea } from "@/components/ui";
 import { quotationIsoToTehranLocal } from "@/lib/quotation-date";
 import type { Quotation, QuotationItem } from "./types";
 import styles from "./Quotation.module.css";
@@ -244,15 +244,14 @@ export function QuotationEditor({
         </Card>
 
         <VStack gap={3}>
-          <Input
-            type="datetime-local"
+          <JalaliDateInput
+            withTime
             label="اعتبار تا"
             name="validUntil"
             defaultValue={
               draft ? quotationIsoToTehranLocal(draft.validUntil) : ""
             }
-            helpText="تاریخ و ساعت براساس منطقه زمانی ایران ثبت می‌شود."
-            dir="ltr"
+            helpText="تاریخ شمسی و ساعت براساس منطقه زمانی ایران ثبت می‌شود."
             required
           />
           <Textarea
