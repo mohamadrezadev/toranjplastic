@@ -12,6 +12,7 @@ import NextLink from "next/link";
 import { Children, type ReactNode } from "react";
 import { Button, DirectionalData } from "@/components/ui";
 import type { PageInfo, PublicImage, PublicSpecification } from "@/lib/public-content";
+import { SkeletonImage } from "./SkeletonImage";
 import styles from "./Content.module.css";
 
 /* eslint-disable @next/next/no-img-element -- CMS media hosts are not approved yet; native images preserve the safe normalized URL boundary. */
@@ -154,7 +155,7 @@ export function ContentCard({ title, summary, href, image, meta, titleLevel = 2 
     <Card role="article" padding={0} elevation="low" className={styles.card}>
       {/* A pointer shortcut only: the title and the detail action are the named links. */}
       <NextLink className={styles.cardMediaLink} href={href} tabIndex={-1} aria-hidden="true">
-        {image ? <img className={styles.cardMedia} src={image.url} alt="" width={image.width} height={image.height} loading="lazy" decoding="async" /> : <Text className={styles.cardPlaceholder}>تصویر ثبت نشده</Text>}
+        {image ? <SkeletonImage className={styles.cardMedia} src={image.url} alt="" width={image.width} height={image.height} loading="lazy" decoding="async" /> : <Text className={styles.cardPlaceholder}>تصویر ثبت نشده</Text>}
       </NextLink>
       <VStack gap={3} hAlign="start" className={styles.cardBody}>
         {meta ? <HStack gap={2} wrap="wrap" vAlign="center" className={styles.meta}>{meta}</HStack> : null}
@@ -206,7 +207,7 @@ export function DetailHero({ eyebrow, title, summary, image, imagePlaceholder, m
     <Card padding={0} elevation="med" className={media === "none" ? `${styles.detailHero} ${styles.detailHeroTextOnly}` : styles.detailHero} data-media={media}>
       {media === "none" ? null : (
         <div className={styles.detailMedia}>
-          {image ? <img className={styles.heroMedia} src={image.url} alt={image.alt} width={image.width} height={image.height} fetchPriority="high" /> : <Text color="secondary" className={styles.detailPlaceholder}>{imagePlaceholder}</Text>}
+          {image ? <SkeletonImage className={styles.heroMedia} src={image.url} alt={image.alt} width={image.width} height={image.height} fetchPriority="high" /> : <Text color="secondary" className={styles.detailPlaceholder}>{imagePlaceholder}</Text>}
         </div>
       )}
       <VStack gap={4} hAlign="start" vAlign="center" className={styles.detailCopy}>
@@ -236,7 +237,7 @@ export function ImageGallery({ images }: { images: PublicImage[] }) {
   return (
     <section className={styles.gallery} aria-label="تصاویر محتوا">
       <Grid columns={{ minWidth: 240, max: 2 }} gap={4} className={styles.galleryGrid}>
-        {images.slice(1).map((image) => <img key={image.url} className={styles.galleryImage} src={image.url} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />)}
+        {images.slice(1).map((image) => <SkeletonImage key={image.url} className={styles.galleryImage} src={image.url} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />)}
       </Grid>
     </section>
   );

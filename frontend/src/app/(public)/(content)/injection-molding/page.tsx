@@ -6,7 +6,7 @@ import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
 import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, Pagination, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
-import { listServices, parsePageNumber } from "@/lib/public-content";
+import { getOptionalManagedPage, listServices, parsePageNumber } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const description = "خدمات تزریق پلاستیک منتشرشده بر پایه اطلاعات فنی تأییدشده؛ جزئیات ظرفیت تنها در صورت انتشار رسمی نمایش داده می‌شود.";
@@ -22,18 +22,22 @@ export const instant = false;
  * stamp. No capacity or pricing is shown unless the API publishes it.
  */
 export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
-  const result = await listServices(parsePageNumber((await searchParams).page));
+  const [result, bannerPage] = await Promise.all([
+    listServices(parsePageNumber((await searchParams).page)),
+    getOptionalManagedPage("injection-molding"),
+  ]);
+  const bannerImage = bannerPage?.images[0];
   return (
     <main className={contentStyles.main}>
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "تزریق پلاستیک" }]} />
       <VStack as="section" gap={0} className={`${contentStyles.section} content-container`}>
         <CatalogLandingHero
           eyebrow="خدمات صنعتی"
-          title="خدمات تزریق پلاستیک"
-          description="خدمات تزریق پلاستیک منتشرشده را مرور کنید، جزئیات فنی تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست بررسی ثبت کنید."
-          imageSrc="/branding/banners/injection-services.png"
-          mobileImageSrc={result.items[0]?.images[0]?.url}
-          imageAlt="معرفی خدمات تزریق پلاستیک ترنج"
+          title={bannerPage?.title ?? "خدمات تزریق پلاستیک"}
+          description={bannerPage?.summary ?? "خدمات تزریق پلاستیک منتشرشده را مرور کنید، جزئیات فنی تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست بررسی ثبت کنید."}
+          imageSrc={bannerImage?.url ?? "/branding/banners/injection-services.png"}
+          mobileImageSrc={bannerImage?.url ?? result.items[0]?.images[0]?.url}
+          imageAlt={bannerImage?.alt ?? "معرفی خدمات تزریق پلاستیک ترنج"}
           stamp={null}
           actions={<>
             <LinkProvider component="a">

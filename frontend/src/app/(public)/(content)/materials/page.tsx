@@ -6,7 +6,7 @@ import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
 import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
-import { listMaterials, parsePageNumber } from "@/lib/public-content";
+import { getOptionalManagedPage, listMaterials, parsePageNumber } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const description = "مواد اولیه پلیمری منتشرشده برای بررسی و استعلام؛ حضور در فهرست به معنی تضمین موجودی، قیمت یا زمان تحویل نیست.";
@@ -23,18 +23,22 @@ export const instant = false;
  * boundary (error.tsx) with its retry action.
  */
 export default async function MaterialsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
-  const result = await listMaterials(parsePageNumber((await searchParams).page));
+  const [result, bannerPage] = await Promise.all([
+    listMaterials(parsePageNumber((await searchParams).page)),
+    getOptionalManagedPage("materials"),
+  ]);
+  const bannerImage = bannerPage?.images[0];
   return (
     <main className={contentStyles.main}>
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "مواد اولیه" }]} />
       <VStack as="section" gap={0} className={`${contentStyles.section} content-container`}>
         <CatalogLandingHero
           eyebrow="تأمین مواد"
-          title="مواد اولیه"
-          description="مواد اولیه پلیمری منتشرشده را مرور کنید، مشخصات تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست استعلام ثبت کنید."
-          imageSrc="/branding/banners/materials.png"
-          mobileImageSrc={result.items[0]?.images[0]?.url}
-          imageAlt="معرفی تأمین مواد اولیه ترنج پلاستیک"
+          title={bannerPage?.title ?? "مواد اولیه"}
+          description={bannerPage?.summary ?? "مواد اولیه پلیمری منتشرشده را مرور کنید، مشخصات تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست استعلام ثبت کنید."}
+          imageSrc={bannerImage?.url ?? "/branding/banners/materials.png"}
+          mobileImageSrc={bannerImage?.url ?? result.items[0]?.images[0]?.url}
+          imageAlt={bannerImage?.alt ?? "معرفی تأمین مواد اولیه ترنج پلاستیک"}
           stamp={null}
           actions={<>
             <LinkProvider component="a">

@@ -6,7 +6,7 @@ import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
 import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
-import { listProducts, parsePageNumber } from "@/lib/public-content";
+import { getOptionalManagedPage, listProducts, parsePageNumber } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const description = "فهرست محصولات منتشرشده ترنج پلاستیک؛ جزئیات هر محصول بدون نمایش قیمت یا موجودی تأییدنشده.";
@@ -30,18 +30,19 @@ export const instant = false;
  */
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
   const page = parsePageNumber((await searchParams).page);
-  const result = await listProducts(page);
+  const [result, bannerPage] = await Promise.all([listProducts(page), getOptionalManagedPage("products")]);
+  const bannerImage = bannerPage?.images[0];
   return (
     <main className={contentStyles.main}>
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "محصولات" }]} />
       <VStack gap={0} className={`${contentStyles.section} content-container`}>
         <CatalogLandingHero
           eyebrow="محصولات ترنج پلاستیک"
-          title="محصولات را دقیق‌تر ببینید."
-          description="محصولات منتشرشده را مرور کنید، جزئیات تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست استعلام ثبت کنید."
-          imageSrc="/branding/banners/products.png"
-          mobileImageSrc={result.items[0]?.images[0]?.url}
-          imageAlt="محصولات پلاستیکی ترنج در فضای آشپزخانه"
+          title={bannerPage?.title ?? "محصولات را دقیق‌تر ببینید."}
+          description={bannerPage?.summary ?? "محصولات منتشرشده را مرور کنید، جزئیات تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست استعلام ثبت کنید."}
+          imageSrc={bannerImage?.url ?? "/branding/banners/products.png"}
+          mobileImageSrc={bannerImage?.url ?? result.items[0]?.images[0]?.url}
+          imageAlt={bannerImage?.alt ?? "محصولات پلاستیکی ترنج در فضای آشپزخانه"}
           imagePosition="center bottom"
           actions={<>
             <LinkProvider component="a">

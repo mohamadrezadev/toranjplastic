@@ -199,6 +199,14 @@ export const listArticles = (page: number) => request(collectionPath("articles",
 export const getArticle = (slug: string) => request(`articles/${encodeURIComponent(slug)}`, isPublicArticle);
 export const getManagedPage = (slug: string) => request(`pages/${encodeURIComponent(slug)}`, isPublicManagedPage);
 
+export async function getOptionalManagedPage(slug: string): Promise<PublicManagedPage | null> {
+  try {
+    return await getManagedPage(slug);
+  } catch {
+    return null;
+  }
+}
+
 export function isNotFoundError(error: unknown) {
   return error instanceof PublicContentError && error.kind === "not_found";
 }

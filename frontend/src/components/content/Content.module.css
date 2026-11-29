@@ -344,6 +344,26 @@
   border-radius: var(--radius-md);
   background-color: var(--color-surface-subtle);
 }
+
+.mediaLoading {
+  background: linear-gradient(
+    110deg,
+    var(--color-surface-subtle) 25%,
+    color-mix(in srgb, var(--color-surface-raised) 80%, var(--color-brand-action-soft)) 45%,
+    var(--color-surface-subtle) 65%
+  );
+  background-size: 200% 100%;
+  animation: mediaShimmer 1.35s ease-in-out infinite;
+}
+
+@keyframes mediaShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mediaLoading { animation: none; }
+}
 @container (min-width: 31rem) {
   .galleryGrid > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
