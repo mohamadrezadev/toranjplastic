@@ -9,7 +9,7 @@ RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY cms/package.json ./cms/
 
-RUN pnpm --filter cms install --frozen-lockfile
+RUN pnpm --filter cms install --prod=false --frozen-lockfile
 
 COPY cms ./cms
 

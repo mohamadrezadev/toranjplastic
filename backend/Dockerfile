@@ -9,7 +9,7 @@ RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY backend/package.json ./backend/
 
-RUN pnpm --filter backend install --frozen-lockfile
+RUN pnpm --filter backend install --prod=false --frozen-lockfile
 
 COPY backend ./backend
 

@@ -9,7 +9,7 @@ RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY frontend/package.json ./frontend/
 
-RUN pnpm --filter frontend install --frozen-lockfile
+RUN pnpm --filter frontend install --prod=false --frozen-lockfile
 
 COPY frontend ./frontend
 
