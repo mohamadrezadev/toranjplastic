@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { changeStaffRole, changeStaffStatus, createStaff, StaffApiError } from "./api";
+import { changeStaffRole, changeStaffStatus, createStaff, StaffApiError, syncStaffStrapi } from "./api";
 import type { StaffRole, StaffStatus } from "./types";
 
 const errorCode = (error: unknown) => error instanceof StaffApiError ? error.code : "failed";
@@ -19,4 +19,18 @@ export async function changeStaffStatusAction(id: string, form: FormData) {
   try { await changeStaffStatus(id, String(form.get("status") ?? "") as StaffStatus, Number(form.get("expectedVersion"))); }
   catch (error) { redirect(`/admin/staff/${id}?error=${encodeURIComponent(errorCode(error))}`); }
   redirect(`/admin/staff/${id}?success=status`);
+}
+export async function syncStaffStrapiAction(id: string, form: FormData) {
+  const email = String(form.get("email") ?? "").trim();
+  const password = String(form.get("password") ?? "");
+  try {
+    await syncStaffStrapi(id, {
+      email,
+      ...(password ? { password } : {}),
+      expectedVersion: Number(form.get("expectedVersion")),
+    });
+  } catch (error) {
+    redirect(`/admin/staff/${id}?error=${encodeURIComponent(errorCode(error))}`);
+  }
+  redirect(`/admin/staff/${id}?success=strapi`);
 }

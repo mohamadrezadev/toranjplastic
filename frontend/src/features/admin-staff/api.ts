@@ -13,7 +13,7 @@ const statuses = ["ACTIVE", "SUSPENDED", "DISABLED"];
 
 export function isStaffAccount(value: unknown): value is StaffAccount {
   if (!isRecord(value)) return false;
-  return typeof value.id === "string" && typeof value.mobile === "string" && typeof value.displayName === "string" && roles.includes(value.role as StaffRole) && statuses.includes(String(value.status)) && Number.isInteger(value.version) && typeof value.createdAt === "string" && typeof value.updatedAt === "string" && (value.lastLoginAt === null || typeof value.lastLoginAt === "string");
+  return typeof value.id === "string" && typeof value.mobile === "string" && (value.email === undefined || value.email === null || typeof value.email === "string") && typeof value.displayName === "string" && roles.includes(value.role as StaffRole) && statuses.includes(String(value.status)) && Number.isInteger(value.version) && typeof value.createdAt === "string" && typeof value.updatedAt === "string" && (value.lastLoginAt === null || typeof value.lastLoginAt === "string");
 }
 
 async function fail(response: Response): Promise<never> {
@@ -53,3 +53,4 @@ async function mutate(path: string, method: "POST" | "PATCH", body: unknown) {
 export const createStaff = (body: { mobile: string; displayName: string; email?: string; password: string; role: StaffRole }) => mutate("", "POST", body);
 export const changeStaffRole = (id: string, role: StaffRole, expectedVersion: number) => mutate(`/${encodeURIComponent(id)}/role`, "PATCH", { role, expectedVersion });
 export const changeStaffStatus = (id: string, status: StaffStatus, expectedVersion: number) => mutate(`/${encodeURIComponent(id)}/status`, "PATCH", { status, expectedVersion });
+export const syncStaffStrapi = (id: string, body: { email: string; password?: string; expectedVersion: number }) => mutate(`/${encodeURIComponent(id)}/strapi`, "PATCH", body);

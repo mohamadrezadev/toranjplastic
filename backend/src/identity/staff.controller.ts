@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { CAPABILITIES, RequireCapability } from './capabilities.js';
 import { CapabilityGuard, CsrfGuard } from './auth.guard.js';
-import { CreateStaffDto, StaffIdParamDto, StaffListQueryDto, UpdateStaffRoleDto, UpdateStaffStatusDto } from './dto/staff.dto.js';
+import { CreateStaffDto, StaffIdParamDto, StaffListQueryDto, SyncStaffStrapiDto, UpdateStaffRoleDto, UpdateStaffStatusDto } from './dto/staff.dto.js';
 import type { AuthenticatedRequest } from './identity.types.js';
 import { StaffService } from './staff.service.js';
 
@@ -20,4 +20,6 @@ export class StaffController {
   role(@Param() { id }: StaffIdParamDto, @Body() input: UpdateStaffRoleDto, @Req() request: AuthenticatedRequest) { return this.staff.changeRole(id, input.role, input.expectedVersion, this.actorId(request)); }
   @Patch(':id/status') @UseGuards(CsrfGuard)
   status(@Param() { id }: StaffIdParamDto, @Body() input: UpdateStaffStatusDto, @Req() request: AuthenticatedRequest) { return this.staff.changeStatus(id, input.status, input.expectedVersion, this.actorId(request)); }
+  @Patch(':id/strapi') @UseGuards(CsrfGuard)
+  strapi(@Param() { id }: StaffIdParamDto, @Body() input: SyncStaffStrapiDto, @Req() request: AuthenticatedRequest) { return this.staff.syncStrapiAccount(id, input, this.actorId(request)); }
 }

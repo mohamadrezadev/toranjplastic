@@ -2,7 +2,7 @@ export type StaffRole = "ADMIN" | "SALES" | "OPERATOR";
 export type StaffStatus = "ACTIVE" | "DISABLED";
 
 export interface StaffAccount {
-  id: string; mobile: string; displayName: string; role: StaffRole;
+  id: string; mobile: string; email?: string | null; displayName: string; role: StaffRole;
   status: StaffStatus | "SUSPENDED"; version: number;
   createdAt: string; updatedAt: string; lastLoginAt: string | null;
 }

@@ -7,12 +7,13 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { notFound, redirect } from "next/navigation";
 import { AdminHeader, AdminPage, AdminSection } from "@/components/admin/AdminContent";
 import { Alert } from "@/components/feedback";
-import { Button, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
+import { Button, Input, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
 import {
   changeStaffRoleAction,
   changeStaffStatusAction,
   getStaff,
   StaffApiError,
+  syncStaffStrapiAction,
 } from "@/features/admin-staff";
 import { getAdminAccess, hasCapability } from "@/lib/auth";
 
@@ -105,6 +106,9 @@ export default async function StaffDetailPage({
           <MetadataListItem label="شماره موبایل">
             <span dir="ltr">{item.mobile}</span>
           </MetadataListItem>
+          <MetadataListItem label="ایمیل (ورود استراپی)">
+            <span dir="ltr">{item.email ?? (item.role === "ADMIN" || item.role === "OPERATOR" ? `${item.mobile.replace(/[^0-9]/g, "")}@staff.toranjplastic.ir` : "ثبت نشده")}</span>
+          </MetadataListItem>
           <MetadataListItem label="نقش فعلی">{roles[item.role]}</MetadataListItem>
           <MetadataListItem label="آخرین ورود">
             {item.lastLoginAt ? new Date(item.lastLoginAt).toLocaleString("fa-IR") : "بدون ورود"}
@@ -159,6 +163,37 @@ export default async function StaffDetailPage({
           </form>
         </AdminSection>
       </Grid>
+
+      {item.role === "ADMIN" || item.role === "OPERATOR" ? (
+        <AdminSection title="تنظیم و همگام‌سازی ورود استراپی" id="staff-strapi">
+          <form action={syncStaffStrapiAction.bind(null, item.id)}>
+            <VStack gap={3}>
+              <input type="hidden" name="expectedVersion" value={item.version} />
+              <Input
+                label="ایمیل ورود به استراپی"
+                name="email"
+                type="email"
+                required
+                maxLength={160}
+                dir="ltr"
+                defaultValue={item.email ?? `${item.mobile.replace(/[^0-9]/g, "")}@staff.toranjplastic.ir`}
+              />
+              <Input
+                label="رمز عبور استراپی (حداقل ۸ نویسه)"
+                name="password"
+                type="password"
+                minLength={8}
+                maxLength={128}
+                autoComplete="new-password"
+                helpText="اگر این حساب قبلاً در استراپی ساخته نشده، برای ساخت حساب وارد کردن رمز الزامی است."
+              />
+              <div>
+                <Button type="submit" variant="primary">ذخیره و همگام‌سازی با استراپی</Button>
+              </div>
+            </VStack>
+          </form>
+        </AdminSection>
+      ) : null}
 
       <Text as="p" type="supporting" color="secondary">
         {isSelf

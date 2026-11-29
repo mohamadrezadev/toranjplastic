@@ -46,3 +46,9 @@ export class UpdateStaffStatusDto {
   @IsEnum(StaffStatusDto) status: StaffStatusDto;
   @IsInt() @Min(0) expectedVersion: number;
 }
+
+export class SyncStaffStrapiDto {
+  @IsEmail() @MaxLength(160) email: string;
+  @IsOptional() @IsString() @MinLength(8) @MaxLength(128) password?: string;
+  @IsInt() @Min(0) expectedVersion: number;
+}

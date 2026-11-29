@@ -4,7 +4,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { recordAuditEvent } from '../audit/audit.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { hashPassword, normalizeIranianMobile } from './identity.security.js';
-import type { CreateStaffDto, StaffListQueryDto } from './dto/staff.dto.js';
+import type { CreateStaffDto, StaffListQueryDto, SyncStaffStrapiDto } from './dto/staff.dto.js';
 
 const staffRoles = ['ADMIN', 'SALES', 'OPERATOR'] as const;
 const staffSelect = {
@@ -83,6 +83,38 @@ export class StaffService {
 
   changeStatus(id: string, status: AccountStatus, expectedVersion: number, actorId: string) {
     return this.mutate(id, { status }, expectedVersion, actorId, 'STAFF_STATUS_CHANGED');
+  }
+
+  async syncStrapiAccount(id: string, input: SyncStaffStrapiDto, actorId: string) {
+    const email = input.email.trim().toLowerCase();
+    try {
+      const updated = await this.prisma.$transaction(async (transaction) => {
+        const current = await transaction.user.findUnique({ where: { id }, select: staffSelect });
+        if (!current || current.role === 'CUSTOMER') throw new NotFoundException('کارمند پیدا نشد.');
+        if (current.version !== input.expectedVersion) throw conflict('STAFF_VERSION_CONFLICT', 'اطلاعات این کارمند تغییر کرده است.');
+        const updatedCount = await transaction.user.updateMany({
+          where: { id, version: input.expectedVersion },
+          data: { email, version: { increment: 1 } },
+        });
+        if (updatedCount.count !== 1) throw conflict('STAFF_VERSION_CONFLICT', 'اطلاعات این کارمند تغییر کرده است.');
+        const row = await transaction.user.findUniqueOrThrow({ where: { id }, select: staffSelect });
+        await recordAuditEvent(transaction, 'STAFF_STRAPI_SYNCED', actorId, { targetUserId: id, version: row.version });
+        return row;
+      });
+      await this.syncStrapiStaff({
+        email,
+        displayName: updated.displayName,
+        ...(input.password ? { password: input.password } : {}),
+        role: updated.role,
+        status: updated.status,
+      });
+      return updated;
+    } catch (error) {
+      if (typeof error === 'object' && error && 'code' in error && error.code === 'P2002') {
+        throw conflict('STAFF_ACCOUNT_CONFLICT', 'امکان ثبت این ایمیل وجود ندارد.');
+      }
+      throw error;
+    }
   }
 
   private async mutate(id: string, change: { role?: UserRole; status?: AccountStatus }, expectedVersion: number, actorId: string, action: string) {
