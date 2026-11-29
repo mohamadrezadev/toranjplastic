@@ -1,0 +1,41 @@
+name: Sync Runflare Deploy Branches
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-deploy-branches:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - service: backend
+            branch: deploy/backend
+            dockerfile: backend/Dockerfile
+          - service: cms
+            branch: deploy/cms
+            dockerfile: cms/Dockerfile
+          - service: frontend
+            branch: deploy/frontend
+            dockerfile: frontend/Dockerfile
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Prepare root Dockerfile and push deploy branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "${{ matrix.branch }}"
+          cp "${{ matrix.dockerfile }}" Dockerfile
+          git add -f Dockerfile
+          git commit -m "chore(deploy): set root Dockerfile for ${{ matrix.service }}"
+          git push --force origin "${{ matrix.branch }}"
