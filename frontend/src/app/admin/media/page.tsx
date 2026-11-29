@@ -69,9 +69,34 @@ export default async function AdminMediaPage({ searchParams }: {
           {allowedStatuses.map((item) => <option key={item} value={item}>{statusLabels[item]}</option>)}
         </Select>
       </>}
-      headers={['متن جایگزین', 'وضعیت', 'ابعاد', 'استفاده', 'عملیات']}
+      headers={['پیش‌نمایش', 'متن جایگزین', 'وضعیت', 'ابعاد', 'استفاده', 'عملیات']}
       rows={result.items.map((asset) => (
         <TableRow key={asset.id}>
+          <TableCell>
+            {asset.status === 'READY' ? (
+              <a
+                href={`/api/admin-media/${encodeURIComponent(asset.id)}/preview?variant=detail`}
+                target="_blank"
+                rel="noreferrer"
+                title="مشاهده تصویر کامل"
+              >
+                <img
+                  src={`/api/admin-media/${encodeURIComponent(asset.id)}/preview?variant=thumb`}
+                  alt={asset.defaultAlt ?? ''}
+                  style={{
+                    width: '3.5rem',
+                    height: '3.5rem',
+                    objectFit: 'cover',
+                    borderRadius: 'var(--radius-sm)',
+                    display: 'block',
+                    background: 'var(--color-surface-subtle)',
+                  }}
+                />
+              </a>
+            ) : (
+              '—'
+            )}
+          </TableCell>
           <TableCell>{asset.defaultAlt ?? '—'}</TableCell>
           <TableCell><StatusBadge label={statusLabels[asset.status]} tone={statusTones[asset.status]} /></TableCell>
           <TableCell><span dir="ltr">{asset.sourceWidth && asset.sourceHeight ? `${asset.sourceWidth} × ${asset.sourceHeight}` : '—'}</span></TableCell>
