@@ -24,7 +24,7 @@ describe("admin content patterns (task 8.2)", () => {
     const { container } = renderUi(
       <AdminListPage
         title="محصولات" total={25} createHref="/admin/products/new" createLabel="محصول جدید" emptyTitle="هیچ محصولی یافت نشد."
-        headers={["نام", "اسلاگ", "ویژه", "وضعیت", "به‌روزرسانی"]} filters={<AdminStatusFilter value="DRAFT" />}
+        headers={["نام", "اسلاگ", "ویژه", "وضعیت", "به‌روزرسانی", "عملیات"]} filters={<AdminStatusFilter value="DRAFT" />}
         rows={[row("a"), row("b", "PUBLISHED")]}
         pagination={{ basePath: "/admin/products", page: 2, totalPages: 3, query: "&status=DRAFT" }}
       />,
@@ -36,8 +36,9 @@ describe("admin content patterns (task 8.2)", () => {
     expect(within(filters).getByLabelText("وضعیت")).toHaveValue("DRAFT");
     expect(within(filters).getByRole("button", { name: "اعمال فیلتر" })).toHaveAttribute("type", "submit");
     const table = screen.getByRole("table", { name: "محصولات" });
-    expect(within(table).getAllByRole("columnheader")).toHaveLength(5);
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(6);
     expect(within(table).getByRole("link", { name: "محصول a" })).toHaveAttribute("href", "/admin/products/a");
+    expect(within(table).getAllByRole("link", { name: "ویرایش" })[0]).toHaveAttribute("href", "/admin/products/a");
     expect(within(table).getByText("پیش‌نویس")).toBeInTheDocument();
     expect(within(table).getByText("منتشرشده")).toBeInTheDocument();
     const pages = screen.getByRole("navigation", { name: "صفحه‌بندی فهرست" });

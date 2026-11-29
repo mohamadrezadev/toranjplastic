@@ -25,7 +25,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
       createHref="/admin/categories/new"
       createLabel="دسته جدید"
       emptyTitle="هیچ دسته‌بندی‌ای با این فیلتر یافت نشد."
-      headers={["نام", "اسلاگ", "وضعیت", "به‌روزرسانی"]}
+      headers={["نام", "اسلاگ", "وضعیت", "به‌روزرسانی", "عملیات"]}
       filters={<>
         <AdminStatusFilter value={status} />
       </>}

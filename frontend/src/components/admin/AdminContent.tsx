@@ -61,6 +61,7 @@ export function AdminContentRow({ href, name, slug, status, updatedAt, featured 
       {featured === undefined ? null : <TableCell>{featured ? "بله" : "خیر"}</TableCell>}
       <TableCell><ContentStatusBadge status={status} /></TableCell>
       <TableCell>{new Date(updatedAt).toLocaleDateString("fa-IR")}</TableCell>
+      <TableCell><Button href={href} variant="secondary">ویرایش</Button></TableCell>
     </TableRow>
   );
 }

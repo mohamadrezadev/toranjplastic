@@ -25,7 +25,7 @@ export default async function AdminServicesPage({ searchParams }: { searchParams
       createHref="/admin/services/new"
       createLabel="خدمت جدید"
       emptyTitle="هیچ خدمتی با این فیلتر یافت نشد."
-      headers={["نام", "اسلاگ", "وضعیت", "به‌روزرسانی"]}
+      headers={["نام", "اسلاگ", "وضعیت", "به‌روزرسانی", "عملیات"]}
       filters={<>
         <AdminStatusFilter value={status} />
       </>}

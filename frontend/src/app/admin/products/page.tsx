@@ -27,7 +27,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       createHref="/admin/products/new"
       createLabel="محصول جدید"
       emptyTitle="هیچ محصولی با این فیلتر یافت نشد."
-      headers={["نام", "اسلاگ", "ویژه", "وضعیت", "به‌روزرسانی"]}
+      headers={["نام", "اسلاگ", "ویژه", "وضعیت", "به‌روزرسانی", "عملیات"]}
       filters={<>
         <AdminStatusFilter value={status} />
         <Select label="ویژه" name="featured" defaultValue={params.featured ?? ""}>

@@ -25,7 +25,7 @@ export default async function AdminMaterialsPage({ searchParams }: { searchParam
       createHref="/admin/materials/new"
       createLabel="ماده جدید"
       emptyTitle="هیچ ماده‌ای با این فیلتر یافت نشد."
-      headers={["نام", "اسلاگ", "وضعیت", "به‌روزرسانی"]}
+      headers={["نام", "اسلاگ", "وضعیت", "به‌روزرسانی", "عملیات"]}
       filters={<>
         <AdminStatusFilter value={status} />
       </>}

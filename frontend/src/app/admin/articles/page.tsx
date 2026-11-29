@@ -37,7 +37,7 @@ export default async function AdminArticlesPage({ searchParams }: { searchParams
       createHref="/admin/articles/new"
       createLabel="مقاله جدید"
       emptyTitle="هیچ مقاله‌ای با این فیلتر یافت نشد."
-      headers={["عنوان", "اسلاگ", "وضعیت", "به‌روزرسانی"]}
+      headers={["عنوان", "اسلاگ", "وضعیت", "به‌روزرسانی", "عملیات"]}
       before={
         <Card variant="muted">
           <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
