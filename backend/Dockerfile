@@ -35,6 +35,7 @@ COPY --from=builder /app/backend/dist ./backend/dist
 COPY --from=builder /app/backend/src/generated ./backend/src/generated
 COPY backend/prisma ./backend/prisma
 COPY backend/prisma7.config.ts ./backend/prisma7.config.ts
+COPY frontend/public/catalog ./frontend/public/catalog
 
 ENV NODE_ENV=production
 ENV PORT=3001
