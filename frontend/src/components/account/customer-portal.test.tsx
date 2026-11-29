@@ -32,5 +32,19 @@ describe("CustomerPortalShell", () => {
     expect(screen.getByText("+989121234567")).toHaveAttribute("dir", "ltr");
     expect(screen.getByRole("main")).toContainElement(screen.getByRole("heading", { name: "محتوای پنل" }));
     expect(screen.getByRole("button", { name: "خروج امن" })).toBeEnabled();
+    expect(screen.queryByRole("link", { name: "ورود به پنل مدیریت" })).not.toBeInTheDocument();
+  });
+
+  it("shows an admin portal link when the signed-in account has management access", () => {
+    render(
+      <CustomerPortalShell
+        account={{ ...account, role: "ADMIN", capabilities: ["MANAGEMENT_ACCESS"] }}
+        logoutAction={async () => undefined}
+      >
+        <h1>محتوای پنل</h1>
+      </CustomerPortalShell>,
+    );
+
+    expect(screen.getByRole("link", { name: "ورود به پنل مدیریت" })).toHaveAttribute("href", "/admin");
   });
 });

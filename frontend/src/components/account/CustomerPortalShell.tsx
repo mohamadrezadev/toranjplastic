@@ -2,7 +2,7 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import type { ReactNode } from "react";
-import type { AuthAccount } from "@/lib/auth";
+import { hasCapability, type AuthAccount } from "@/lib/auth";
 import { Button } from "@/components/ui";
 import { PortalNavigation } from "./PortalNavigation";
 import styles from "./CustomerPortalShell.module.css";
@@ -44,6 +44,9 @@ export function CustomerPortalShell({ account, children, logoutAction }: Custome
 
         <div className={styles.sidebarFooter}>
           <Text as="p" type="supporting" color="secondary">اطلاعات این بخش فقط برای حساب شما نمایش داده می‌شود.</Text>
+          {hasCapability(account, "MANAGEMENT_ACCESS") ? (
+            <Button href="/admin" variant="primary">ورود به پنل مدیریت</Button>
+          ) : null}
           <form action={logoutAction}>
             <Button type="submit" variant="secondary">خروج امن</Button>
           </form>
