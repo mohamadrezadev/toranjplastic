@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ContentStatus } from '../../generated/prisma/enums.js';
-import type { AdminImageDto } from '../dto/admin-image.dto.js';
+import type { AdminManagedImageDto } from '../dto/admin-image.dto.js';
 import { isSafeContentImageUrl } from '../dto/admin-image.dto.js';
 import type {
   CreateManagedPageDto,
@@ -23,16 +23,16 @@ import {
 } from './repository.js';
 import type { ManagedPageWriteInput } from './types.js';
 
-function imageValue(image: AdminImageDto) {
+function imageValue(image: AdminManagedImageDto) {
   return {
-    url: image.url,
+    url: image.url ?? '',
     alt: image.alt,
     ...(image.width === undefined ? {} : { width: image.width }),
     ...(image.height === undefined ? {} : { height: image.height }),
   };
 }
-function assertSafeImages(images: AdminImageDto[] | undefined) {
-  if (images?.some(({ url }) => !isSafeContentImageUrl(url)))
+function assertSafeImages(images: AdminManagedImageDto[] | undefined) {
+  if (images?.some(({ url }) => url !== undefined && !isSafeContentImageUrl(url)))
     throw new BadRequestException(
       'آدرس تصویر باید یک مسیر داخلی یا نشانی http/https معتبر باشد.',
     );
@@ -64,8 +64,12 @@ export class AdminManagedPageService {
       metaTitle: dto.metaTitle?.trim() || null,
       metaDescription: dto.metaDescription?.trim() || null,
     };
-    return this.unitOfWork.run(async ({ managedPages, audit }) => {
-      const page = await withConflictHandling(() => managedPages.create(input));
+    return this.unitOfWork.run(async ({ managedPages, media, audit }) => {
+      const hasManaged = dto.images?.some((image) => image.mediaAssetId) ?? false;
+      const prepared = hasManaged ? await media.prepareProduct(dto.images ?? []) : null;
+      const page = await withConflictHandling(() =>
+        managedPages.create(prepared ? { ...input, images: prepared.projection } : input),
+      );
       await recordContentAudit(audit, 'MANAGED_PAGE_CREATED', actorId, page);
       return page;
     });
@@ -92,9 +96,13 @@ export class AdminManagedPageService {
         ? {}
         : { metaDescription: dto.metaDescription.trim() || null }),
     };
-    return this.unitOfWork.run(async ({ managedPages, audit }) => {
+    return this.unitOfWork.run(async ({ managedPages, media, audit }) => {
+      const hasManaged = dto.images?.some((image) => image.mediaAssetId) ?? false;
+      const prepared = hasManaged && dto.images ? await media.prepareProduct(dto.images) : null;
       const page = requireFound(
-        await withConflictHandling(() => managedPages.update(id, input)),
+        await withConflictHandling(() =>
+          managedPages.update(id, prepared ? { ...input, images: prepared.projection } : input),
+        ),
       );
       await recordContentAudit(audit, 'MANAGED_PAGE_UPDATED', actorId, page);
       return page;

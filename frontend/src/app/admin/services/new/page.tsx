@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { createInjectionServiceAction } from "@/features/admin-content/service";
+import { listMedia } from "@/features/admin-media";
 import { ServiceFields } from "../ServiceFields";
 import { AdminForm, AdminFormAlert, AdminPage } from "@/components/admin/AdminContent";
 
@@ -14,12 +15,13 @@ const errorMessages: Record<string, string> = {
 
 export default async function NewServicePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
+  const mediaPage = await listMedia({ pageSize: 50, status: 'READY' });
 
   return (
     <AdminPage title="خدمت جدید">
       {error ? <AdminFormAlert message={errorMessages[error] ?? errorMessages.failed} /> : null}
       <AdminForm action={createInjectionServiceAction} submitLabel="ایجاد خدمت">
-        <ServiceFields />
+        <ServiceFields mediaAssets={mediaPage.items} />
       </AdminForm>
     </AdminPage>
   );

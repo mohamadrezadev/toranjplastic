@@ -12,7 +12,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { AdminImageDto } from './admin-image.dto.js';
+import { AdminManagedImageDto } from './admin-image.dto.js';
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -42,8 +42,8 @@ export class CreateManagedPageDto {
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => AdminImageDto)
-  images?: AdminImageDto[];
+  @Type(() => AdminManagedImageDto)
+  images?: AdminManagedImageDto[];
 
   @IsOptional()
   @IsInt()
@@ -91,8 +91,8 @@ export class UpdateManagedPageDto {
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => AdminImageDto)
-  images?: AdminImageDto[];
+  @Type(() => AdminManagedImageDto)
+  images?: AdminManagedImageDto[];
 
   @IsOptional()
   @IsInt()

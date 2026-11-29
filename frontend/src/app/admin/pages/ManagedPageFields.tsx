@@ -1,10 +1,9 @@
 import { Input, Textarea } from "@/components/ui";
 import type { AdminManagedPage } from "@/features/admin-content/managed-page";
-import { AdminFieldset, AdminFormRow } from "@/components/admin/AdminContent";
+import { ProductGalleryEditor, type AdminMediaAsset } from "@/features/admin-media";
+import { AdminFormRow } from "@/components/admin/AdminContent";
 
-const IMAGE_ROWS = 6;
-
-export function ManagedPageFields({ page }: { page?: AdminManagedPage }) {
+export function ManagedPageFields({ page, mediaAssets = [] }: { page?: AdminManagedPage; mediaAssets?: AdminMediaAsset[] }) {
   const images = page?.images ?? [];
 
   return (
@@ -16,17 +15,7 @@ export function ManagedPageFields({ page }: { page?: AdminManagedPage }) {
       <Textarea label="خلاصه (اختیاری)" name="summary" defaultValue={page?.summary ?? ""} maxLength={500} rows={2} />
       <Textarea label="متن صفحه" name="body" defaultValue={page?.body} required rows={12} />
 
-      <AdminFieldset legend={<>تصاویر (حداکثر {IMAGE_ROWS} مورد، ردیف‌های خالی نادیده گرفته می‌شوند)</>}>
-        {Array.from({ length: IMAGE_ROWS }, (_, index) => {
-          const image = images[index];
-          return (
-            <AdminFormRow key={`image-${index}`}>
-              <Input label={`آدرس تصویر ${index + 1}`} name={`image${index + 1}Url`} dir="ltr" defaultValue={image?.url ?? ""} maxLength={2048} />
-              <Input label={`متن جایگزین تصویر ${index + 1}`} name={`image${index + 1}Alt`} defaultValue={image?.alt ?? ""} maxLength={240} />
-            </AdminFormRow>
-          );
-        })}
-      </AdminFieldset>
+      <ProductGalleryEditor initialImages={images} mediaAssets={mediaAssets} />
 
       <AdminFormRow>
         <Input label="عنوان متا (اختیاری)" name="metaTitle" defaultValue={page?.metaTitle ?? ""} maxLength={160} />

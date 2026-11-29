@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminContentError, archiveMaterialAction, getMaterial, publishMaterialAction, updateMaterialAction } from "@/features/admin-content/material";
+import { listMedia } from "@/features/admin-media";
 import { MaterialFields } from "../MaterialFields";
 import { AdminForm, AdminFormAlert, AdminPage, AdminStatusActions, ContentStatusBadge } from "@/components/admin/AdminContent";
 
@@ -18,8 +19,12 @@ export default async function EditMaterialPage({ params, searchParams }: { param
   const { error } = await searchParams;
 
   let material;
+  let mediaPage;
   try {
-    material = await getMaterial(id);
+    [material, mediaPage] = await Promise.all([
+      getMaterial(id),
+      listMedia({ pageSize: 50, status: 'READY' }),
+    ]);
   } catch (caught) {
     if (caught instanceof AdminContentError && caught.kind === "not_found") notFound();
     throw caught;
@@ -35,7 +40,7 @@ export default async function EditMaterialPage({ params, searchParams }: { param
       <AdminStatusActions status={material.status} publishAction={publishAction} archiveAction={archiveAction} />
 
       <AdminForm action={updateAction} submitLabel="ذخیره تغییرات">
-        <MaterialFields material={material} />
+        <MaterialFields material={material} mediaAssets={mediaPage.items} />
       </AdminForm>
     </AdminPage>
   );

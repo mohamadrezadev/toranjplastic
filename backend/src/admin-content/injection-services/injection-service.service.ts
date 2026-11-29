@@ -1,7 +1,7 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ContentStatus } from '../../generated/prisma/enums.js';
 import type {
-  AdminImageDto,
+  AdminManagedImageDto,
   AdminSpecificationDto,
 } from '../dto/admin-image.dto.js';
 import { isSafeContentImageUrl } from '../dto/admin-image.dto.js';
@@ -26,9 +26,9 @@ import {
 } from './repository.js';
 import type { InjectionServiceWriteInput } from './types.js';
 
-function imageValue(image: AdminImageDto) {
+function imageValue(image: AdminManagedImageDto) {
   return {
-    url: image.url,
+    url: image.url ?? '',
     alt: image.alt,
     ...(image.width === undefined ? {} : { width: image.width }),
     ...(image.height === undefined ? {} : { height: image.height }),
@@ -37,8 +37,8 @@ function imageValue(image: AdminImageDto) {
 function specificationValues(items: AdminSpecificationDto[] | undefined) {
   return items?.map(({ label, value }) => ({ label, value }));
 }
-function assertSafeImages(images: AdminImageDto[] | undefined) {
-  if (images?.some(({ url }) => !isSafeContentImageUrl(url)))
+function assertSafeImages(images: AdminManagedImageDto[] | undefined) {
+  if (images?.some(({ url }) => url !== undefined && !isSafeContentImageUrl(url)))
     throw new BadRequestException(
       'آدرس تصویر باید یک مسیر داخلی یا نشانی http/https معتبر باشد.',
     );
@@ -82,9 +82,11 @@ export class AdminInjectionServiceService {
       metaTitle: dto.metaTitle?.trim() || null,
       metaDescription: dto.metaDescription?.trim() || null,
     };
-    return this.unitOfWork.run(async ({ injectionServices, audit }) => {
+    return this.unitOfWork.run(async ({ injectionServices, media, audit }) => {
+      const hasManaged = dto.images?.some((image) => image.mediaAssetId) ?? false;
+      const prepared = hasManaged ? await media.prepareProduct(dto.images ?? []) : null;
       const service = await withConflictHandling(() =>
-        injectionServices.create(input),
+        injectionServices.create(prepared ? { ...input, images: prepared.projection } : input),
       );
       await recordContentAudit(
         audit,
@@ -130,9 +132,13 @@ export class AdminInjectionServiceService {
         ? {}
         : { metaDescription: dto.metaDescription.trim() || null }),
     };
-    return this.unitOfWork.run(async ({ injectionServices, audit }) => {
+    return this.unitOfWork.run(async ({ injectionServices, media, audit }) => {
+      const hasManaged = dto.images?.some((image) => image.mediaAssetId) ?? false;
+      const prepared = hasManaged && dto.images ? await media.prepareProduct(dto.images) : null;
       const service = requireFound(
-        await withConflictHandling(() => injectionServices.update(id, input)),
+        await withConflictHandling(() =>
+          injectionServices.update(id, prepared ? { ...input, images: prepared.projection } : input),
+        ),
       );
       await recordContentAudit(
         audit,

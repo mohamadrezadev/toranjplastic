@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminContentError, archiveManagedPageAction, getManagedPage, publishManagedPageAction, updateManagedPageAction } from "@/features/admin-content/managed-page";
+import { listMedia } from "@/features/admin-media";
 import { ManagedPageFields } from "../ManagedPageFields";
 import { AdminForm, AdminFormAlert, AdminPage, AdminStatusActions, ContentStatusBadge } from "@/components/admin/AdminContent";
 
@@ -18,8 +19,12 @@ export default async function EditManagedPagePage({ params, searchParams }: { pa
   const { error } = await searchParams;
 
   let page;
+  let mediaPage;
   try {
-    page = await getManagedPage(id);
+    [page, mediaPage] = await Promise.all([
+      getManagedPage(id),
+      listMedia({ pageSize: 50, status: 'READY' }),
+    ]);
   } catch (caught) {
     if (caught instanceof AdminContentError && caught.kind === "not_found") notFound();
     throw caught;
@@ -35,7 +40,7 @@ export default async function EditManagedPagePage({ params, searchParams }: { pa
       <AdminStatusActions status={page.status} publishAction={publishAction} archiveAction={archiveAction} />
 
       <AdminForm action={updateAction} submitLabel="ذخیره تغییرات">
-        <ManagedPageFields page={page} />
+        <ManagedPageFields page={page} mediaAssets={mediaPage.items} />
       </AdminForm>
     </AdminPage>
   );

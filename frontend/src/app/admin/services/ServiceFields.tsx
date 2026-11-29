@@ -1,11 +1,11 @@
 import { Input, Textarea } from "@/components/ui";
 import type { AdminInjectionService } from "@/features/admin-content/service";
+import { ProductGalleryEditor, type AdminMediaAsset } from "@/features/admin-media";
 import { AdminFieldset, AdminFormRow } from "@/components/admin/AdminContent";
 
-const IMAGE_ROWS = 6;
 const SPECIFICATION_ROWS = 10;
 
-export function ServiceFields({ service }: { service?: AdminInjectionService }) {
+export function ServiceFields({ service, mediaAssets = [] }: { service?: AdminInjectionService; mediaAssets?: AdminMediaAsset[] }) {
   const images = service?.images ?? [];
   const specifications = service?.specifications ?? [];
 
@@ -22,17 +22,7 @@ export function ServiceFields({ service }: { service?: AdminInjectionService }) 
         <Input label="آدرس دکمه فراخوان (اختیاری)" name="ctaHref" dir="ltr" defaultValue={service?.ctaHref ?? ""} maxLength={2048} helpText="فقط یک مسیر داخلی مانند /contact" />
       </AdminFormRow>
 
-      <AdminFieldset legend={<>تصاویر (حداکثر {IMAGE_ROWS} مورد، ردیف‌های خالی نادیده گرفته می‌شوند)</>}>
-        {Array.from({ length: IMAGE_ROWS }, (_, index) => {
-          const image = images[index];
-          return (
-            <AdminFormRow key={`image-${index}`}>
-              <Input label={`آدرس تصویر ${index + 1}`} name={`image${index + 1}Url`} dir="ltr" defaultValue={image?.url ?? ""} maxLength={2048} />
-              <Input label={`متن جایگزین تصویر ${index + 1}`} name={`image${index + 1}Alt`} defaultValue={image?.alt ?? ""} maxLength={240} />
-            </AdminFormRow>
-          );
-        })}
-      </AdminFieldset>
+      <ProductGalleryEditor initialImages={images} mediaAssets={mediaAssets} />
 
       <AdminFieldset legend={<>مشخصات فنی (حداکثر {SPECIFICATION_ROWS} مورد، ردیف‌های خالی نادیده گرفته می‌شوند)</>}>
         {Array.from({ length: SPECIFICATION_ROWS }, (_, index) => {
