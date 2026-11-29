@@ -28,7 +28,8 @@
     "db:migrate": "prisma migrate dev --config prisma7.config.ts",
     "db:migrate:deploy": "prisma migrate deploy --config prisma7.config.ts",
     "db:studio": "prisma studio --config prisma7.config.ts",
-    "admin:bootstrap": "nest build && node dist/identity/bootstrap-admin.js"
+    "admin:bootstrap": "nest build && node dist/identity/bootstrap-admin.js",
+    "pages:bootstrap": "nest build && node dist/content/bootstrap-pages.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",
