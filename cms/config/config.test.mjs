@@ -149,6 +149,25 @@ describe('Strapi Config Security Guards', () => {
       plugins['users-permissions'].config.jwtSecret,
       'custom-prod-users-permissions-jwt-secret-xyz'
     );
+    assert.strictEqual(plugins.upload.config.provider, 'local');
+  });
+
+  it('auto-enables aws-s3 upload provider when shared MEDIA_S3_* credentials are provided', () => {
+    process.env.NODE_ENV = 'production';
+    const env = createMockEnv({
+      STRAPI_JWT_SECRET: 'custom-prod-users-permissions-jwt-secret-xyz',
+      MEDIA_S3_BUCKET: 'toranj-media',
+      MEDIA_S3_ACCESS_KEY_ID: 'shared-access-key',
+      MEDIA_S3_SECRET_ACCESS_KEY: 'shared-secret-key',
+      MEDIA_S3_ENDPOINT: 'https://storage.iran.liara.space',
+      MEDIA_S3_REGION: 'us-east-1',
+    });
+
+    const plugins = pluginsConfig({ env });
+    assert.strictEqual(plugins.upload.config.provider, '@strapi/provider-upload-aws-s3');
+    assert.strictEqual(plugins.upload.config.providerOptions.rootPath, 'cms');
+    assert.strictEqual(plugins.upload.config.providerOptions.s3Options.params.Bucket, 'toranj-media');
+    assert.strictEqual(plugins.upload.config.providerOptions.s3Options.endpoint, 'https://storage.iran.liara.space');
   });
 
   // Restore
