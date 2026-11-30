@@ -32,6 +32,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          token: ${{ secrets.DEPLOY_PUSH_TOKEN || github.token }}
 
       - name: Prepare root Dockerfile and push deploy branch
         run: |
