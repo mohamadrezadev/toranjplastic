@@ -1,0 +1,59 @@
+.form {
+  margin-block-end: 1.25rem;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-inline-size: 32rem;
+}
+
+.inputWrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.inputWrap input {
+  padding-inline-end: 3rem;
+}
+
+.iconSubmit {
+  position: absolute;
+  inset-inline-end: 0.35rem;
+  inset-block-end: 0.35rem;
+  inline-size: 2.15rem;
+  block-size: 2.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-on-action);
+  background: var(--color-brand-action);
+  cursor: pointer;
+}
+
+.iconSubmit:hover {
+  background: var(--color-brand-action-hover);
+}
+
+.iconClear {
+  flex: 0 0 auto;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-card);
+  text-decoration: none;
+}
+
+.iconClear:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-brand-action);
+}

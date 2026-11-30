@@ -66,7 +66,7 @@ export default async function AdminInquiriesPage({ searchParams }: { searchParam
       <AdminSection title="جست‌وجو و فیلتر" id="filters-title">
         <form aria-labelledby="filters-title">
           <VStack gap={3}>
-            <Grid columns={{ minWidth: 170 }} gap={3} align="end">
+            <Grid columns={{ minWidth: 210 }} gap={3} align="end">
               <Input label="شناسه، عنوان یا موبایل" name="q" maxLength={80} defaultValue={params.q ?? ""} />
               <Select label="نوع درخواست" name="type" defaultValue={filters.type ?? ""}>
                 <option value="">همه</option>
