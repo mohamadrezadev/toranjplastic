@@ -356,10 +356,9 @@ test("footer keeps keyboard focus visible on the dark brand surface", async ({ p
   }
 });
 
-test("home campaign artwork never shows its rasterized headline or buttons beside the semantic copy", async ({ page }, testInfo) => {
-  // The artwork's rasterized Persian headline, text and button pills start at about 61% of its width
-  // (x = 1170 of 1916, measured on public/branding/banners/home-hero.webp); every crop is anchored left.
-  const rasterizedCopyStart = 1170 / 1916;
+test("home campaign artwork is text-free and keeps its centred product group in view", async ({ page }, testInfo) => {
+  // public/branding/banners/home-hero.webp (1440x1200) carries no rasterized copy; its product group sits
+  // in the middle 30%-70% of its width, so every centred cover crop must keep that band visible.
   const visibleShare = () => page.getByTestId("home-campaign").locator("img").evaluate((element) => {
     const image = element as HTMLImageElement;
     const style = getComputedStyle(image);
@@ -377,8 +376,8 @@ test("home campaign artwork never shows its rasterized headline or buttons besid
     if (testInfo.project.name === "desktop-1280") await page.setViewportSize({ width, height: 900 });
     const share = await visibleShare();
     expect(share.objectFit, `${width}px`).toBe("cover");
-    expect(share.start, `${width}px crop is anchored to the artwork's left edge`).toBeLessThanOrEqual(0.001);
-    expect(share.end, `${width}px crop must stop before the rasterized copy`).toBeLessThan(rasterizedCopyStart);
+    expect(share.start, `${width}px crop keeps the product group's left edge`).toBeLessThanOrEqual(0.3);
+    expect(share.end, `${width}px crop keeps the product group's right edge`).toBeGreaterThanOrEqual(0.7);
   }
 });
 

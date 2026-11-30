@@ -64,8 +64,8 @@
   background-color: var(--color-surface-raised);
   border-inline-start: var(--border-width) solid var(--color-border-default);
 }
-/* Keep the artwork's product half: its rasterized copy sits on the right. */
-.campaignImage { object-position: left center; }
+/* The artwork carries no rasterized copy; keep its centred product group in view. */
+.campaignImage { object-position: center; }
 
 /* ---------- Intro ---------- */
 .intro { padding-block: var(--home-section-space) var(--space-8); }

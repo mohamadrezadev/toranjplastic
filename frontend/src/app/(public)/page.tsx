@@ -178,8 +178,8 @@ export default function Home() {
                 className={styles.campaignImage}
                 src="/branding/banners/home-hero.webp"
                 alt="نمونه محصولات پلاستیکی ترنج"
-                width={1916}
-                height={821}
+                width={1440}
+                height={1200}
                 sizes="(max-width: 48rem) 100vw, 50vw"
                 priority
               />

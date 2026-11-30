@@ -175,8 +175,8 @@ describe("Public Home Page", () => {
     expect(within(campaign).getByText("ترنج پلاستیک / تولید و تأمین محصولات پلاستیکی")).toBeInTheDocument();
 
     const artwork = within(campaign).getByRole("img", { name: "نمونه محصولات پلاستیکی ترنج" });
-    expect(artwork).toHaveAttribute("width", "1916");
-    expect(artwork).toHaveAttribute("height", "821");
+    expect(artwork).toHaveAttribute("width", "1440");
+    expect(artwork).toHaveAttribute("height", "1200");
     expect(artwork).toHaveAttribute("sizes", "(max-width: 48rem) 100vw, 50vw");
     // The campaign artwork is the above-the-fold image: never lazy-loaded.
     expect(artwork).not.toHaveAttribute("loading", "lazy");

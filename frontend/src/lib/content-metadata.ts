@@ -16,7 +16,7 @@ export function publicContentMetadata({ title, path, summary, metaTitle, metaDes
   const resolvedTitle = metaTitle?.trim() || title;
   const description = metaDescription?.trim() || summary?.trim() || undefined;
   const socialImages = images.map((image) => ({ url: absoluteUrl(image.url), alt: image.alt, width: image.width, height: image.height }));
-  const defaultSocialImages = [{ url: absoluteUrl("/branding/banners/home-hero.webp"), width: 1916, height: 821, alt: siteName }];
+  const defaultSocialImages = [{ url: absoluteUrl("/branding/banners/og-default.webp"), width: 1200, height: 630, alt: siteName }];
   const effectiveImages = socialImages.length ? socialImages : defaultSocialImages;
   const pageTitle = resolvedTitle === siteName ? `${siteName} | تولید و خدمات تزریق پلاستیک` : `${resolvedTitle} | ${siteName}`;
 
