@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../database/prisma.service.js';
 import type { ContentStatus, Prisma } from '../../generated/prisma/client.js';
 import {
+  adminSearchWhere,
   handleMissing,
   pagination,
   type AdminContentPrismaClient,
@@ -65,9 +66,10 @@ export class PrismaAdminMaterialRepository implements AdminMaterialRepository {
     @Inject(PrismaService) private readonly prisma: AdminContentPrismaClient,
   ) {}
   async list(request: AdminListQuery): Promise<PageResult<AdminMaterial>> {
-    const where: Prisma.MaterialWhereInput = request.status
-      ? { status: request.status }
-      : {};
+    const where: Prisma.MaterialWhereInput = {
+      ...(request.status ? { status: request.status } : {}),
+      ...adminSearchWhere(request.q, 'name'),
+    };
     const [total, rows] = await Promise.all([
       this.prisma.material.count({ where }),
       this.prisma.material.findMany({

@@ -8,7 +8,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { ReactNode } from "react";
 import { Alert, EmptyState } from "@/components/feedback";
-import { Button, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
+import { Button, Input, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
 import styles from "./AdminContent.module.css";
 
 /*
@@ -141,6 +141,10 @@ export function AdminStatusFilter({ value }: { value?: string }) {
       <option value="ARCHIVED">آرشیوشده</option>
     </Select>
   );
+}
+
+export function AdminSearchFilter({ value }: { value?: string }) {
+  return <Input label="جست‌وجو (نام یا اسلاگ)" name="q" type="search" defaultValue={value ?? ""} maxLength={80} />;
 }
 
 /** Failure of the create or save step: a danger alert, and a refresh link for a version conflict. */

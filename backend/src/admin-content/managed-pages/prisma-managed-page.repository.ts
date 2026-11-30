@@ -3,6 +3,7 @@ import { normalizeImages } from '../../content-shared/stored-content.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { ContentStatus, Prisma } from '../../generated/prisma/client.js';
 import {
+  adminSearchWhere,
   handleMissing,
   pagination,
   type AdminContentPrismaClient,
@@ -52,9 +53,10 @@ export class PrismaAdminManagedPageRepository implements AdminManagedPageReposit
     @Inject(PrismaService) private readonly prisma: AdminContentPrismaClient,
   ) {}
   async list(request: AdminListQuery): Promise<PageResult<AdminManagedPage>> {
-    const where: Prisma.ManagedPageWhereInput = request.status
-      ? { status: request.status }
-      : {};
+    const where: Prisma.ManagedPageWhereInput = {
+      ...(request.status ? { status: request.status } : {}),
+      ...adminSearchWhere(request.q, 'title'),
+    };
     const [total, rows] = await Promise.all([
       this.prisma.managedPage.count({ where }),
       this.prisma.managedPage.findMany({

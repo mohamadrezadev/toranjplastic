@@ -30,6 +30,7 @@ export function Header() {
           endContent={<>
             <span className={styles.desktopOnly}>
               <ThemeToggle />
+              <ActionLink href="/search">جست‌وجو</ActionLink>
               <ActionLink href={inquiryRoute.path} emphasis="primary">{inquiryRoute.label}</ActionLink>
               <ActionLink href={accountRoute.path}>{accountRoute.label}</ActionLink>
             </span>

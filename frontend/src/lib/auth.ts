@@ -55,6 +55,26 @@ export async function loginAccount(payload: { mobile: string; password: string }
   return response;
 }
 
+export async function updateMyProfile(payload: { displayName: string; email?: string | null; companyName?: string | null }) {
+  return fetch(`${backend}/auth/me`, {
+    method: "PATCH",
+    cache: "no-store",
+    headers: { "content-type": "application/json", ...(await protectedHeaders(true)) },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function changeMyPassword(payload: { currentPassword: string; newPassword: string }) {
+  const response = await fetch(`${backend}/auth/change-password`, {
+    method: "POST",
+    cache: "no-store",
+    headers: { "content-type": "application/json", ...(await protectedHeaders(true)) },
+    body: JSON.stringify(payload),
+  });
+  if (response.ok) await storeResponseCookies(response);
+  return response;
+}
+
 export async function getAdminAccess(): Promise<{ status: number; account?: AuthAccount }> {
   const response = await fetch(`${backend}/admin/access`, { cache: "no-store", headers: { cookie: await cookieHeader() } });
   if (!response.ok) return { status: response.status };

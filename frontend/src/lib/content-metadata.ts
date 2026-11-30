@@ -9,9 +9,10 @@ type PublicMetadataInput = {
   metaTitle?: string | null;
   metaDescription?: string | null;
   images?: PublicImage[];
+  noindex?: boolean;
 };
 
-export function publicContentMetadata({ title, path, summary, metaTitle, metaDescription, images = [] }: PublicMetadataInput): Metadata {
+export function publicContentMetadata({ title, path, summary, metaTitle, metaDescription, images = [], noindex = false }: PublicMetadataInput): Metadata {
   const resolvedTitle = metaTitle?.trim() || title;
   const description = metaDescription?.trim() || summary?.trim() || undefined;
   const socialImages = images.map((image) => ({ url: absoluteUrl(image.url), alt: image.alt, width: image.width, height: image.height }));
@@ -23,7 +24,7 @@ export function publicContentMetadata({ title, path, summary, metaTitle, metaDes
     title: pageTitle,
     description,
     alternates: { canonical: path },
-    robots: { index: true, follow: true },
+    robots: noindex ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       type: "website",
       locale: "fa_IR",
@@ -42,5 +43,5 @@ export function publicContentMetadata({ title, path, summary, metaTitle, metaDes
   };
 }
 
-export const publicCollectionMetadata = (title: string, description: string, path: string): Metadata =>
-  publicContentMetadata({ title, path, summary: description });
+export const publicCollectionMetadata = (title: string, description: string, path: string, noindex = false): Metadata =>
+  publicContentMetadata({ title, path, summary: description, noindex });

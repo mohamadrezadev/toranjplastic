@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../database/prisma.service.js';
 import type { ContentStatus, Prisma } from '../../generated/prisma/client.js';
 import {
+  adminSearchWhere,
   handleMissing,
   pagination,
   type AdminContentPrismaClient,
@@ -66,9 +67,10 @@ export class PrismaAdminInjectionServiceRepository implements AdminInjectionServ
   async list(
     request: AdminListQuery,
   ): Promise<PageResult<AdminInjectionService>> {
-    const where: Prisma.InjectionServiceWhereInput = request.status
-      ? { status: request.status }
-      : {};
+    const where: Prisma.InjectionServiceWhereInput = {
+      ...(request.status ? { status: request.status } : {}),
+      ...adminSearchWhere(request.q, 'name'),
+    };
     const [total, rows] = await Promise.all([
       this.prisma.injectionService.count({ where }),
       this.prisma.injectionService.findMany({

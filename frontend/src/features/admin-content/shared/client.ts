@@ -107,5 +107,6 @@ export function listQueryString(query: AdminListQuery) {
   params.set("page", String(query.page ?? 1));
   params.set("pageSize", String(query.pageSize ?? 20));
   if (query.status) params.set("status", query.status);
+  if (query.q?.trim()) params.set("q", query.q.trim());
   return params;
 }

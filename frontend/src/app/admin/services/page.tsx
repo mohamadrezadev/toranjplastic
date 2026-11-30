@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AdminContentRow, AdminListPage, AdminStatusFilter } from "@/components/admin/AdminContent";
+import { AdminContentRow, AdminListPage, AdminSearchFilter, AdminStatusFilter } from "@/components/admin/AdminContent";
 import { listInjectionServices, type ContentStatus } from "@/features/admin-content/service";
 
 export const metadata: Metadata = { title: "خدمات تزریق", robots: { index: false, follow: false } };
@@ -11,12 +11,13 @@ function isContentStatus(value: string | undefined): value is ContentStatus {
   return value !== undefined && (statuses as string[]).includes(value);
 }
 
-export default async function AdminServicesPage({ searchParams }: { searchParams: Promise<{ page?: string; status?: string }> }) {
+export default async function AdminServicesPage({ searchParams }: { searchParams: Promise<{ page?: string; status?: string; q?: string }> }) {
   const params = await searchParams;
   const page = Number(params.page ?? "1") || 1;
   const status = isContentStatus(params.status) ? params.status : undefined;
-  const result = await listInjectionServices({ page, status });
-  const query = `${status ? `&status=${status}` : ""}`;
+  const q = params.q?.trim() || undefined;
+  const result = await listInjectionServices({ page, status, q });
+  const query = `${status ? `&status=${status}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
   return (
     <AdminListPage
@@ -27,6 +28,7 @@ export default async function AdminServicesPage({ searchParams }: { searchParams
       emptyTitle="هیچ خدمتی با این فیلتر یافت نشد."
       headers={["نام", "اسلاگ", "وضعیت", "به‌روزرسانی", "عملیات"]}
       filters={<>
+        <AdminSearchFilter value={q} />
         <AdminStatusFilter value={status} />
       </>}
       rows={result.items.map((item) => (

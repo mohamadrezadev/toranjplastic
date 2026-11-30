@@ -4,14 +4,18 @@ import { Section } from "@astryxdesign/core/Section";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
-import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, Pagination, contentStyles } from "@/components/content";
+import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
-import { getOptionalManagedPage, listServices, parsePageNumber } from "@/lib/public-content";
+import { getOptionalManagedPage, listServices, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const description = "خدمات تزریق پلاستیک منتشرشده بر پایه اطلاعات فنی تأییدشده؛ جزئیات ظرفیت تنها در صورت انتشار رسمی نمایش داده می‌شود.";
-export const metadata = publicCollectionMetadata("خدمات تزریق پلاستیک", description, "/injection-molding");
 export const instant = false;
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+  const q = parseSearchQuery((await searchParams).q);
+  return publicCollectionMetadata("خدمات تزریق پلاستیک", description, "/injection-molding", Boolean(q));
+}
 
 /*
  * Injection-service collection (OpenSpec change rebuild-ui-with-astryx,
@@ -21,9 +25,12 @@ export const instant = false;
  * anchor, see /products) and the existing inquiry route, without a decorative
  * stamp. No capacity or pricing is shown unless the API publishes it.
  */
-export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
+export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {
+  const resolvedParams = await searchParams;
+  const page = parsePageNumber(resolvedParams.page);
+  const q = parseSearchQuery(resolvedParams.q);
   const [result, bannerPage] = await Promise.all([
-    listServices(parsePageNumber((await searchParams).page)),
+    q ? listServices(page, q) : listServices(page),
     getOptionalManagedPage("injection-molding"),
   ]);
   const bannerImage = bannerPage?.images[0];
@@ -48,6 +55,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
         />
         <Section id="service-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <CatalogSectionHeading eyebrow="کاتالوگ منتشرشده" title="خدمات تزریق پلاستیک" description={description} />
+          <PublicSearchBar action="/injection-molding" defaultValue={q} placeholder="جست‌وجو در خدمات…" />
         {result.items.length ? (
           <>
             <ContentGrid>
@@ -55,7 +63,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
                 <ContentCard key={service.id} title={service.name} summary={service.summary} href={`/injection-molding/${service.slug}`} image={service.images[0]} titleLevel={3} />
               ))}
             </ContentGrid>
-            <Pagination pageInfo={result.pageInfo} basePath="/injection-molding" />
+            <Pagination pageInfo={result.pageInfo} basePath="/injection-molding" query={q ? `q=${encodeURIComponent(q)}` : ""} />
           </>
         ) : (
           <Center className={contentStyles.section}>

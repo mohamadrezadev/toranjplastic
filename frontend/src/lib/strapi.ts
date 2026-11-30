@@ -188,10 +188,12 @@ export async function listStrapiArticles({
   page = 1,
   pageSize = 12,
   categorySlug,
+  q,
 }: {
   page?: number;
   pageSize?: number;
   categorySlug?: string;
+  q?: string;
 } = {}): Promise<PageResult<StrapiArticle>> {
   const safePage = Number.isSafeInteger(page) && page > 0 ? page : 1;
   const safePageSize = Number.isSafeInteger(pageSize) && pageSize > 0 ? pageSize : 12;
@@ -207,6 +209,11 @@ export async function listStrapiArticles({
 
   if (categorySlug) {
     params.set("filters[category][slug][$eq]", categorySlug);
+  }
+  if (q?.trim()) {
+    const term = q.trim();
+    params.set("filters[$or][0][title][$containsi]", term);
+    params.set("filters[$or][1][summary][$containsi]", term);
   }
 
   const payload = await fetchFromStrapi<{

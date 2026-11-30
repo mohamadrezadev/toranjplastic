@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../database/prisma.service.js';
 import type { ContentStatus, Prisma } from '../../generated/prisma/client.js';
 import {
+  adminSearchWhere,
   handleMissing,
   pagination,
   type AdminContentPrismaClient,
@@ -72,6 +73,7 @@ export class PrismaAdminProductRepository implements AdminProductRepository {
     const where: Prisma.ProductWhereInput = {
       ...(request.status ? { status: request.status } : {}),
       ...(request.featured === undefined ? {} : { featured: request.featured }),
+      ...adminSearchWhere(request.q, 'name'),
     };
     const [total, rows] = await Promise.all([
       this.prisma.product.count({ where }),

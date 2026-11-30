@@ -178,8 +178,9 @@ async function request<T>(path: string, parser: Parser<T>): Promise<T> {
   return payload;
 }
 
-function collectionPath(segment: string, page: number) {
+function collectionPath(segment: string, page: number, q?: string) {
   const query = new URLSearchParams({ page: String(page), pageSize: "12" });
+  if (q?.trim()) query.set("q", q.trim());
   return `${segment}?${query.toString()}`;
 }
 
@@ -189,13 +190,19 @@ export function parsePageNumber(value: string | readonly string[] | undefined) {
   return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
-export const listProducts = (page: number) => request(collectionPath("products", page), pageParser(isPublicProduct));
+export function parseSearchQuery(value: string | readonly string[] | undefined): string | undefined {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  const trimmed = candidate?.trim();
+  return trimmed ? trimmed.slice(0, 80) : undefined;
+}
+
+export const listProducts = (page: number, q?: string) => request(collectionPath("products", page, q), pageParser(isPublicProduct));
 export const getProduct = (slug: string) => request(`products/${encodeURIComponent(slug)}`, isPublicProduct);
-export const listServices = (page: number) => request(collectionPath("services", page), pageParser(isPublicInjectionService));
+export const listServices = (page: number, q?: string) => request(collectionPath("services", page, q), pageParser(isPublicInjectionService));
 export const getService = (slug: string) => request(`services/${encodeURIComponent(slug)}`, isPublicInjectionService);
-export const listMaterials = (page: number) => request(collectionPath("materials", page), pageParser(isPublicMaterial));
+export const listMaterials = (page: number, q?: string) => request(collectionPath("materials", page, q), pageParser(isPublicMaterial));
 export const getMaterial = (slug: string) => request(`materials/${encodeURIComponent(slug)}`, isPublicMaterial);
-export const listArticles = (page: number) => request(collectionPath("articles", page), pageParser(isPublicArticle));
+export const listArticles = (page: number, q?: string) => request(collectionPath("articles", page, q), pageParser(isPublicArticle));
 export const getArticle = (slug: string) => request(`articles/${encodeURIComponent(slug)}`, isPublicArticle);
 export const getManagedPage = (slug: string) => request(`pages/${encodeURIComponent(slug)}`, isPublicManagedPage);
 

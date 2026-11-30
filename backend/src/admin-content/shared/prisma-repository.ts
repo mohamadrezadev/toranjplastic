@@ -40,6 +40,17 @@ export function windowFor({
   return { skip: (page - 1) * pageSize, take: pageSize };
 }
 
+export function adminSearchWhere(q: string | undefined, field: 'name' | 'title') {
+  const term = q?.trim();
+  if (!term) return {};
+  return {
+    OR: [
+      { [field]: { contains: term, mode: 'insensitive' as const } },
+      { slug: { contains: term, mode: 'insensitive' as const } },
+    ],
+  };
+}
+
 export async function handleMissing<T>(
   operation: Promise<T>,
 ): Promise<T | null> {

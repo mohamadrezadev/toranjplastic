@@ -1,4 +1,4 @@
-import { ConflictException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { Response } from 'express';
 import { loadEnvironment } from '../config/environment.js';
 import type { User } from '../generated/prisma/client.js';
@@ -7,6 +7,7 @@ import { recordAuditEvent } from '../audit/audit.js';
 import { digestToken, hashPassword, normalizeIranianMobile, randomToken, readCookie, verifyPassword } from './identity.security.js';
 import type { AuthenticatedRequest, PublicAccount } from './identity.types.js';
 import type { RegisterDto } from './dto/register.dto.js';
+import type { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto.js';
 import type { PasswordLoginDto } from './dto/login.dto.js';
 import { capabilitiesForRole } from './capabilities.js';
 
@@ -104,6 +105,57 @@ export class IdentityService {
     await this.prisma.authSession.update({ where: { id: request.auth!.sessionId }, data: { revokedAt: new Date() } });
     response.clearCookie(SESSION_COOKIE, { path: '/' });
     response.clearCookie(CSRF_COOKIE, { path: '/' });
+  }
+
+  async updateProfile(request: AuthenticatedRequest, input: UpdateProfileDto): Promise<PublicAccount> {
+    this.assertCsrf(request);
+    const userId = request.auth!.account.id;
+    const email = input.email?.trim().toLowerCase() || null;
+    const companyName = input.companyName?.trim() || null;
+    try {
+      const updated = await this.prisma.$transaction(async (transaction) => {
+        const user = await transaction.user.update({
+          where: { id: userId },
+          data: { displayName: input.displayName.trim(), email, companyName },
+        });
+        await recordAuditEvent(transaction, 'PROFILE_UPDATED', userId, { hasEmail: Boolean(email), hasCompany: Boolean(companyName) });
+        return user;
+      });
+      return this.toPublic(updated);
+    } catch (error) {
+      if (typeof error === 'object' && error && 'code' in error && error.code === 'P2002') {
+        throw new ConflictException({ code: 'EMAIL_CONFLICT', message: 'امکان ثبت این ایمیل وجود ندارد.' });
+      }
+      throw error;
+    }
+  }
+
+  async changePassword(request: AuthenticatedRequest, input: ChangePasswordDto, response: Response): Promise<{ ok: true }> {
+    this.assertCsrf(request);
+    const userId = request.auth!.account.id;
+    const found = await this.prisma.user.findUnique({ where: { id: userId }, include: { password: true } });
+    const valid = await verifyPassword(found?.password?.passwordHash ?? await this.dummyHash, input.currentPassword).catch(() => false);
+    if (!found || !valid) {
+      throw new BadRequestException({ code: 'INVALID_CURRENT_PASSWORD', message: 'رمز عبور فعلی صحیح نیست.' });
+    }
+    const newHash = await hashPassword(input.newPassword);
+    const sessionToken = randomToken();
+    const csrfToken = randomToken();
+    const expiresAt = new Date(Date.now() + this.environment.auth.sessionDays * 86_400_000);
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.passwordCredential.upsert({
+        where: { userId },
+        create: { userId, passwordHash: newHash },
+        update: { passwordHash: newHash },
+      });
+      await transaction.authSession.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+      await transaction.authSession.create({
+        data: { userId, tokenDigest: digestToken(sessionToken), csrfDigest: digestToken(csrfToken), expiresAt },
+      });
+      await recordAuditEvent(transaction, 'PASSWORD_CHANGED', userId, {});
+    });
+    this.setCookies(response, sessionToken, csrfToken, expiresAt);
+    return { ok: true };
   }
 
   async bootstrapAdmin(mobileInput: string, displayName: string, password: string) {

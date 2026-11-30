@@ -3,6 +3,7 @@ import type { ContentImage, ContentSpecification } from '../content-shared/store
 export interface PageRequest {
   page: number;
   pageSize: number;
+  q?: string;
 }
 
 export interface ProductPageRequest extends PageRequest {

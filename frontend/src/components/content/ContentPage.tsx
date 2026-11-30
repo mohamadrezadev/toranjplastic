@@ -184,13 +184,14 @@ const persianNumber = (value: number) => value.toLocaleString("fa-IR");
  * this is a link-based composition with the same compact Astryx anatomy:
  * previous and next actions around a "page X of Y" readout.
  */
-export function Pagination({ pageInfo, basePath }: { pageInfo: PageInfo; basePath: string }) {
+export function Pagination({ pageInfo, basePath, query = "" }: { pageInfo: PageInfo; basePath: string; query?: string }) {
   if (pageInfo.totalPages <= 1) return null;
+  const suffix = query ? `&${query.replace(/^&/, "")}` : "";
   return (
     <HStack as="nav" aria-label="صفحه‌بندی" gap={3} justify="center" align="center" wrap="wrap" className={styles.pagination}>
-      {pageInfo.page > 1 ? <Button variant="secondary" href={`${basePath}?page=${pageInfo.page - 1}`} rel="prev">صفحه قبل</Button> : null}
+      {pageInfo.page > 1 ? <Button variant="secondary" href={`${basePath}?page=${pageInfo.page - 1}${suffix}`} rel="prev">صفحه قبل</Button> : null}
       <Text size="sm" color="secondary">صفحه {persianNumber(pageInfo.page)} از {persianNumber(pageInfo.totalPages)}</Text>
-      {pageInfo.page < pageInfo.totalPages ? <Button variant="secondary" href={`${basePath}?page=${pageInfo.page + 1}`} rel="next">صفحه بعد</Button> : null}
+      {pageInfo.page < pageInfo.totalPages ? <Button variant="secondary" href={`${basePath}?page=${pageInfo.page + 1}${suffix}`} rel="next">صفحه بعد</Button> : null}
     </HStack>
   );
 }

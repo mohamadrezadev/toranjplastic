@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Select } from "@/components/ui";
-import { AdminContentRow, AdminListPage, AdminStatusFilter } from "@/components/admin/AdminContent";
+import { AdminContentRow, AdminListPage, AdminSearchFilter, AdminStatusFilter } from "@/components/admin/AdminContent";
 import { listProducts, type ContentStatus } from "@/features/admin-content/product";
 
 export const metadata: Metadata = { title: "محصولات", robots: { index: false, follow: false } };
@@ -12,13 +12,14 @@ function isContentStatus(value: string | undefined): value is ContentStatus {
   return value !== undefined && (statuses as string[]).includes(value);
 }
 
-export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ page?: string; status?: string; featured?: string }> }) {
+export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ page?: string; status?: string; featured?: string; q?: string }> }) {
   const params = await searchParams;
   const page = Number(params.page ?? "1") || 1;
   const status = isContentStatus(params.status) ? params.status : undefined;
   const featured = params.featured === "true" ? true : params.featured === "false" ? false : undefined;
-  const result = await listProducts({ page, status, featured });
-  const query = `${status ? `&status=${status}` : ""}${featured !== undefined ? `&featured=${featured}` : ""}`;
+  const q = params.q?.trim() || undefined;
+  const result = await listProducts({ page, status, featured, q });
+  const query = `${status ? `&status=${status}` : ""}${featured !== undefined ? `&featured=${featured}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
   return (
     <AdminListPage
@@ -29,6 +30,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       emptyTitle="هیچ محصولی با این فیلتر یافت نشد."
       headers={["نام", "اسلاگ", "ویژه", "وضعیت", "به‌روزرسانی", "عملیات"]}
       filters={<>
+        <AdminSearchFilter value={q} />
         <AdminStatusFilter value={status} />
         <Select label="ویژه" name="featured" defaultValue={params.featured ?? ""}>
           <option value="">همه</option>

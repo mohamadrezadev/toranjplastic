@@ -254,4 +254,47 @@ describe('IdentityService', () => {
     ).resolves.toEqual({ id: 'admin-2' });
     expect(newPrisma.user.create).toHaveBeenCalledOnce();
   });
+
+  it('updates profile with CSRF check and handles duplicate email conflicts', async () => {
+    const { digestToken } = await import('./identity.security.js');
+    const prisma = prismaMock();
+    prisma.user.update.mockResolvedValue({ ...user, displayName: 'نام جدید', email: 'new@example.com', companyName: 'ترنج' });
+    prisma.securityAuditEvent.create.mockResolvedValue({});
+    const service = new IdentityService(prisma as never);
+
+    const invalidReq = { headers: {}, auth: { account: { id: 'u1' }, sessionId: 's1', csrfDigest: digestToken('tok') } } as unknown as AuthenticatedRequest;
+    await expect(service.updateProfile(invalidReq, { displayName: 'نام جدید' })).rejects.toMatchObject({ status: 401 });
+
+    const validReq = {
+      headers: { cookie: 'toranj_csrf=tok', 'x-csrf-token': 'tok' },
+      auth: { account: { id: 'u1' }, sessionId: 's1', csrfDigest: digestToken('tok') },
+    } as unknown as AuthenticatedRequest;
+    const updated = await service.updateProfile(validReq, { displayName: ' نام جدید ', email: 'NEW@Example.com', companyName: ' ترنج ' });
+    expect(updated).toMatchObject({ displayName: 'نام جدید', email: 'new@example.com', companyName: 'ترنج' });
+
+    prisma.user.update.mockRejectedValueOnce({ code: 'P2002' });
+    await expect(service.updateProfile(validReq, { displayName: 'نام جدید', email: 'dup@example.com' })).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('verifies current password before changing password and rotates sessions', async () => {
+    const { digestToken } = await import('./identity.security.js');
+    const prisma = prismaMock();
+    const oldHash = await hashPassword('old-strong-password');
+    prisma.user.findUnique.mockResolvedValue({ ...user, password: { passwordHash: oldHash } });
+    (prisma as unknown as { passwordCredential: { upsert: ReturnType<typeof vi.fn> } }).passwordCredential = { upsert: vi.fn().mockResolvedValue({}) };
+    prisma.authSession.updateMany.mockResolvedValue({ count: 1 });
+    prisma.authSession.create.mockResolvedValue({});
+    prisma.securityAuditEvent.create.mockResolvedValue({});
+    const service = new IdentityService(prisma as never);
+    const req = {
+      headers: { cookie: 'toranj_csrf=tok', 'x-csrf-token': 'tok' },
+      auth: { account: { id: 'u1' }, sessionId: 's1', csrfDigest: digestToken('tok') },
+    } as unknown as AuthenticatedRequest;
+    const res = { cookie: vi.fn() } as never;
+
+    await expect(service.changePassword(req, { currentPassword: 'wrong-password', newPassword: 'new-strong-password' }, res)).rejects.toMatchObject({ status: 400 });
+    await expect(service.changePassword(req, { currentPassword: 'old-strong-password', newPassword: 'new-strong-password' }, res)).resolves.toEqual({ ok: true });
+    expect(prisma.authSession.updateMany).toHaveBeenCalledOnce();
+    expect(prisma.authSession.create).toHaveBeenCalledOnce();
+  });
 });

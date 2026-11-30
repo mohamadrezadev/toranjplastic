@@ -26,6 +26,11 @@ export class AdminPaginationQueryDto {
   @IsOptional()
   @IsEnum(ContentStatus)
   status?: ContentStatus;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 80)
+  q?: string;
 }
 
 export class AdminProductQueryDto extends AdminPaginationQueryDto {

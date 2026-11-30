@@ -4,14 +4,18 @@ import { Section } from "@astryxdesign/core/Section";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
-import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, contentStyles } from "@/components/content";
+import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
-import { getOptionalManagedPage, listMaterials, parsePageNumber } from "@/lib/public-content";
+import { getOptionalManagedPage, listMaterials, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const description = "مواد اولیه پلیمری منتشرشده برای بررسی و استعلام؛ حضور در فهرست به معنی تضمین موجودی، قیمت یا زمان تحویل نیست.";
-export const metadata = publicCollectionMetadata("مواد اولیه", description, "/materials");
 export const instant = false;
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+  const q = parseSearchQuery((await searchParams).q);
+  return publicCollectionMetadata("مواد اولیه", description, "/materials", Boolean(q));
+}
 
 /*
  * Materials collection (OpenSpec change rebuild-ui-with-astryx, task 5.3).
@@ -22,9 +26,12 @@ export const instant = false;
  * An unavailable API is not an empty catalog: it reaches the route error
  * boundary (error.tsx) with its retry action.
  */
-export default async function MaterialsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
+export default async function MaterialsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {
+  const resolvedParams = await searchParams;
+  const page = parsePageNumber(resolvedParams.page);
+  const q = parseSearchQuery(resolvedParams.q);
   const [result, bannerPage] = await Promise.all([
-    listMaterials(parsePageNumber((await searchParams).page)),
+    q ? listMaterials(page, q) : listMaterials(page),
     getOptionalManagedPage("materials"),
   ]);
   const bannerImage = bannerPage?.images[0];
@@ -49,6 +56,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
         />
         <Section id="material-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <CatalogSectionHeading eyebrow="کاتالوگ منتشرشده" title="مواد اولیه" description={description} />
+          <PublicSearchBar action="/materials" defaultValue={q} placeholder="جست‌وجو در مواد اولیه…" />
         {result.items.length ? (
           <>
             <ContentGrid>
@@ -68,7 +76,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
                 />
               ))}
             </ContentGrid>
-            <Pagination pageInfo={result.pageInfo} basePath="/materials" />
+            <Pagination pageInfo={result.pageInfo} basePath="/materials" query={q ? `q=${encodeURIComponent(q)}` : ""} />
           </>
         ) : (
           <Center className={contentStyles.section}>

@@ -4,14 +4,18 @@ import { Section } from "@astryxdesign/core/Section";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
-import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, contentStyles } from "@/components/content";
+import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
-import { getOptionalManagedPage, listProducts, parsePageNumber } from "@/lib/public-content";
+import { getOptionalManagedPage, listProducts, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const description = "فهرست محصولات منتشرشده ترنج پلاستیک؛ جزئیات هر محصول بدون نمایش قیمت یا موجودی تأییدنشده.";
-export const metadata = publicCollectionMetadata("محصولات", description, "/products");
 export const instant = false;
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+  const q = parseSearchQuery((await searchParams).q);
+  return publicCollectionMetadata("محصولات", description, "/products", Boolean(q));
+}
 
 /*
  * Products collection (OpenSpec change rebuild-ui-with-astryx, task 5.3).
@@ -28,9 +32,11 @@ export const instant = false;
  * continues inside the catalog. Catalog card titles are level three under the
  * catalog's own level-two heading.
  */
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
-  const page = parsePageNumber((await searchParams).page);
-  const [result, bannerPage] = await Promise.all([listProducts(page), getOptionalManagedPage("products")]);
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {
+  const resolvedParams = await searchParams;
+  const page = parsePageNumber(resolvedParams.page);
+  const q = parseSearchQuery(resolvedParams.q);
+  const [result, bannerPage] = await Promise.all([q ? listProducts(page, q) : listProducts(page), getOptionalManagedPage("products")]);
   const bannerImage = bannerPage?.images[0];
   return (
     <main className={contentStyles.main}>
@@ -53,6 +59,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         />
         <Section id="product-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <CatalogSectionHeading eyebrow="کاتالوگ منتشرشده" title="محصولات" description={description} />
+          <PublicSearchBar action="/products" defaultValue={q} placeholder="جست‌وجو در محصولات…" />
           {result.items.length ? (
             <>
               <ContentGrid featured={result.items.length === 1}>
@@ -72,7 +79,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   />
                 ))}
               </ContentGrid>
-              <Pagination pageInfo={result.pageInfo} basePath="/products" />
+              <Pagination pageInfo={result.pageInfo} basePath="/products" query={q ? `q=${encodeURIComponent(q)}` : ""} />
             </>
           ) : (
             <Center className={contentStyles.section}>

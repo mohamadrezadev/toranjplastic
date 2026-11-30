@@ -27,4 +27,5 @@ export interface AdminSeo {
 }
 export interface AdminListQuery extends PageRequest {
   status?: ContentStatus;
+  q?: string;
 }

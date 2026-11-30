@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Header, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, Patch, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthGuard } from './auth.guard.js';
 import { PasswordLoginDto } from './dto/login.dto.js';
+import { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { IdentityService } from './identity.service.js';
 import type { AuthenticatedRequest } from './identity.types.js';
@@ -32,6 +33,22 @@ export class IdentityController {
   @Header('Cache-Control', 'no-store')
   @UseGuards(AuthGuard)
   me(@Req() request: AuthenticatedRequest) { return request.auth!.account; }
+
+  @Patch('me')
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(AuthGuard)
+  updateMe(@Body() input: UpdateProfileDto, @Req() request: AuthenticatedRequest) {
+    this.identity.assertOrigin(request.headers.origin);
+    return this.identity.updateProfile(request, input);
+  }
+
+  @Post('change-password')
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(AuthGuard)
+  changePassword(@Body() input: ChangePasswordDto, @Req() request: AuthenticatedRequest, @Res({ passthrough: true }) response: Response) {
+    this.identity.assertOrigin(request.headers.origin);
+    return this.identity.changePassword(request, input, response);
+  }
 
   @Post('logout')
   @Header('Cache-Control', 'no-store')

@@ -9,6 +9,7 @@ const destinations = [
   { href: "/account", label: "نمای کلی", marker: "⌂", exact: true },
   { href: "/account/inquiries", label: "درخواست‌های من", marker: "≡", exact: false },
   { href: "/inquiry", label: "درخواست جدید", marker: "+", exact: false },
+  { href: "/account/profile", label: "پروفایل و امنیت", marker: "⚙", exact: false },
 ] as const;
 
 export function PortalNavigation() {

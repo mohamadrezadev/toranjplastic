@@ -121,6 +121,18 @@ function windowFor({ page, pageSize }: PageRequest) {
   return { skip: (page - 1) * pageSize, take: pageSize };
 }
 
+function searchFilter(q: string | undefined, field: 'name' | 'title') {
+  const term = q?.trim();
+  if (!term) return undefined;
+  return {
+    OR: [
+      { [field]: { contains: term, mode: 'insensitive' as const } },
+      { summary: { contains: term, mode: 'insensitive' as const } },
+      { slug: { contains: term, mode: 'insensitive' as const } },
+    ],
+  };
+}
+
 @Injectable()
 export class PrismaPublicContentRepository implements PublicContentRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -141,13 +153,15 @@ export class PrismaPublicContentRepository implements PublicContentRepository {
 
   async listProducts(request: ProductPageRequest): Promise<PageResult<PublicProduct>> {
     const now = new Date();
+    const search = searchFilter(request.q, 'name');
+    const categoryOr = [
+      { categoryId: null },
+      { category: { is: publishedWhere(now) } },
+    ];
     const where: Prisma.ProductWhereInput = {
       ...publishedWhere(now),
       ...(request.featured === undefined ? {} : { featured: request.featured }),
-      OR: [
-        { categoryId: null },
-        { category: { is: publishedWhere(now) } },
-      ],
+      ...(search ? { AND: [{ OR: categoryOr }, search] } : { OR: categoryOr }),
     };
     const [total, rows] = await this.prisma.$transaction([
       this.prisma.product.count({ where }),
@@ -175,7 +189,10 @@ export class PrismaPublicContentRepository implements PublicContentRepository {
   }
 
   async listServices(request: PageRequest): Promise<PageResult<PublicInjectionService>> {
-    const where = publishedWhere(new Date());
+    const where: Prisma.InjectionServiceWhereInput = {
+      ...publishedWhere(new Date()),
+      ...(searchFilter(request.q, 'name') ?? {}),
+    };
     const [total, rows] = await this.prisma.$transaction([
       this.prisma.injectionService.count({ where }),
       this.prisma.injectionService.findMany({
@@ -197,7 +214,10 @@ export class PrismaPublicContentRepository implements PublicContentRepository {
   }
 
   async listMaterials(request: PageRequest): Promise<PageResult<PublicMaterial>> {
-    const where = publishedWhere(new Date());
+    const where: Prisma.MaterialWhereInput = {
+      ...publishedWhere(new Date()),
+      ...(searchFilter(request.q, 'name') ?? {}),
+    };
     const [total, rows] = await this.prisma.$transaction([
       this.prisma.material.count({ where }),
       this.prisma.material.findMany({
@@ -219,7 +239,10 @@ export class PrismaPublicContentRepository implements PublicContentRepository {
   }
 
   async listArticles(request: PageRequest): Promise<PageResult<PublicArticle>> {
-    const where = publishedWhere(new Date());
+    const where: Prisma.ArticleWhereInput = {
+      ...publishedWhere(new Date()),
+      ...(searchFilter(request.q, 'title') ?? {}),
+    };
     const [total, rows] = await this.prisma.$transaction([
       this.prisma.article.count({ where }),
       this.prisma.article.findMany({

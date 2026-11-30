@@ -16,6 +16,7 @@ export interface AdminListQuery {
   page?: number;
   pageSize?: number;
   status?: ContentStatus;
+  q?: string;
 }
 
 export interface AdminLifecycle {

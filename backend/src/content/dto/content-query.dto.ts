@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class PaginationQueryDto {
   @Type(() => Number)
@@ -12,6 +12,11 @@ export class PaginationQueryDto {
   @Min(1)
   @Max(50)
   pageSize = 12;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  q?: string;
 }
 
 export class ProductQueryDto extends PaginationQueryDto {
