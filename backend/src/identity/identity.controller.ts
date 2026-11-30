@@ -2,6 +2,7 @@ import { Body, Controller, Get, Header, Patch, Post, Req, Res, UseGuards } from 
 import type { Request, Response } from 'express';
 import { AuthGuard } from './auth.guard.js';
 import { PasswordLoginDto } from './dto/login.dto.js';
+import { ForgotPasswordSmsDto, ResetPasswordSmsDto, ResetPasswordTokenDto } from './dto/password-reset.dto.js';
 import { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { IdentityService } from './identity.service.js';
@@ -48,6 +49,27 @@ export class IdentityController {
   changePassword(@Body() input: ChangePasswordDto, @Req() request: AuthenticatedRequest, @Res({ passthrough: true }) response: Response) {
     this.identity.assertOrigin(request.headers.origin);
     return this.identity.changePassword(request, input, response);
+  }
+
+  @Post('forgot-password/sms')
+  @Header('Cache-Control', 'no-store')
+  forgotPasswordSms(@Body() input: ForgotPasswordSmsDto, @Req() request: Request) {
+    this.identity.assertOrigin(request.headers.origin);
+    return this.identity.requestSmsPasswordReset(input, request.ip ?? 'unknown');
+  }
+
+  @Post('reset-password/sms')
+  @Header('Cache-Control', 'no-store')
+  resetPasswordSms(@Body() input: ResetPasswordSmsDto, @Req() request: Request) {
+    this.identity.assertOrigin(request.headers.origin);
+    return this.identity.resetPasswordWithSmsOtp(input, request.ip ?? 'unknown');
+  }
+
+  @Post('reset-password/token')
+  @Header('Cache-Control', 'no-store')
+  resetPasswordToken(@Body() input: ResetPasswordTokenDto, @Req() request: Request) {
+    this.identity.assertOrigin(request.headers.origin);
+    return this.identity.resetPasswordWithToken(input, request.ip ?? 'unknown');
   }
 
   @Post('logout')

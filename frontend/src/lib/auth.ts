@@ -49,6 +49,33 @@ export async function registerAccount(payload: Record<string, string>) {
   return fetch(`${backend}/auth/register`, { method: "POST", cache: "no-store", headers: { "content-type": "application/json", origin }, body: JSON.stringify(payload) });
 }
 
+export async function requestSmsPasswordReset(mobile: string) {
+  return fetch(`${backend}/auth/forgot-password/sms`, {
+    method: "POST",
+    cache: "no-store",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify({ mobile }),
+  });
+}
+
+export async function resetPasswordWithSms(payload: { mobile: string; otp: string; newPassword: string }) {
+  return fetch(`${backend}/auth/reset-password/sms`, {
+    method: "POST",
+    cache: "no-store",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function resetPasswordWithToken(payload: { token: string; newPassword: string }) {
+  return fetch(`${backend}/auth/reset-password/token`, {
+    method: "POST",
+    cache: "no-store",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function loginAccount(payload: { mobile: string; password: string }) {
   const response = await fetch(`${backend}/auth/login/password`, { method: "POST", cache: "no-store", headers: { "content-type": "application/json", origin }, body: JSON.stringify(payload) });
   if (response.ok) await storeResponseCookies(response);

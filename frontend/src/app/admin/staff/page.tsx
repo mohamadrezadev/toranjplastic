@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { AdminPage, AdminPagination, AdminRowLink } from "@/components/admin/AdminContent";
 import { Alert, EmptyState } from "@/components/feedback";
 import { Button, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
-import { listStaff, type StaffRole, type StaffStatus } from "@/features/admin-staff";
+import { listAdminUsers, listStaff, UserResetLinkPanel, type StaffRole, type StaffStatus } from "@/features/admin-staff";
 import { getAdminAccess, hasCapability } from "@/lib/auth";
 import styles from "./Staff.module.css";
 
@@ -35,7 +35,7 @@ const statusTone: Record<keyof typeof statusLabel, StatusBadgeTone> = {
 export default async function StaffPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; role?: string; status?: string; success?: string }>;
+  searchParams: Promise<{ page?: string; role?: string; status?: string; success?: string; uq?: string }>;
 }) {
   const access = await getAdminAccess();
   if (access.status === 401) redirect("/auth/login");
@@ -53,7 +53,10 @@ export default async function StaffPage({
   const page = Math.max(1, Number(params.page ?? 1) || 1);
   const role = roles.includes(params.role as StaffRole) ? (params.role as StaffRole) : undefined;
   const status = statuses.includes(params.status as StaffStatus) ? (params.status as StaffStatus) : undefined;
-  const result = await listStaff({ page, role, status });
+  const [result, adminUsers] = await Promise.all([
+    listStaff({ page, role, status }),
+    listAdminUsers(params.uq),
+  ]);
   const filterSuffix = `${role ? `&role=${role}` : ""}${status ? `&status=${status}` : ""}`;
   const hasFilters = Boolean(role || status);
 
@@ -165,6 +168,8 @@ export default async function StaffPage({
           query={filterSuffix}
         />
       ) : null}
+
+      <UserResetLinkPanel users={adminUsers} searchQuery={params.uq ?? ""} />
     </AdminPage>
   );
 }

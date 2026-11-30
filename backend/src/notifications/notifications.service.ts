@@ -28,6 +28,12 @@ export interface NotifyInquiryMessageOptions {
   senderRole: string;
 }
 
+export interface NotifyPasswordResetOtpOptions {
+  mobile: string;
+  otpCode: string;
+  expiresInMinutes: number;
+}
+
 @Injectable()
 export class NotificationService {
   private readonly logger = new Logger(NotificationService.name);
@@ -110,6 +116,31 @@ export class NotificationService {
       });
     } catch (err: any) {
       this.logger.error(`Error sending message notification: ${err.message}`);
+    }
+  }
+
+  /**
+   * Send a one-time verification code for password reset without logging the raw OTP.
+   */
+  async notifyPasswordResetOtp(options: NotifyPasswordResetOtpOptions): Promise<void> {
+    const recipient = normalizeIranMobile(options.mobile);
+
+    if (!recipient) {
+      this.logger.warn(`Could not send password reset OTP: mobile ${maskPhone(options.mobile)} is invalid.`);
+      return;
+    }
+
+    try {
+      await this.smsProvider.send({
+        to: recipient,
+        template: 'PASSWORD_RESET_OTP',
+        tokens: {
+          code: options.otpCode,
+          expiresInMinutes: String(options.expiresInMinutes),
+        },
+      });
+    } catch (err: any) {
+      this.logger.error(`Error sending password reset OTP to ${maskPhone(recipient)}: ${err.message}`);
     }
   }
 }

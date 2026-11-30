@@ -1,24 +1,38 @@
-import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
+import { randomInt } from 'node:crypto';
 import type { Response } from 'express';
 import { loadEnvironment } from '../config/environment.js';
 import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { recordAuditEvent } from '../audit/audit.js';
+import { NotificationService } from '../notifications/notifications.service.js';
 import { digestToken, hashPassword, normalizeIranianMobile, randomToken, readCookie, verifyPassword } from './identity.security.js';
 import type { AuthenticatedRequest, PublicAccount } from './identity.types.js';
 import type { RegisterDto } from './dto/register.dto.js';
 import type { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto.js';
+import type { AdminUsersQueryDto, ForgotPasswordSmsDto, ResetPasswordSmsDto, ResetPasswordTokenDto } from './dto/password-reset.dto.js';
 import type { PasswordLoginDto } from './dto/login.dto.js';
 import { capabilitiesForRole } from './capabilities.js';
 
 const SESSION_COOKIE = 'toranj_session';
 const CSRF_COOKIE = 'toranj_csrf';
+const PASSWORD_RESET_OTP_TTL_MINUTES = 5;
+const PASSWORD_RESET_OTP_COOLDOWN_MS = 60_000;
+const PASSWORD_RESET_OTP_MAX_ATTEMPTS = 5;
+const PASSWORD_RESET_LINK_TTL_MINUTES = 30;
+const GENERIC_SMS_RESET_RESPONSE = {
+  accepted: true,
+  message: 'اگر حساب فعالی با این شماره موبایل ثبت شده باشد، کد تایید ارسال می‌شود.',
+};
 @Injectable()
 export class IdentityService {
   private readonly environment = loadEnvironment(process.env);
   private readonly attempts = new Map<string, { count: number; resetAt: number }>();
   private readonly dummyHash = hashPassword('constant-invalid-password');
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly notifications?: NotificationService,
+  ) {}
 
   toPublic(user: User): PublicAccount {
     return { id: user.id, mobile: user.mobile, displayName: user.displayName, email: user.email, companyName: user.companyName, role: user.role, status: user.status, createdAt: user.createdAt, lastLoginAt: user.lastLoginAt, capabilities: capabilitiesForRole(user.role) };
@@ -156,6 +170,220 @@ export class IdentityService {
     });
     this.setCookies(response, sessionToken, csrfToken, expiresAt);
     return { ok: true };
+  }
+
+  private otpDigest(userId: string, otp: string): string {
+    return digestToken(`sms-otp:${userId}:${otp}`);
+  }
+
+  async requestSmsPasswordReset(input: ForgotPasswordSmsDto, ip: string): Promise<{ accepted: boolean; message: string }> {
+    let mobile: string;
+    try {
+      mobile = normalizeIranianMobile(input.mobile);
+    } catch {
+      mobile = '+989000000000';
+    }
+    this.rateLimit('forgot-password-sms', ip, mobile);
+    if (mobile === '+989000000000') {
+      return GENERIC_SMS_RESET_RESPONSE;
+    }
+
+    const found = await this.prisma.user.findUnique({ where: { mobile } });
+    if (!found || found.status !== 'ACTIVE') {
+      return GENERIC_SMS_RESET_RESPONSE;
+    }
+
+    const now = new Date();
+    const latest = await this.prisma.passwordResetToken.findFirst({
+      where: { userId: found.id, channel: 'SMS_OTP', usedAt: null },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (latest && now.getTime() - latest.createdAt.getTime() < PASSWORD_RESET_OTP_COOLDOWN_MS) {
+      return GENERIC_SMS_RESET_RESPONSE;
+    }
+
+    const otpCode = String(randomInt(100_000, 1_000_000));
+    const expiresAt = new Date(now.getTime() + PASSWORD_RESET_OTP_TTL_MINUTES * 60_000);
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.passwordResetToken.updateMany({
+        where: { userId: found.id, channel: 'SMS_OTP', usedAt: null },
+        data: { usedAt: now },
+      });
+      await transaction.passwordResetToken.create({
+        data: {
+          userId: found.id,
+          channel: 'SMS_OTP',
+          tokenHash: this.otpDigest(found.id, otpCode),
+          expiresAt,
+          maxAttempts: PASSWORD_RESET_OTP_MAX_ATTEMPTS,
+        },
+      });
+      await recordAuditEvent(transaction, 'PASSWORD_RESET_OTP_REQUESTED', found.id, { channel: 'SMS_OTP' });
+    });
+
+    await this.notifications?.notifyPasswordResetOtp({
+      mobile: found.mobile,
+      otpCode,
+      expiresInMinutes: PASSWORD_RESET_OTP_TTL_MINUTES,
+    });
+
+    return GENERIC_SMS_RESET_RESPONSE;
+  }
+
+  async resetPasswordWithSmsOtp(input: ResetPasswordSmsDto, ip: string): Promise<{ ok: true }> {
+    let mobile: string;
+    try {
+      mobile = normalizeIranianMobile(input.mobile);
+    } catch {
+      throw new BadRequestException({ code: 'INVALID_OTP_OR_MOBILE', message: 'کد تایید یا شماره موبایل معتبر نیست یا منقضی شده است.' });
+    }
+    this.rateLimit('reset-password-sms', ip, mobile);
+
+    const now = new Date();
+    const found = await this.prisma.user.findUnique({ where: { mobile } });
+    if (!found || found.status !== 'ACTIVE') {
+      throw new BadRequestException({ code: 'INVALID_OTP_OR_MOBILE', message: 'کد تایید یا شماره موبایل معتبر نیست یا منقضی شده است.' });
+    }
+
+    const tokenRecord = await this.prisma.passwordResetToken.findFirst({
+      where: { userId: found.id, channel: 'SMS_OTP', usedAt: null, expiresAt: { gt: now } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!tokenRecord) {
+      throw new BadRequestException({ code: 'INVALID_OTP_OR_MOBILE', message: 'کد تایید یا شماره موبایل معتبر نیست یا منقضی شده است.' });
+    }
+
+    if (tokenRecord.attemptCount >= tokenRecord.maxAttempts) {
+      await this.prisma.passwordResetToken.update({ where: { id: tokenRecord.id }, data: { usedAt: now } });
+      throw new BadRequestException({ code: 'INVALID_OTP_OR_MOBILE', message: 'کد تایید یا شماره موبایل معتبر نیست یا منقضی شده است.' });
+    }
+
+    if (this.otpDigest(found.id, input.otp.trim()) !== tokenRecord.tokenHash) {
+      const nextAttempts = tokenRecord.attemptCount + 1;
+      await this.prisma.passwordResetToken.update({
+        where: { id: tokenRecord.id },
+        data: {
+          attemptCount: nextAttempts,
+          ...(nextAttempts >= tokenRecord.maxAttempts ? { usedAt: now } : {}),
+        },
+      });
+      throw new BadRequestException({ code: 'INVALID_OTP_OR_MOBILE', message: 'کد تایید یا شماره موبایل معتبر نیست یا منقضی شده است.' });
+    }
+
+    const passwordHash = await hashPassword(input.newPassword);
+    await this.prisma.$transaction(async (transaction) => {
+      const consumed = await transaction.passwordResetToken.updateMany({
+        where: { id: tokenRecord.id, usedAt: null, expiresAt: { gt: now } },
+        data: { usedAt: now },
+      });
+      if (consumed.count !== 1) {
+        throw new BadRequestException({ code: 'INVALID_OTP_OR_MOBILE', message: 'کد تایید یا شماره موبایل معتبر نیست یا منقضی شده است.' });
+      }
+      await transaction.passwordCredential.upsert({
+        where: { userId: found.id },
+        create: { userId: found.id, passwordHash },
+        update: { passwordHash },
+      });
+      await transaction.authSession.updateMany({ where: { userId: found.id, revokedAt: null }, data: { revokedAt: now } });
+      await recordAuditEvent(transaction, 'PASSWORD_RESET_COMPLETED', found.id, { channel: 'SMS_OTP' });
+    });
+
+    return { ok: true };
+  }
+
+  async resetPasswordWithToken(input: ResetPasswordTokenDto, ip: string): Promise<{ ok: true }> {
+    const rawToken = input.token.trim();
+    this.rateLimit('reset-password-token', ip, rawToken.slice(0, 16));
+    const tokenHash = digestToken(rawToken);
+    const now = new Date();
+
+    const tokenRecord = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+    if (!tokenRecord || tokenRecord.channel !== 'ADMIN_LINK' || tokenRecord.usedAt || tokenRecord.expiresAt <= now || tokenRecord.user.status !== 'ACTIVE') {
+      throw new BadRequestException({ code: 'INVALID_RESET_TOKEN', message: 'لینک بازیابی رمز عبور معتبر نیست یا منقضی شده است.' });
+    }
+
+    const passwordHash = await hashPassword(input.newPassword);
+    await this.prisma.$transaction(async (transaction) => {
+      const consumed = await transaction.passwordResetToken.updateMany({
+        where: { id: tokenRecord.id, usedAt: null, expiresAt: { gt: now } },
+        data: { usedAt: now },
+      });
+      if (consumed.count !== 1) {
+        throw new BadRequestException({ code: 'INVALID_RESET_TOKEN', message: 'لینک بازیابی رمز عبور معتبر نیست یا منقضی شده است.' });
+      }
+      await transaction.passwordCredential.upsert({
+        where: { userId: tokenRecord.userId },
+        create: { userId: tokenRecord.userId, passwordHash },
+        update: { passwordHash },
+      });
+      await transaction.authSession.updateMany({ where: { userId: tokenRecord.userId, revokedAt: null }, data: { revokedAt: now } });
+      await recordAuditEvent(transaction, 'PASSWORD_RESET_COMPLETED', tokenRecord.userId, { channel: 'ADMIN_LINK', resetTokenId: tokenRecord.id });
+    });
+
+    return { ok: true };
+  }
+
+  async listAdminUsers(query: AdminUsersQueryDto): Promise<PublicAccount[]> {
+    const q = query.q?.trim();
+    const users = await this.prisma.user.findMany({
+      where: q
+        ? {
+            OR: [
+              { mobile: { contains: q, mode: 'insensitive' } },
+              { displayName: { contains: q, mode: 'insensitive' } },
+              { companyName: { contains: q, mode: 'insensitive' } },
+              { email: { contains: q, mode: 'insensitive' } },
+            ],
+          }
+        : undefined,
+      orderBy: [{ role: 'asc' }, { createdAt: 'desc' }],
+      take: 50,
+    });
+    return users.map((item) => this.toPublic(item));
+  }
+
+  async createAdminPasswordResetLink(targetUserId: string, actorId: string): Promise<{ resetPath: string; resetUrl: string; expiresAt: string; expiresInMinutes: number }> {
+    const target = await this.prisma.user.findUnique({ where: { id: targetUserId } });
+    if (!target) {
+      throw new NotFoundException('کاربر مورد نظر پیدا نشد.');
+    }
+    if (target.status !== 'ACTIVE') {
+      throw new BadRequestException('امکان صدور لینک بازیابی برای حساب غیرفعال وجود ندارد.');
+    }
+
+    const now = new Date();
+    const rawToken = randomToken();
+    const tokenHash = digestToken(rawToken);
+    const expiresAt = new Date(now.getTime() + PASSWORD_RESET_LINK_TTL_MINUTES * 60_000);
+
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.passwordResetToken.updateMany({
+        where: { userId: target.id, channel: 'ADMIN_LINK', usedAt: null },
+        data: { usedAt: now },
+      });
+      await transaction.passwordResetToken.create({
+        data: {
+          userId: target.id,
+          channel: 'ADMIN_LINK',
+          tokenHash,
+          expiresAt,
+          maxAttempts: 1,
+          createdByUserId: actorId,
+        },
+      });
+      await recordAuditEvent(transaction, 'ADMIN_PASSWORD_RESET_LINK_ISSUED', actorId, { targetUserId: target.id });
+    });
+
+    const resetPath = `/auth/reset-password?token=${encodeURIComponent(rawToken)}`;
+    return {
+      resetPath,
+      resetUrl: `${this.environment.frontendOrigin}${resetPath}`,
+      expiresAt: expiresAt.toISOString(),
+      expiresInMinutes: PASSWORD_RESET_LINK_TTL_MINUTES,
+    };
   }
 
   async bootstrapAdmin(mobileInput: string, displayName: string, password: string) {

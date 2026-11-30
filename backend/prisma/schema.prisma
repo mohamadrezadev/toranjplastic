@@ -109,6 +109,8 @@ model User {
   sentQuotations           Quotation[]                @relation("QuotationSender")
   respondedQuotations      Quotation[]                @relation("QuotationResponder")
   createdMediaAssets       MediaAsset[]               @relation("MediaAssetCreator")
+  passwordResetTokens      PasswordResetToken[]       @relation("PasswordResetTarget")
+  createdResetTokens       PasswordResetToken[]       @relation("PasswordResetCreator")
 
   @@index([role, status])
 }
@@ -146,6 +148,29 @@ model SecurityAuditEvent {
 
   @@index([action, createdAt])
   @@index([userId, createdAt])
+}
+
+enum PasswordResetChannel {
+  ADMIN_LINK
+  SMS_OTP
+}
+
+model PasswordResetToken {
+  id              String               @id @default(cuid())
+  userId          String
+  channel         PasswordResetChannel
+  tokenHash       String               @unique
+  expiresAt       DateTime
+  usedAt          DateTime?
+  attemptCount    Int                  @default(0)
+  maxAttempts     Int                  @default(5)
+  createdByUserId String?
+  createdAt       DateTime             @default(now())
+  user            User                 @relation("PasswordResetTarget", fields: [userId], references: [id], onDelete: Cascade)
+  createdByUser   User?                @relation("PasswordResetCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId, channel, usedAt])
+  @@index([expiresAt])
 }
 
 model Category {

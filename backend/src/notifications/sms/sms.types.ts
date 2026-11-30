@@ -1,7 +1,8 @@
 export type SmsTemplateKind =
   | 'INQUIRY_CREATED_ADMIN'
   | 'QUOTATION_ISSUED_CUSTOMER'
-  | 'INQUIRY_MESSAGE_CUSTOMER';
+  | 'INQUIRY_MESSAGE_CUSTOMER'
+  | 'PASSWORD_RESET_OTP';
 
 export interface SmsSendPayload {
   to: string;

@@ -297,4 +297,113 @@ describe('IdentityService', () => {
     expect(prisma.authSession.updateMany).toHaveBeenCalledOnce();
     expect(prisma.authSession.create).toHaveBeenCalledOnce();
   });
+
+  it('prevents account enumeration on SMS password reset requests and hashes OTP', async () => {
+    const prisma = prismaMock() as ReturnType<typeof prismaMock> & {
+      passwordResetToken: { findFirst: ReturnType<typeof vi.fn>; updateMany: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
+    };
+    prisma.passwordResetToken = { findFirst: vi.fn().mockResolvedValue(null), updateMany: vi.fn().mockResolvedValue({ count: 0 }), create: vi.fn().mockResolvedValue({}) };
+    const notifications = { notifyPasswordResetOtp: vi.fn().mockResolvedValue(undefined) };
+    const service = new IdentityService(prisma as never, notifications as never);
+
+    prisma.user.findUnique.mockResolvedValueOnce(null);
+    const unknownRes = await service.requestSmsPasswordReset({ mobile: '09120000001' }, '127.0.0.1');
+    expect(unknownRes.accepted).toBe(true);
+    expect(notifications.notifyPasswordResetOtp).not.toHaveBeenCalled();
+
+    prisma.user.findUnique.mockResolvedValueOnce(user);
+    const activeRes = await service.requestSmsPasswordReset({ mobile: '09123456789' }, '127.0.0.2');
+    expect(activeRes).toEqual(unknownRes);
+    expect(notifications.notifyPasswordResetOtp).toHaveBeenCalledOnce();
+    const sentOtp = notifications.notifyPasswordResetOtp.mock.calls[0][0].otpCode;
+    expect(sentOtp).toMatch(/^\d{6}$/);
+    const createdToken = prisma.passwordResetToken.create.mock.calls[0][0].data;
+    expect(createdToken.tokenHash).not.toContain(sentOtp);
+    expect(createdToken.channel).toBe('SMS_OTP');
+  });
+
+  it('locks SMS OTP after 5 failed attempts and revokes sessions on valid OTP reset', async () => {
+    const { digestToken } = await import('./identity.security.js');
+    const prisma = prismaMock() as ReturnType<typeof prismaMock> & {
+      passwordResetToken: { findFirst: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn>; updateMany: ReturnType<typeof vi.fn> };
+      passwordCredential: { upsert: ReturnType<typeof vi.fn> };
+    };
+    const tokenHash = digestToken('sms-otp:u1:654321');
+    prisma.user.findUnique.mockResolvedValue(user);
+    prisma.passwordCredential = { upsert: vi.fn().mockResolvedValue({}) };
+    prisma.authSession.updateMany.mockResolvedValue({ count: 2 });
+    prisma.securityAuditEvent.create.mockResolvedValue({});
+    prisma.passwordResetToken = {
+      findFirst: vi.fn(),
+      update: vi.fn().mockResolvedValue({}),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    };
+
+    const service = new IdentityService(prisma as never);
+    prisma.passwordResetToken.findFirst.mockResolvedValueOnce({
+      id: 'otp-1',
+      userId: 'u1',
+      channel: 'SMS_OTP',
+      tokenHash,
+      expiresAt: new Date(Date.now() + 60_000),
+      usedAt: null,
+      attemptCount: 4,
+      maxAttempts: 5,
+    });
+    await expect(service.resetPasswordWithSmsOtp({ mobile: '09123456789', otp: '000000', newPassword: 'new-strong-password' }, '127.0.0.3'))
+      .rejects.toMatchObject({ status: 400 });
+    expect(prisma.passwordResetToken.update).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ attemptCount: 5, usedAt: expect.any(Date) }),
+    }));
+
+    prisma.passwordResetToken.findFirst.mockResolvedValueOnce({
+      id: 'otp-2',
+      userId: 'u1',
+      channel: 'SMS_OTP',
+      tokenHash,
+      expiresAt: new Date(Date.now() + 60_000),
+      usedAt: null,
+      attemptCount: 0,
+      maxAttempts: 5,
+    });
+    await expect(service.resetPasswordWithSmsOtp({ mobile: '09123456789', otp: '654321', newPassword: 'new-strong-password' }, '127.0.0.4'))
+      .resolves.toEqual({ ok: true });
+    expect(prisma.authSession.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: 'u1', revokedAt: null } }));
+  });
+
+  it('issues single-use admin reset link and consumes it atomically on password reset', async () => {
+    const prisma = prismaMock() as ReturnType<typeof prismaMock> & {
+      passwordResetToken: { findUnique: ReturnType<typeof vi.fn>; updateMany: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
+      passwordCredential: { upsert: ReturnType<typeof vi.fn> };
+    };
+    prisma.passwordResetToken = {
+      findUnique: vi.fn(),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      create: vi.fn().mockResolvedValue({}),
+    };
+    prisma.passwordCredential = { upsert: vi.fn().mockResolvedValue({}) };
+    prisma.authSession.updateMany.mockResolvedValue({ count: 1 });
+    prisma.securityAuditEvent.create.mockResolvedValue({});
+    prisma.user.findUnique.mockResolvedValue(user);
+
+    const service = new IdentityService(prisma as never);
+    const issued = await service.createAdminPasswordResetLink('u1', 'admin-1');
+    expect(issued.resetPath).toMatch(/^\/auth\/reset-password\?token=/);
+    const rawToken = decodeURIComponent(issued.resetPath.split('token=')[1]);
+    const storedHash = prisma.passwordResetToken.create.mock.calls[0][0].data.tokenHash;
+    expect(storedHash).not.toBe(rawToken);
+
+    prisma.passwordResetToken.findUnique.mockResolvedValueOnce({
+      id: 'link-1',
+      userId: 'u1',
+      channel: 'ADMIN_LINK',
+      tokenHash: storedHash,
+      expiresAt: new Date(Date.now() + 60_000),
+      usedAt: null,
+      user,
+    });
+    await expect(service.resetPasswordWithToken({ token: rawToken, newPassword: 'brand-new-password' }, '127.0.0.5'))
+      .resolves.toEqual({ ok: true });
+    expect(prisma.authSession.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: 'u1', revokedAt: null } }));
+  });
 });

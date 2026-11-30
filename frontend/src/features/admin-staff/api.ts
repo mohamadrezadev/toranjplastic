@@ -1,5 +1,5 @@
 import "server-only";
-import { protectedHeaders } from "@/lib/auth";
+import { protectedHeaders, type AuthAccount } from "@/lib/auth";
 import type { StaffAccount, StaffFilters, StaffPage, StaffRole, StaffStatus } from "./types";
 
 export class StaffApiError extends Error {
@@ -54,3 +54,36 @@ export const createStaff = (body: { mobile: string; displayName: string; email?:
 export const changeStaffRole = (id: string, role: StaffRole, expectedVersion: number) => mutate(`/${encodeURIComponent(id)}/role`, "PATCH", { role, expectedVersion });
 export const changeStaffStatus = (id: string, status: StaffStatus, expectedVersion: number) => mutate(`/${encodeURIComponent(id)}/status`, "PATCH", { status, expectedVersion });
 export const syncStaffStrapi = (id: string, body: { email: string; password?: string; expectedVersion: number }) => mutate(`/${encodeURIComponent(id)}/strapi`, "PATCH", body);
+
+export interface IssuedPasswordResetLink {
+  resetPath: string;
+  resetUrl: string;
+  expiresAt: string;
+  expiresInMinutes: number;
+}
+
+export async function listAdminUsers(q?: string): Promise<AuthAccount[]> {
+  const query = q?.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
+  const response = await fetch(`${backend}/admin/users${query}`, {
+    cache: "no-store",
+    headers: { Accept: "application/json", ...(await protectedHeaders(false)) },
+  });
+  if (!response.ok) return fail(response);
+  const value: unknown = await response.json();
+  if (!Array.isArray(value)) throw new StaffApiError(502);
+  return value as AuthAccount[];
+}
+
+export async function issueAdminPasswordResetLink(userId: string): Promise<IssuedPasswordResetLink> {
+  const response = await fetch(`${backend}/admin/users/${encodeURIComponent(userId)}/password-reset-link`, {
+    method: "POST",
+    cache: "no-store",
+    headers: { Accept: "application/json", ...(await protectedHeaders(true)) },
+  });
+  if (!response.ok) return fail(response);
+  const value: unknown = await response.json();
+  if (!isRecord(value) || typeof value.resetUrl !== "string" || typeof value.resetPath !== "string" || typeof value.expiresInMinutes !== "number") {
+    throw new StaffApiError(502);
+  }
+  return value as unknown as IssuedPasswordResetLink;
+}
