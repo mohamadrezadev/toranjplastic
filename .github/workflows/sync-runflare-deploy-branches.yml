@@ -18,12 +18,15 @@ jobs:
           - service: backend
             branch: deploy/backend
             dockerfile: backend/Dockerfile
+            webhook_secret: RUNFLARE_WEBHOOK_BACKEND
           - service: cms
             branch: deploy/cms
             dockerfile: cms/Dockerfile
+            webhook_secret: RUNFLARE_WEBHOOK_CMS
           - service: frontend
             branch: deploy/frontend
             dockerfile: frontend/Dockerfile
+            webhook_secret: RUNFLARE_WEBHOOK_FRONTEND
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -39,3 +42,14 @@ jobs:
           git add -f Dockerfile
           git commit -m "chore(deploy): set root Dockerfile for ${{ matrix.service }}"
           git push --force origin "${{ matrix.branch }}"
+
+      - name: Trigger Runflare deploy webhook (if configured)
+        env:
+          WEBHOOK_URL: ${{ secrets[matrix.webhook_secret] }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "No ${{ matrix.webhook_secret }} secret configured; skipping webhook."
+            exit 0
+          fi
+          curl -fsSL -X POST "$WEBHOOK_URL"
+          echo "Triggered Runflare deploy webhook for ${{ matrix.service }}."

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ChangeEvent } from 'react';
+import { useEffect, useId, useState, type ChangeEvent } from 'react';
 import { Text } from '@astryxdesign/core/Text';
 import { AdminFieldset } from '@/components/admin/AdminContent';
 import { AdminSubmitButton } from '@/components/admin/AdminSubmitButton';
@@ -8,6 +8,7 @@ import { Input } from '@/components/ui';
 import styles from './MediaLibrary.module.css';
 
 export function MediaLibraryUploadForm({ action }: { action: (formData: FormData) => Promise<void> }) {
+  const fileInputId = useId();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string>('');
 
@@ -32,14 +33,23 @@ export function MediaLibraryUploadForm({ action }: { action: (formData: FormData
   return (
     <form action={action} aria-label="بارگذاری تصویر">
       <AdminFieldset legend={<>بارگذاری تصویر</>}>
-        <Input
-          label="فایل JPEG، PNG یا WebP"
-          name="file"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={handleFileChange}
-          required
-        />
+        <div className={styles.filePickerRow}>
+          <input
+            id={fileInputId}
+            name="file"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleFileChange}
+            className={styles.fileInputHidden}
+            required
+          />
+          <label htmlFor={fileInputId} className={styles.fileButton}>
+            انتخاب فایل (JPEG، PNG یا WebP)
+          </label>
+          <span className={styles.fileName}>
+            {fileName || 'هنوز فایلی انتخاب نشده است'}
+          </span>
+        </div>
         {previewUrl ? (
           <div className={styles.uploadPreview}>
             <img src={previewUrl} alt={fileName || 'پیش‌نمایش فایل انتخاب‌شده'} className={styles.uploadPreviewImg} />

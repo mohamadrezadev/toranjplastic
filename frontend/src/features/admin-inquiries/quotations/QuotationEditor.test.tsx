@@ -50,9 +50,10 @@ describe("QuotationEditor", () => {
   });
 
   it("shows a saved UTC expiry using Iran local time", () => {
-    render(<QuotationEditor draft={draft} action={vi.fn()} />);
-    expect(screen.getByLabelText(/اعتبار تا/)).toHaveValue("2026-10-19T14:30");
-    expect(screen.getByText("تاریخ و ساعت براساس منطقه زمانی ایران ثبت می‌شود.")).toBeVisible();
+    const { container } = render(<QuotationEditor draft={draft} action={vi.fn()} />);
+    expect(screen.getByRole("textbox", { name: /اعتبار تا/ })).toHaveValue("1405/07/27");
+    expect(container.querySelector('input[name="validUntil"]')).toHaveValue("2026-10-19T14:30");
+    expect(screen.getByText("تاریخ شمسی و ساعت براساس منطقه زمانی ایران ثبت می‌شود.")).toBeVisible();
   });
 
   it("moves focus to the new row's first field after adding and to the add button after removing", async () => {

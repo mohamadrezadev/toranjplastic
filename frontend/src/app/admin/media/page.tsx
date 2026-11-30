@@ -56,49 +56,51 @@ export default async function AdminMediaPage({ searchParams }: {
         {params.uploaded ? <Alert variant="success" title="رسانه با موفقیت بارگذاری و پردازش شد." /> : null}
         {params.deleted ? <Alert variant="success" title="رسانه حذف شد." /> : null}
       </>}
-      intro={<MediaLibraryUploadForm action={uploadMediaAction} />}
-      before={
-        result.items.length > 0 ? (
-          <section className={styles.gallerySection} aria-label="گالری تصاویر بارگذاری‌شده">
-            <Heading level={2} color="inherit">گالری تصاویر</Heading>
-            <div className={styles.galleryGrid}>
-              {result.items.map((asset) => {
-                const detailHref = `/api/admin-media/${encodeURIComponent(asset.id)}/preview?variant=detail`;
-                const thumbSrc = `/api/admin-media/${encodeURIComponent(asset.id)}/preview?variant=thumb`;
-                return (
-                  <article key={asset.id} className={styles.galleryCard}>
-                    {asset.status === 'READY' ? (
-                      <a href={detailHref} target="_blank" rel="noreferrer" className={styles.galleryThumbLink} title="مشاهده تصویر کامل">
-                        <img src={thumbSrc} alt={asset.defaultAlt ?? ''} className={styles.galleryThumb} />
-                      </a>
-                    ) : (
-                      <div className={styles.galleryThumbLink}>
-                        <span className={styles.galleryPlaceholder}>{statusLabels[asset.status]}</span>
+      intro={
+        <>
+          <MediaLibraryUploadForm action={uploadMediaAction} />
+          {result.items.length > 0 ? (
+            <section className={styles.gallerySection} aria-label="گالری تصاویر بارگذاری‌شده">
+              <Heading level={2} color="inherit">گالری تصاویر</Heading>
+              <div className={styles.galleryGrid}>
+                {result.items.map((asset) => {
+                  const detailHref = `/api/admin-media/${encodeURIComponent(asset.id)}/preview?variant=detail`;
+                  const thumbSrc = `/api/admin-media/${encodeURIComponent(asset.id)}/preview?variant=thumb`;
+                  return (
+                    <article key={asset.id} className={styles.galleryCard}>
+                      {asset.status === 'READY' ? (
+                        <a href={detailHref} target="_blank" rel="noreferrer" className={styles.galleryThumbLink} title="مشاهده تصویر کامل">
+                          <img src={thumbSrc} alt={asset.defaultAlt ?? ''} className={styles.galleryThumb} />
+                        </a>
+                      ) : (
+                        <div className={styles.galleryThumbLink}>
+                          <span className={styles.galleryPlaceholder}>{statusLabels[asset.status]}</span>
+                        </div>
+                      )}
+                      <div className={styles.galleryBody}>
+                        <span className={styles.galleryAlt}>{asset.defaultAlt ?? 'بدون متن جایگزین'}</span>
+                        <div className={styles.galleryMeta}>
+                          <StatusBadge label={statusLabels[asset.status]} tone={statusTones[asset.status]} />
+                          <span dir="ltr">
+                            {asset.sourceWidth && asset.sourceHeight ? `${asset.sourceWidth} × ${asset.sourceHeight}` : '—'}
+                          </span>
+                        </div>
+                        <div className={styles.galleryActions}>
+                          <span>{asset.referenceCount.toLocaleString('fa-IR')} استفاده</span>
+                          {asset.referenceCount === 0 ? (
+                            <form action={deleteMediaAction.bind(null, asset.id)}>
+                              <AdminSubmitButton variant="danger" pendingText="در حال حذف…">حذف</AdminSubmitButton>
+                            </form>
+                          ) : null}
+                        </div>
                       </div>
-                    )}
-                    <div className={styles.galleryBody}>
-                      <span className={styles.galleryAlt}>{asset.defaultAlt ?? 'بدون متن جایگزین'}</span>
-                      <div className={styles.galleryMeta}>
-                        <StatusBadge label={statusLabels[asset.status]} tone={statusTones[asset.status]} />
-                        <span dir="ltr">
-                          {asset.sourceWidth && asset.sourceHeight ? `${asset.sourceWidth} × ${asset.sourceHeight}` : '—'}
-                        </span>
-                      </div>
-                      <div className={styles.galleryActions}>
-                        <span>{asset.referenceCount.toLocaleString('fa-IR')} استفاده</span>
-                        {asset.referenceCount === 0 ? (
-                          <form action={deleteMediaAction.bind(null, asset.id)}>
-                            <AdminSubmitButton variant="danger" pendingText="در حال حذف…">حذف</AdminSubmitButton>
-                          </form>
-                        ) : null}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        ) : null
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ) : null}
+        </>
       }
       filters={<>
         <Input label="جست‌وجوی متن جایگزین" name="search" defaultValue={search ?? ''} maxLength={100} />
