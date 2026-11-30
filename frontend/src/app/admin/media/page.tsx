@@ -134,7 +134,9 @@ export default async function AdminMediaPage({ searchParams }: {
           <TableCell>{asset.referenceCount.toLocaleString('fa-IR')} مورد</TableCell>
           <TableCell>
             {asset.referenceCount > 0 ? (
-              <StatusBadge label="در حال استفاده؛ قابل حذف نیست" tone="info" />
+              <span title="در حال استفاده؛ قابل حذف نیست">
+                <StatusBadge label="در حال استفاده" tone="info" />
+              </span>
             ) : (
               <form action={deleteMediaAction.bind(null, asset.id)}>
                 <AdminSubmitButton variant="danger" pendingText="در حال حذف…">حذف</AdminSubmitButton>

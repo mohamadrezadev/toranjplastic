@@ -1,4 +1,5 @@
 import { Center } from "@astryxdesign/core/Center";
+import { HStack } from "@astryxdesign/core/HStack";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { Section } from "@astryxdesign/core/Section";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -6,7 +7,7 @@ import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
 import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
-import { getOptionalManagedPage, listProducts, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
+import { getOptionalManagedPage, listProducts, listPublicCategories, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const description = "فهرست محصولات منتشرشده ترنج پلاستیک؛ جزئیات هر محصول بدون نمایش قیمت یا موجودی تأییدنشده.";
@@ -32,12 +33,25 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
  * continues inside the catalog. Catalog card titles are level three under the
  * catalog's own level-two heading.
  */
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[]; category?: string | string[] }> }) {
   const resolvedParams = await searchParams;
   const page = parsePageNumber(resolvedParams.page);
   const q = parseSearchQuery(resolvedParams.q);
-  const [result, bannerPage] = await Promise.all([q ? listProducts(page, q) : listProducts(page), getOptionalManagedPage("products")]);
+  const category = parseSearchQuery(resolvedParams.category);
+  const [result, bannerPage, categories] = await Promise.all([
+    listProducts(page, q, category),
+    getOptionalManagedPage("products"),
+    listPublicCategories().catch(() => []),
+  ]);
   const bannerImage = bannerPage?.images[0];
+  const filterQuery = [q ? `q=${encodeURIComponent(q)}` : "", category ? `category=${encodeURIComponent(category)}` : ""].filter(Boolean).join("&");
+  const categoryHref = (slug?: string) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (slug) params.set("category", slug);
+    const qs = params.toString();
+    return qs ? `/products?${qs}#product-catalog` : "/products#product-catalog";
+  };
   return (
     <main className={contentStyles.main}>
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "محصولات" }]} />
@@ -60,6 +74,18 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <Section id="product-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <CatalogSectionHeading eyebrow="کاتالوگ منتشرشده" title="محصولات" description={description} />
           <PublicSearchBar action="/products" defaultValue={q} placeholder="جست‌وجو در محصولات…" />
+          {categories.length > 0 ? (
+            <HStack as="nav" gap={2} wrap="wrap" aria-label="فیلتر دسته‌بندی محصولات" style={{ marginBlockEnd: "1.25rem" }}>
+              <Button href={categoryHref(undefined)} variant={!category ? "primary" : "secondary"}>
+                همه دسته‌ها
+              </Button>
+              {categories.map((cat) => (
+                <Button key={cat.id} href={categoryHref(cat.slug)} variant={category === cat.slug ? "primary" : "secondary"}>
+                  {cat.name}
+                </Button>
+              ))}
+            </HStack>
+          ) : null}
           {result.items.length ? (
             <>
               <ContentGrid featured={result.items.length === 1}>
@@ -79,7 +105,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   />
                 ))}
               </ContentGrid>
-              <Pagination pageInfo={result.pageInfo} basePath="/products" query={q ? `q=${encodeURIComponent(q)}` : ""} />
+              <Pagination pageInfo={result.pageInfo} basePath="/products" query={filterQuery} />
             </>
           ) : (
             <Center className={contentStyles.section}>

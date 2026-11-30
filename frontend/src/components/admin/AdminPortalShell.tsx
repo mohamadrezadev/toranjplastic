@@ -38,6 +38,10 @@ export function AdminPortalShell({ account, children, logoutAction }: AdminPorta
         </Link>
         <AdminMobileMenu displayName={account.displayName} roleLabel={roleLabel}>
           <AdminNavigation capabilities={account.capabilities} />
+          <div className={styles.mobileDrawerLinks}>
+            <Button href="/account" variant="secondary">پنل مشتری</Button>
+            <Button href="/" variant="ghost">سایت عمومی</Button>
+          </div>
           <form action={logoutAction}><Button type="submit" variant="secondary">خروج امن</Button></form>
         </AdminMobileMenu>
       </header>

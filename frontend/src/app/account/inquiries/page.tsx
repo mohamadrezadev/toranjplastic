@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Card } from "@astryxdesign/core/Card";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
@@ -10,6 +11,7 @@ import { Button, Select, StatusBadge } from "@/components/ui";
 import { listInquiries, inquiryStatuses, inquiryTypes } from "@/lib/inquiries";
 import styles from "@/components/account/PortalPage.module.css";
 
+export const metadata: Metadata = { title: "درخواست‌های من", robots: { index: false, follow: false } };
 export const instant = false;
 
 /*

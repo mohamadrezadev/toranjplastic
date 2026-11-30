@@ -115,6 +115,7 @@ export default async function StaffPage({
                   <TableHeaderCell>نقش</TableHeaderCell>
                   <TableHeaderCell>وضعیت</TableHeaderCell>
                   <TableHeaderCell>به‌روزرسانی</TableHeaderCell>
+                  <TableHeaderCell>عملیات</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -131,6 +132,9 @@ export default async function StaffPage({
                       <StatusBadge label={statusLabel[item.status]} tone={statusTone[item.status]} />
                     </TableCell>
                     <TableCell>{new Date(item.updatedAt).toLocaleDateString("fa-IR")}</TableCell>
+                    <TableCell>
+                      <Button href={`/admin/staff/${item.id}`} variant="secondary">مشاهده</Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

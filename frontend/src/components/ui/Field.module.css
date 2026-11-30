@@ -5,11 +5,13 @@
   width: 100%;
   min-height: var(--control-min-height);
   padding: var(--space-2) var(--control-padding-inline);
+  text-align: start;
   color: var(--color-text-primary);
   background: var(--color-surface-card);
   border: var(--border-width) solid var(--color-border-default);
   border-radius: var(--radius-sm);
 }
+.control[dir="ltr"] { text-align: left; }
 .control:hover:not(:disabled) { border-color: var(--color-border-strong); }
 .control:focus-visible { border-color: var(--color-brand-action); }
 .control[aria-invalid="true"] { border-color: var(--color-status-danger); }

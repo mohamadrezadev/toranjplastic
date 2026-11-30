@@ -150,13 +150,15 @@ export function ContentGrid({ children, featured = false }: { children: ReactNod
  * collection its own level-two heading passes 3. The title keeps one visual
  * size at either rank (cardTitle), so the card reads the same everywhere.
  */
-export function ContentCard({ title, summary, href, image, meta, titleLevel = 2 }: { title: string; summary?: string | null; href: string; image?: PublicImage | null; meta?: ReactNode; titleLevel?: 2 | 3 }) {
+export function ContentCard({ title, summary, href, image, meta, titleLevel = 2, hideEmptyMedia = false }: { title: string; summary?: string | null; href: string; image?: PublicImage | null; meta?: ReactNode; titleLevel?: 2 | 3; hideEmptyMedia?: boolean }) {
   return (
     <Card role="article" padding={0} elevation="low" className={styles.card}>
       {/* A pointer shortcut only: the title and the detail action are the named links. */}
-      <NextLink className={styles.cardMediaLink} href={href} tabIndex={-1} aria-hidden="true">
-        {image ? <SkeletonImage className={styles.cardMedia} src={image.url} alt="" width={image.width} height={image.height} loading="lazy" decoding="async" /> : <Text className={styles.cardPlaceholder}>تصویر ثبت نشده</Text>}
-      </NextLink>
+      {image || !hideEmptyMedia ? (
+        <NextLink className={styles.cardMediaLink} href={href} tabIndex={-1} aria-hidden="true">
+          {image ? <SkeletonImage className={styles.cardMedia} src={image.url} alt="" width={image.width} height={image.height} loading="lazy" decoding="async" /> : <Text className={styles.cardPlaceholder}>تصویر ثبت نشده</Text>}
+        </NextLink>
+      ) : null}
       <VStack gap={3} hAlign="start" className={styles.cardBody}>
         {meta ? <HStack gap={2} wrap="wrap" vAlign="center" className={styles.meta}>{meta}</HStack> : null}
         <Heading level={titleLevel} color="inherit" className={`${styles.title} ${styles.cardTitle}`}><Link href={href} color="inherit" type="inherit">{title}</Link></Heading>

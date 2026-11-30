@@ -178,9 +178,10 @@ async function request<T>(path: string, parser: Parser<T>): Promise<T> {
   return payload;
 }
 
-function collectionPath(segment: string, page: number, q?: string) {
+function collectionPath(segment: string, page: number, q?: string, category?: string) {
   const query = new URLSearchParams({ page: String(page), pageSize: "12" });
   if (q?.trim()) query.set("q", q.trim());
+  if (category?.trim()) query.set("category", category.trim());
   return `${segment}?${query.toString()}`;
 }
 
@@ -196,7 +197,14 @@ export function parseSearchQuery(value: string | readonly string[] | undefined):
   return trimmed ? trimmed.slice(0, 80) : undefined;
 }
 
-export const listProducts = (page: number, q?: string) => request(collectionPath("products", page, q), pageParser(isPublicProduct));
+function isPublicCategory(value: unknown): value is { id: string; name: string; slug: string } {
+  return isRecord(value) && isString(value.id) && isString(value.name) && isString(value.slug);
+}
+
+export const listPublicCategories = () =>
+  request("categories", (value): value is Array<{ id: string; name: string; slug: string }> => Array.isArray(value) && value.every(isPublicCategory));
+
+export const listProducts = (page: number, q?: string, category?: string) => request(collectionPath("products", page, q, category), pageParser(isPublicProduct));
 export const getProduct = (slug: string) => request(`products/${encodeURIComponent(slug)}`, isPublicProduct);
 export const listServices = (page: number, q?: string) => request(collectionPath("services", page, q), pageParser(isPublicInjectionService));
 export const getService = (slug: string) => request(`services/${encodeURIComponent(slug)}`, isPublicInjectionService);

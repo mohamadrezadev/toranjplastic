@@ -65,22 +65,28 @@ export function Footer() {
           <ul className={styles.footerList}>
             <li>
               <span className={styles.footerLabel}>واحد فروش و سفارش عمده:</span>
-              <div className={styles.footerPhones} dir="ltr">
-                <ContactLink href="tel:09132075925">۰۹۱۳ ۲۰۷ ۵۹۲۵</ContactLink>
-                <span aria-hidden="true"> | </span>
-                <ContactLink href="tel:09122009515">۰۹۱۲ ۲۰۰ ۹۵۱۵</ContactLink>
+              <div className={styles.footerPhones}>
+                <span dir="ltr">
+                  <ContactLink href="tel:09132075925">۰۹۱۳ ۲۰۷ ۵۹۲۵</ContactLink>
+                  <span aria-hidden="true"> | </span>
+                  <ContactLink href="tel:09122009515">۰۹۱۲ ۲۰۰ ۹۵۱۵</ContactLink>
+                </span>
               </div>
             </li>
             <li>
               <span className={styles.footerLabel}>پشتیبانی فنی وب‌سایت:</span>
-              <div dir="ltr">
-                <ContactLink href="tel:09104500086">۰۹۱۰ ۴۵۰ ۰۰۸۶</ContactLink>
+              <div>
+                <span dir="ltr">
+                  <ContactLink href="tel:09104500086">۰۹۱۰ ۴۵۰ ۰۰۸۶</ContactLink>
+                </span>
               </div>
             </li>
             <li>
               <span className={styles.footerLabel}>پست الکترونیک رسمی:</span>
-              <div dir="ltr">
-                <ContactLink href="mailto:info@toranjplastic.com">info@toranjplastic.com</ContactLink>
+              <div>
+                <span dir="ltr">
+                  <ContactLink href="mailto:info@toranjplastic.com">info@toranjplastic.com</ContactLink>
+                </span>
               </div>
             </li>
           </ul>

@@ -101,18 +101,20 @@ export function AdminListPage({
         {filters ? (
           <form className={styles.filters} aria-label="فیلتر فهرست">
             {filters}
-            <Button type="submit" variant="secondary">اعمال فیلتر</Button>
+            <Button type="submit" variant="primary">اعمال فیلتر</Button>
           </form>
         ) : null}
         {rows.length === 0 ? (
           <EmptyState title={emptyTitle} description="فیلتر را تغییر دهید یا رکورد تازه‌ای ایجاد کنید." />
         ) : (
-          <Table aria-label={title} dividers="rows" hasHover>
-            <TableHeader>
-              <TableRow>{headers.map((header) => <TableHeaderCell key={header}>{header}</TableHeaderCell>)}</TableRow>
-            </TableHeader>
-            <TableBody>{rows}</TableBody>
-          </Table>
+          <div className={styles.tableWrap}>
+            <Table aria-label={title} dividers="rows" hasHover>
+              <TableHeader>
+                <TableRow>{headers.map((header) => <TableHeaderCell key={header}>{header}</TableHeaderCell>)}</TableRow>
+              </TableHeader>
+              <TableBody>{rows}</TableBody>
+            </Table>
+          </div>
         )}
         {pagination && pagination.totalPages > 1 ? <AdminPagination {...pagination} /> : null}
       </AdminPage>

@@ -67,7 +67,7 @@ export default async function AccountProfilePage({
         </VStack>
       </Card>
 
-      <Grid columns={{ minWidth: 260 }} gap={4} align="start">
+      <Grid columns={{ minWidth: 280, max: 2 }} gap={4} align="start">
         <Card>
           <form action={updateProfileAction}>
             <VStack gap={3}>

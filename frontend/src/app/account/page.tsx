@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -9,6 +10,7 @@ import { PortalHeader } from "@/components/account/PortalHeader";
 import { Button } from "@/components/ui";
 import styles from "@/components/account/PortalPage.module.css";
 
+export const metadata: Metadata = { title: "نمای کلی حساب", robots: { index: false, follow: false } };
 export const instant = false;
 
 const quick = [
@@ -32,7 +34,7 @@ export default function AccountPage() {
             <Heading level={2} id="portal-start-title" color="inherit" className={styles.heroTitle}>برای محصول، خدمات تزریق یا مواد اولیه درخواست دارید؟</Heading>
             <Text as="p" color="inherit">نوع درخواست را انتخاب کنید و فقط اطلاعاتی را وارد کنید که از آن مطمئن هستید.</Text>
           </VStack>
-          <div className={styles.heroAction}><Button href="/inquiry" variant="primary">ثبت درخواست جدید</Button></div>
+          <div className={styles.heroAction}><Button href="/inquiry" variant="secondary">ثبت درخواست جدید</Button></div>
         </Card>
       </section>
       <Grid columns={2} gap={4} className={styles.quickGrid}>

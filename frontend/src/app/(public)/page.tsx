@@ -112,7 +112,7 @@ export async function LatestArticlesSection() {
       </HStack>
 
       {/* Card titles are level three under the band's own level-two heading. */}
-      <ContentGrid>
+      <ContentGrid featured={latestArticles.length === 1}>
         {latestArticles.map((article) => (
           <ContentCard
             key={article.id}
@@ -120,6 +120,7 @@ export async function LatestArticlesSection() {
             summary={article.summary}
             href={`/articles/${article.slug}`}
             image={article.featuredImage}
+            hideEmptyMedia={!article.featuredImage}
             titleLevel={3}
             meta={<ArticleMeta category={article.category} publishedAt={article.publishedAt} />}
           />
