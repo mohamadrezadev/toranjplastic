@@ -24,6 +24,8 @@ const errors: Record<string, string> = {
   STAFF_VERSION_CONFLICT: "اطلاعات توسط شخص دیگری تغییر کرده است؛ صفحه را تازه‌سازی کنید.",
   STAFF_LAST_ADMIN_CONFLICT: "آخرین مدیر فعال را نمی‌توان غیرفعال یا تنزل داد.",
   STAFF_SELF_CHANGE_FORBIDDEN: "نقش یا وضعیت حساب جاری را نمی‌توانید تغییر دهید.",
+  STRAPI_SYNC_NOT_CONFIGURED: "تنظیمات اتصال بک‌اند به Strapi (STRAPI_API_URL و STRAPI_SYNC_SECRET) کامل نیست.",
+  STRAPI_SYNC_FAILED: "همگام‌سازی با Strapi ناموفق بود؛ متغیرهای اتصال و وضعیت سرویس CMS را بررسی کنید.",
   validation: "درخواست معتبر نیست.",
   failed: "عملیات انجام نشد.",
 };

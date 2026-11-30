@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadGatewayException, ConflictException, ForbiddenException, HttpException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import type { AccountStatus, UserRole } from '../generated/prisma/enums.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { recordAuditEvent } from '../audit/audit.js';
@@ -107,7 +107,7 @@ export class StaffService {
         ...(input.password ? { password: input.password } : {}),
         role: updated.role,
         status: updated.status,
-      });
+      }, true);
       return updated;
     } catch (error) {
       if (typeof error === 'object' && error && 'code' in error && error.code === 'P2002') {
@@ -155,12 +155,20 @@ export class StaffService {
     password?: string;
     role: UserRole;
     status: AccountStatus;
-  }): Promise<void> {
+  }, strict = false): Promise<void> {
     const strapiUrl = process.env.STRAPI_API_URL?.trim().replace(/\/+$/, '');
     const secret = process.env.STRAPI_SYNC_SECRET || process.env.STRAPI_REVALIDATE_SECRET;
-    if (!strapiUrl || !secret) return;
+    if (!strapiUrl || !secret) {
+      if (strict) {
+        throw new ServiceUnavailableException({
+          code: 'STRAPI_SYNC_NOT_CONFIGURED',
+          message: 'تنظیمات اتصال به Strapi (STRAPI_API_URL / STRAPI_SYNC_SECRET) کامل نیست.',
+        });
+      }
+      return;
+    }
     try {
-      await fetch(`${strapiUrl}/api/staff-sync`, {
+      const response = await fetch(`${strapiUrl}/api/staff-sync`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -169,9 +177,26 @@ export class StaffService {
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(5000),
       });
+      if (!response.ok) {
+        const body = await response.text().catch(() => '');
+        process.stderr.write(`Strapi staff sync failed (${response.status}): ${body.slice(0, 200)}\n`);
+        if (strict) {
+          throw new BadGatewayException({
+            code: 'STRAPI_SYNC_FAILED',
+            message: 'همگام‌سازی با Strapi ناموفق بود.',
+          });
+        }
+      }
     } catch (error) {
+      if (error instanceof HttpException) throw error;
       const message = error instanceof Error ? error.message : String(error);
       process.stderr.write(`Strapi staff sync warning: ${message}\n`);
+      if (strict) {
+        throw new BadGatewayException({
+          code: 'STRAPI_SYNC_FAILED',
+          message: 'اتصال به Strapi برقرار نشد.',
+        });
+      }
     }
   }
 }

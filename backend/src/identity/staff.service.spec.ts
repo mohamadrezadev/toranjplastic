@@ -301,4 +301,42 @@ describe('StaffService', () => {
       where: { role: 'ADMIN', status: 'ACTIVE' },
     });
   });
+
+  it('surfaces explicit Strapi sync errors when syncStrapiAccount is invoked without config or with upstream failure', async () => {
+    const prevUrl = process.env.STRAPI_API_URL;
+    const prevSecret = process.env.STRAPI_SYNC_SECRET;
+    delete process.env.STRAPI_API_URL;
+    delete process.env.STRAPI_SYNC_SECRET;
+
+    const prisma = prismaMock();
+    prisma.user.findUnique.mockResolvedValue(admin);
+    prisma.user.updateMany.mockResolvedValue({ count: 1 });
+    prisma.user.findUniqueOrThrow.mockResolvedValue({ ...admin, email: 'a2@toranjplastic.ir', version: 1 });
+    prisma.securityAuditEvent.create.mockResolvedValue({});
+
+    try {
+      await expect(
+        new StaffService(prisma as never).syncStrapiAccount('a2', { email: 'a2@toranjplastic.ir', expectedVersion: 0 }, 'a1'),
+      ).rejects.toMatchObject({
+        status: 503,
+        response: expect.objectContaining({ code: 'STRAPI_SYNC_NOT_CONFIGURED' }),
+      });
+
+      process.env.STRAPI_API_URL = 'http://cms.local:1337';
+      process.env.STRAPI_SYNC_SECRET = 'test-secret';
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('Unauthorized', { status: 401 }));
+      await expect(
+        new StaffService(prisma as never).syncStrapiAccount('a2', { email: 'a2@toranjplastic.ir', expectedVersion: 0 }, 'a1'),
+      ).rejects.toMatchObject({
+        status: 502,
+        response: expect.objectContaining({ code: 'STRAPI_SYNC_FAILED' }),
+      });
+      fetchSpy.mockRestore();
+    } finally {
+      if (prevUrl === undefined) delete process.env.STRAPI_API_URL;
+      else process.env.STRAPI_API_URL = prevUrl;
+      if (prevSecret === undefined) delete process.env.STRAPI_SYNC_SECRET;
+      else process.env.STRAPI_SYNC_SECRET = prevSecret;
+    }
+  });
 });
