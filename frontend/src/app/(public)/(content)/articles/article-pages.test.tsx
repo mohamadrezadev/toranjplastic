@@ -631,6 +631,9 @@ describe("Phase 3 Strapi Blocks, TOC, Author, FAQ, and References", () => {
     expect(screen.queryByRole("link", { name: "لینک ناامن" })).toBeNull();
     expect(screen.getByText("لینک ناامن")).toBeInTheDocument();
 
+    // Both mid-article and end-of-article CTAs render for Strapi Blocks >= 4
+    expect(screen.getAllByRole("link", { name: "ثبت استعلام آنلاین" })).toHaveLength(2);
+
     // FAQ, References, Related Links, and FAQPage JSON-LD
     expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "منابع و مراجع" })).toBeInTheDocument();

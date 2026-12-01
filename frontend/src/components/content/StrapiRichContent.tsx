@@ -4,7 +4,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type {
   StrapiBlock,
   StrapiFaqItem,
@@ -142,101 +142,115 @@ export function ArticleToc({ items }: { items: TocItem[] }) {
   );
 }
 
+function renderSingleBlock(block: StrapiBlock, index: number): ReactNode {
+  const key = `block-${index}`;
+  switch (block.type) {
+    case "heading": {
+      const text = getInlinePlainText(block.children);
+      const level: 2 | 3 = block.level <= 2 ? 2 : 3;
+      const id = text ? normalizeHeadingId(text, index) : undefined;
+      return (
+        <Heading key={key} id={id} level={level} color="inherit" className={styles.title}>
+          {renderInlineNodes(block.children, key)}
+        </Heading>
+      );
+    }
+    case "paragraph": {
+      const text = getInlinePlainText(block.children);
+      if (!text) return null;
+      return (
+        <Text as="p" key={key} className={styles.preserved}>
+          {renderInlineNodes(block.children, key)}
+        </Text>
+      );
+    }
+    case "list": {
+      return (
+        <List
+          key={key}
+          listStyle={block.format === "ordered" ? "decimal" : "disc"}
+          density="compact"
+          edge="flush"
+        >
+          {block.children.map((item, itemIdx) => (
+            <ListItem
+              key={`${key}-li-${itemIdx}`}
+              align="first-line"
+              label={<Text>{renderInlineNodes(item.children, `${key}-li-${itemIdx}`)}</Text>}
+            />
+          ))}
+        </List>
+      );
+    }
+    case "quote": {
+      return (
+        <blockquote key={key}>
+          <Card elevation="low">
+            <Text as="p" color="secondary">
+              {renderInlineNodes(block.children, key)}
+            </Text>
+          </Card>
+        </blockquote>
+      );
+    }
+    case "code": {
+      return (
+        <Card key={key} elevation="low">
+          <pre dir="ltr">
+            <code>{block.children.map((c) => c.text).join("")}</code>
+          </pre>
+        </Card>
+      );
+    }
+    case "image": {
+      if (!block.image?.url || !isSafeHref(block.image.url)) return null;
+      return (
+        <SkeletonImage
+          key={key}
+          src={block.image.url}
+          alt={block.image.alternativeText || ""}
+          width={block.image.width || 1200}
+          height={block.image.height || 675}
+          loading="lazy"
+          decoding="async"
+          className={styles.galleryImage}
+        />
+      );
+    }
+    default:
+      return null;
+  }
+}
+
 export function StrapiRichContent({
   blocks,
   fallbackBody,
   title = "متن مقاله",
+  midCta,
 }: {
   blocks?: StrapiBlock[] | null;
   fallbackBody?: string | null;
   title?: string;
+  midCta?: ReactNode;
 }) {
   if (!Array.isArray(blocks) || blocks.length === 0) {
     return <PreservedText title={title} body={fallbackBody} />;
   }
 
+  let midIndex = midCta && blocks.length >= 4 ? Math.ceil(blocks.length / 2) - 1 : -1;
+  if (midIndex >= 0 && blocks[midIndex]?.type === "heading" && midIndex + 1 < blocks.length - 1) {
+    midIndex += 1;
+  }
+
   return (
     <VStack as="section" gap={4} className={styles.contentBody}>
       {title ? <Heading level={2} color="inherit" className={styles.title}>{title}</Heading> : null}
-      {blocks.map((block, index) => {
-        const key = `block-${index}`;
-        switch (block.type) {
-          case "heading": {
-            const text = getInlinePlainText(block.children);
-            const level: 2 | 3 = block.level <= 2 ? 2 : 3;
-            const id = text ? normalizeHeadingId(text, index) : undefined;
-            return (
-              <Heading key={key} id={id} level={level} color="inherit" className={styles.title}>
-                {renderInlineNodes(block.children, key)}
-              </Heading>
-            );
-          }
-          case "paragraph": {
-            const text = getInlinePlainText(block.children);
-            if (!text) return null;
-            return (
-              <Text as="p" key={key} className={styles.preserved}>
-                {renderInlineNodes(block.children, key)}
-              </Text>
-            );
-          }
-          case "list": {
-            return (
-              <List
-                key={key}
-                listStyle={block.format === "ordered" ? "decimal" : "disc"}
-                density="compact"
-                edge="flush"
-              >
-                {block.children.map((item, itemIdx) => (
-                  <ListItem
-                    key={`${key}-li-${itemIdx}`}
-                    align="first-line"
-                    label={<Text>{renderInlineNodes(item.children, `${key}-li-${itemIdx}`)}</Text>}
-                  />
-                ))}
-              </List>
-            );
-          }
-          case "quote": {
-            return (
-              <blockquote key={key}>
-                <Card elevation="low">
-                  <Text as="p" color="secondary">
-                    {renderInlineNodes(block.children, key)}
-                  </Text>
-                </Card>
-              </blockquote>
-            );
-          }
-          case "code": {
-            return (
-              <Card key={key} elevation="low">
-                <pre dir="ltr">
-                  <code>{block.children.map((c) => c.text).join("")}</code>
-                </pre>
-              </Card>
-            );
-          }
-          case "image": {
-            if (!block.image?.url || !isSafeHref(block.image.url)) return null;
-            return (
-              <SkeletonImage
-                key={key}
-                src={block.image.url}
-                alt={block.image.alternativeText || ""}
-                width={block.image.width || 1200}
-                height={block.image.height || 675}
-                loading="lazy"
-                decoding="async"
-                className={styles.galleryImage}
-              />
-            );
-          }
-          default:
-            return null;
-        }
-      })}
+      {blocks.map((block, index) => (
+        <Fragment key={`block-wrap-${index}`}>
+          {renderSingleBlock(block, index)}
+          {index === midIndex ? midCta : null}
+        </Fragment>
+      ))}
     </VStack>
   );
 }

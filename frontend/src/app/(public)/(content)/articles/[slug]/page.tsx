@@ -154,7 +154,11 @@ export default async function ArticleDetailPage({ params }: Props) {
         {hasBlocks ? (
           <>
             <ArticleToc items={tocItems} />
-            <StrapiRichContent title="متن مقاله" blocks={item.bodyBlocks} />
+            <StrapiRichContent
+              title="متن مقاله"
+              blocks={item.bodyBlocks}
+              midCta={<ArticleLeadCta slug={item.slug} placement="mid" />}
+            />
           </>
         ) : (
           <>
