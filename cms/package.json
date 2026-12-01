@@ -5,9 +5,9 @@
   "description": "Toranj Plastic standalone Strapi Headless CMS for Editorial Articles",
   "scripts": {
     "dev": "strapi develop",
-    "start": "strapi start",
+    "start": "node scripts/ensure-article-blocks-body.mjs && strapi start",
     "build": "strapi build && node -e \"const fs = require('fs'); fs.cpSync('src', 'dist/src', { recursive: true, filter: (src) => !src.endsWith('.ts') });\"",
-    "test": "node --experimental-strip-types --test config/config.test.mjs",
+    "test": "node --experimental-strip-types --test config/config.test.mjs scripts/ensure-article-blocks-body.test.mjs",
     "strapi": "strapi"
   },
   "dependencies": {

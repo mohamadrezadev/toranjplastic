@@ -31,6 +31,7 @@ RUN pnpm --filter cms install --prod --frozen-lockfile
 
 COPY --from=builder /app/cms/dist ./cms/dist
 COPY --from=builder /app/cms/public ./cms/public
+COPY cms/scripts ./cms/scripts
 
 ENV NODE_ENV=production
 ENV PORT=1337
