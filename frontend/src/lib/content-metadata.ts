@@ -10,9 +10,25 @@ type PublicMetadataInput = {
   metaDescription?: string | null;
   images?: PublicImage[];
   noindex?: boolean;
+  openGraphType?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
+  section?: string;
 };
 
-export function publicContentMetadata({ title, path, summary, metaTitle, metaDescription, images = [], noindex = false }: PublicMetadataInput): Metadata {
+export function publicContentMetadata({
+  title,
+  path,
+  summary,
+  metaTitle,
+  metaDescription,
+  images = [],
+  noindex = false,
+  openGraphType = "website",
+  publishedTime,
+  modifiedTime,
+  section,
+}: PublicMetadataInput): Metadata {
   const resolvedTitle = metaTitle?.trim() || title;
   const description = metaDescription?.trim() || summary?.trim() || undefined;
   const socialImages = images.map((image) => ({ url: absoluteUrl(image.url), alt: image.alt, width: image.width, height: image.height }));
@@ -20,20 +36,36 @@ export function publicContentMetadata({ title, path, summary, metaTitle, metaDes
   const effectiveImages = socialImages.length ? socialImages : defaultSocialImages;
   const pageTitle = resolvedTitle === siteName ? `${siteName} | تولید و خدمات تزریق پلاستیک` : `${resolvedTitle} | ${siteName}`;
 
+  const openGraph: Metadata["openGraph"] =
+    openGraphType === "article"
+      ? {
+          type: "article",
+          locale: "fa_IR",
+          siteName,
+          title: resolvedTitle,
+          description,
+          url: path,
+          images: effectiveImages,
+          ...(publishedTime ? { publishedTime } : {}),
+          ...(modifiedTime ? { modifiedTime } : {}),
+          ...(section ? { section } : {}),
+        }
+      : {
+          type: "website",
+          locale: "fa_IR",
+          siteName,
+          title: resolvedTitle,
+          description,
+          url: path,
+          images: effectiveImages,
+        };
+
   return {
     title: pageTitle,
     description,
     alternates: { canonical: path },
     robots: noindex ? { index: false, follow: true } : { index: true, follow: true },
-    openGraph: {
-      type: "website",
-      locale: "fa_IR",
-      siteName,
-      title: resolvedTitle,
-      description,
-      url: path,
-      images: effectiveImages,
-    },
+    openGraph,
     twitter: {
       card: "summary_large_image",
       title: resolvedTitle,

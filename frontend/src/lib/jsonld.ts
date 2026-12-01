@@ -1,4 +1,5 @@
 import type { PublicManagedPage } from "./public-content";
+import type { StrapiArticle, StrapiFaqItem } from "./strapi";
 import { absoluteUrl, siteName } from "./site";
 
 export function serializeJsonLd(value: unknown) {
@@ -13,6 +14,7 @@ export function organizationJsonLd() {
     name: siteName,
     alternateName: "صنایع پلاستیک ترنج",
     url: absoluteUrl("/"),
+    email: "info@toranjplastic.com",
     logo: absoluteUrl("/branding/toranj-symbol-dots.svg"),
     description: "تولید محصولات کاتالوگ اختصاصی، خدمات تزریق کارمزدی در کهریزک (با قالب مشتری) و تأمین مواد اولیه پلیمری.",
     address: {
@@ -45,6 +47,67 @@ export function organizationJsonLd() {
         availableLanguage: ["Persian", "fa"],
       },
     ],
+  };
+}
+
+export function breadcrumbJsonLd(items: Array<{ name: string; path?: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      ...(item.path ? { item: absoluteUrl(item.path) } : {}),
+    })),
+  };
+}
+
+export function articleJsonLd(article: StrapiArticle) {
+  const articleUrl = absoluteUrl(`/articles/${article.slug}`);
+  const authorName = article.author?.name || "تیم فنی ترنج پلاستیک";
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.summary || article.metaDescription || undefined,
+    url: articleUrl,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": articleUrl,
+    },
+    datePublished: article.publishedAt,
+    dateModified: article.reviewedAt || article.updatedAt || article.publishedAt,
+    ...(article.featuredImage ? { image: [article.featuredImage.url] } : {}),
+    author: {
+      "@type": article.author && !article.author.isOrganizational ? "Person" : "Organization",
+      name: authorName,
+      url: absoluteUrl("/"),
+    },
+    publisher: {
+      "@type": "Organization",
+      name: siteName,
+      url: absoluteUrl("/"),
+      logo: {
+        "@type": "ImageObject",
+        url: absoluteUrl("/branding/toranj-symbol-dots.svg"),
+      },
+    },
+  };
+}
+
+export function faqPageJsonLd(items: StrapiFaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
   };
 }
 

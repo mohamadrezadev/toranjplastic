@@ -34,6 +34,7 @@ describe("public navigation", () => {
     for (const route of primaryNavigationRoutes) {
       expect(within(navigation).getAllByRole("link", { name: route.label }).some((link) => link.getAttribute("href") === route.path)).toBe(true);
     }
+    expect(within(navigation).getByRole("link", { name: "جست‌وجو" })).toHaveAttribute("href", "/search");
     expect(within(navigation).getAllByRole("link", { name: "ثبت استعلام" })[0]).toHaveAttribute("href", "/inquiry");
     expect(within(navigation).getAllByRole("link", { name: "حساب من" })[0]).toHaveAttribute("href", "/account");
     expect(await axe(container)).toHaveNoViolations();

@@ -191,6 +191,16 @@ export function parsePageNumber(value: string | readonly string[] | undefined) {
   return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
+export function parseStrictPageNumber(value: string | readonly string[] | undefined): { page: number; valid: boolean } {
+  if (value === undefined) return { page: 1, valid: true };
+  const candidate = Array.isArray(value) ? value[0] : value;
+  const trimmed = candidate?.trim();
+  if (!trimmed) return { page: 1, valid: true };
+  if (!/^[1-9]\d*$/.test(trimmed)) return { page: 1, valid: false };
+  const page = Number(trimmed);
+  return Number.isSafeInteger(page) && page > 0 ? { page, valid: true } : { page: 1, valid: false };
+}
+
 export function parseSearchQuery(value: string | readonly string[] | undefined): string | undefined {
   const candidate = Array.isArray(value) ? value[0] : value;
   const trimmed = candidate?.trim();

@@ -14,19 +14,84 @@ export interface StrapiTag {
   slug: string;
 }
 
+export interface StrapiAuthor {
+  id: string;
+  name: string;
+  slug: string;
+  roleTitle: string | null;
+  isTechnicalReviewer: boolean;
+  isOrganizational: boolean;
+}
+
+export interface StrapiFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface StrapiReferenceItem {
+  title: string;
+  url: string | null;
+  publisher: string | null;
+}
+
+export interface StrapiRelatedLink {
+  label: string;
+  path: string;
+  kind: "service" | "product" | "material";
+}
+
+export interface StrapiTextNode {
+  type: "text";
+  text: string;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  strikethrough?: boolean;
+  code?: boolean;
+}
+
+export interface StrapiLinkNode {
+  type: "link";
+  url: string;
+  children: StrapiTextNode[];
+}
+
+export type StrapiInlineNode = StrapiTextNode | StrapiLinkNode;
+
+export interface StrapiListItemNode {
+  type: "list-item";
+  children: StrapiInlineNode[];
+}
+
+export type StrapiBlock =
+  | { type: "paragraph"; children: StrapiInlineNode[] }
+  | { type: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; children: StrapiInlineNode[] }
+  | { type: "list"; format: "ordered" | "unordered"; children: StrapiListItemNode[] }
+  | { type: "quote"; children: StrapiInlineNode[] }
+  | { type: "code"; children: StrapiTextNode[]; language?: string }
+  | { type: "image"; image: { url: string; alternativeText?: string | null; width?: number; height?: number } };
+
 export interface StrapiArticle {
   id: string;
   title: string;
   slug: string;
   summary: string | null;
   body: string;
+  bodyBlocks?: StrapiBlock[] | null;
   featuredImage: PublicImage | null;
   category: StrapiCategory | null;
   tags: StrapiTag[];
+  author?: StrapiAuthor | null;
+  technicalReviewer?: StrapiAuthor | null;
+  reviewedAt?: string | null;
+  faq?: StrapiFaqItem[];
+  references?: StrapiReferenceItem[];
+  relatedLinks?: StrapiRelatedLink[];
   metaTitle: string | null;
   metaDescription: string | null;
   canonicalUrl: string | null;
   publishedAt: string;
+  updatedAt?: string;
 }
 
 export type StrapiErrorKind = "not_found" | "upstream" | "invalid_response";
@@ -119,6 +184,67 @@ function mapTag(raw: unknown): StrapiTag | null {
   };
 }
 
+function mapAuthor(raw: unknown): StrapiAuthor | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const record = raw as Record<string, unknown>;
+  const name = typeof record.name === "string" ? record.name.trim() : "";
+  const slug = typeof record.slug === "string" ? record.slug : "";
+  if (!name) return null;
+
+  return {
+    id: String(record.documentId || record.id || slug || name),
+    name,
+    slug: slug || name,
+    roleTitle: typeof record.roleTitle === "string" ? record.roleTitle : null,
+    isTechnicalReviewer: Boolean(record.isTechnicalReviewer),
+    isOrganizational: Boolean(record.isOrganizational),
+  };
+}
+
+function mapFaqItems(raw: unknown): StrapiFaqItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const r = item as Record<string, unknown>;
+      const question = typeof r.question === "string" ? r.question.trim() : "";
+      const answer = typeof r.answer === "string" ? r.answer.trim() : "";
+      return question && answer ? { question, answer } : null;
+    })
+    .filter(Boolean) as StrapiFaqItem[];
+}
+
+function mapReferences(raw: unknown): StrapiReferenceItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const r = item as Record<string, unknown>;
+      const title = typeof r.title === "string" ? r.title.trim() : "";
+      if (!title) return null;
+      return {
+        title,
+        url: typeof r.url === "string" && r.url.trim() ? r.url.trim() : null,
+        publisher: typeof r.publisher === "string" && r.publisher.trim() ? r.publisher.trim() : null,
+      };
+    })
+    .filter(Boolean) as StrapiReferenceItem[];
+}
+
+function mapRelatedLinks(raw: unknown): StrapiRelatedLink[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const r = item as Record<string, unknown>;
+      const label = typeof r.label === "string" ? r.label.trim() : "";
+      const path = typeof r.path === "string" ? r.path.trim() : "";
+      const kind = r.kind === "product" || r.kind === "material" ? r.kind : "service";
+      return label && path ? { label, path, kind } : null;
+    })
+    .filter(Boolean) as StrapiRelatedLink[];
+}
+
 function mapArticle(raw: unknown, apiOrigin: string): StrapiArticle | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const record = raw as Record<string, unknown>;
@@ -127,20 +253,30 @@ function mapArticle(raw: unknown, apiOrigin: string): StrapiArticle | null {
   if (!title || !slug) return null;
 
   const seo = record.seo && typeof record.seo === "object" ? (record.seo as Record<string, unknown>) : null;
+  const bodyBlocks = Array.isArray(record.body) ? (record.body as StrapiBlock[]) : null;
+  const body = typeof record.body === "string" ? record.body : "";
 
   return {
     id: String(record.documentId || record.id || slug),
     title,
     slug,
     summary: typeof record.summary === "string" ? record.summary : null,
-    body: typeof record.body === "string" ? record.body : "",
+    body,
+    bodyBlocks,
     featuredImage: mapImage(record.featuredImage, apiOrigin),
     category: mapCategory(record.category),
     tags: Array.isArray(record.tags) ? (record.tags.map(mapTag).filter(Boolean) as StrapiTag[]) : [],
+    author: mapAuthor(record.author),
+    technicalReviewer: mapAuthor(record.technicalReviewer),
+    reviewedAt: typeof record.reviewedAt === "string" ? record.reviewedAt : null,
+    faq: mapFaqItems(record.faq),
+    references: mapReferences(record.references),
+    relatedLinks: mapRelatedLinks(record.relatedLinks),
     metaTitle: typeof seo?.metaTitle === "string" ? seo.metaTitle : null,
     metaDescription: typeof seo?.metaDescription === "string" ? seo.metaDescription : null,
     canonicalUrl: typeof seo?.canonicalURL === "string" ? seo.canonicalURL : null,
     publishedAt: typeof record.publishedAt === "string" ? record.publishedAt : "1970-01-01T00:00:00.000Z",
+    updatedAt: typeof record.updatedAt === "string" ? record.updatedAt : (typeof record.publishedAt === "string" ? record.publishedAt : "1970-01-01T00:00:00.000Z"),
   };
 }
 
@@ -253,6 +389,11 @@ export async function getStrapiArticle(slug: string): Promise<StrapiArticle> {
   params.set("populate[category]", "true");
   params.set("populate[tags]", "true");
   params.set("populate[seo]", "true");
+  params.set("populate[author]", "true");
+  params.set("populate[technicalReviewer]", "true");
+  params.set("populate[faq]", "true");
+  params.set("populate[references]", "true");
+  params.set("populate[relatedLinks]", "true");
 
   const payload = await fetchFromStrapi<{
     data: unknown[];

@@ -1,0 +1,66 @@
+"use client";
+
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Button, DirectionalData } from "@/components/ui";
+import { trackUmamiEvent } from "@/lib/analytics";
+import styles from "./Content.module.css";
+
+interface ArticleLeadCtaProps {
+  slug: string;
+  placement: "mid" | "end";
+}
+
+export function ArticleLeadCta({ slug, placement }: ArticleLeadCtaProps) {
+  const isMid = placement === "mid";
+  const headingId = `article-cta-${placement}-title`;
+
+  return (
+    <section className={styles.inquirySection} aria-labelledby={headingId}>
+      <Card elevation="low" className={styles.inquiryCard}>
+        <VStack gap={4} hAlign="start">
+          <VStack gap={2} hAlign="start">
+            <Text type="supporting" size="xsm" weight="bold" color="accent">
+              مشاوره و ثبت استعلام
+            </Text>
+            <Heading level={2} id={headingId} color="inherit" className={styles.title}>
+              {isMid ? "نیاز به استعلام تولید یا مشاوره فنی دارید؟" : "آماده بررسی سفارش و استعلام پروژه شما هستیم"}
+            </Heading>
+            <Text as="p" color="secondary" className={styles.inquiryLead}>
+              مشخصات قطعه، متریال یا تیراژ مورد نیاز خود را در فرم استعلام ثبت کنید یا مستقیماً با واحد فروش تماس بگیرید.
+            </Text>
+          </VStack>
+          <HStack gap={3} wrap="wrap" vAlign="center">
+            <Button
+              href="/inquiry"
+              variant="primary"
+              wrapLabel
+              onClick={() => trackUmamiEvent("article_cta_inquiry_click", { placement, slug })}
+            >
+              ثبت استعلام آنلاین
+            </Button>
+            <Button
+              href="tel:09132075925"
+              variant="secondary"
+              wrapLabel
+              onClick={() => trackUmamiEvent("article_cta_phone_click", { placement, slug })}
+            >
+              تماس با فروش: <DirectionalData>09132075925</DirectionalData>
+            </Button>
+            <Button
+              href="https://wa.me/989132075925"
+              variant="secondary"
+              wrapLabel
+              onClick={() => trackUmamiEvent("article_cta_whatsapp_click", { placement, slug })}
+            >
+              ارسال پیام در واتساپ
+            </Button>
+          </HStack>
+        </VStack>
+      </Card>
+    </section>
+  );
+}

@@ -27,7 +27,7 @@
       "type": "text"
     },
     "body": {
-      "type": "richtext",
+      "type": "blocks",
       "required": true
     },
     "featuredImage": {
@@ -49,6 +49,55 @@
       "relation": "manyToMany",
       "target": "api::tag.tag",
       "inversedBy": "articles"
+    },
+    "author": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::author.author",
+      "inversedBy": "articles"
+    },
+    "technicalReviewer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::author.author",
+      "inversedBy": "reviewedArticles"
+    },
+    "contentType": {
+      "type": "enumeration",
+      "enum": ["guide", "comparison", "troubleshooting", "case-study", "news"],
+      "default": "guide"
+    },
+    "expertiseLevel": {
+      "type": "enumeration",
+      "enum": ["introductory", "intermediate", "technical"],
+      "default": "intermediate"
+    },
+    "primaryKeyword": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "searchIntent": {
+      "type": "enumeration",
+      "enum": ["informational", "commercial", "transactional"],
+      "default": "informational"
+    },
+    "reviewedAt": {
+      "type": "datetime"
+    },
+    "faq": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.faq-item"
+    },
+    "references": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.reference-item"
+    },
+    "relatedLinks": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.related-link"
     },
     "seo": {
       "type": "component",

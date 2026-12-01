@@ -1,0 +1,26 @@
+{
+  "collectionName": "components_shared_related_links",
+  "info": {
+    "displayName": "Related Link",
+    "icon": "link",
+    "description": "Internal link to a related Toranj service, product, or material"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 160
+    },
+    "path": {
+      "type": "string",
+      "required": true,
+      "maxLength": 300
+    },
+    "kind": {
+      "type": "enumeration",
+      "enum": ["service", "product", "material"],
+      "default": "service"
+    }
+  }
+}

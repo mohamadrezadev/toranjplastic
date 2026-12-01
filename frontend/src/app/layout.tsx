@@ -5,6 +5,7 @@ import "@fontsource/poppins/700.css";
 import "@fontsource/poppins/800.css";
 import { AstryxProvider } from "@/components/providers/AstryxProvider";
 import { themeBootstrapScript } from "@/design-system/theme";
+import { organizationJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { siteOrigin } from "@/lib/site";
 import "./globals.css";
 
@@ -45,12 +46,26 @@ export const viewport: Viewport = {
   ],
 };
 
+const umamiScriptUrl = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL?.trim();
+const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID?.trim();
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationJsonLd()) }}
+        />
         <Script id="toranj-theme-bootstrap" strategy="beforeInteractive">{themeBootstrapScript}</Script>
-          <AstryxProvider>{children}</AstryxProvider>
+        {umamiScriptUrl && umamiWebsiteId ? (
+          <Script
+            src={umamiScriptUrl}
+            data-website-id={umamiWebsiteId}
+            strategy="afterInteractive"
+          />
+        ) : null}
+        <AstryxProvider>{children}</AstryxProvider>
       </body>
     </html>
   );
