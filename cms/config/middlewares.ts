@@ -28,6 +28,8 @@ export default ({ env }: { env: EnvReader }) => {
 
   const extraMediaOrigins = collectAllowedOrigins([
     s3Endpoint,
+    env('STRAPI_S3_PUBLIC_URL', ''),
+    env('MEDIA_S3_PUBLIC_URL', ''),
     env('STRAPI_MEDIA_ORIGIN', ''),
     env('STRAPI_URL', ''),
     env('MEDIA_PUBLIC_ORIGIN', ''),

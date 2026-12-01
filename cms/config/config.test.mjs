@@ -192,6 +192,29 @@ describe('Strapi Config Security Guards', () => {
     assert.ok(imgSrc.includes('https://cms.toranjplastic.ir'));
   });
 
+  it('sets providerOptions.baseUrl and CSP img-src when STRAPI_S3_PUBLIC_URL or STRAPI_MEDIA_ORIGIN is provided', () => {
+    process.env.NODE_ENV = 'production';
+    const env = createMockEnv({
+      STRAPI_JWT_SECRET: 'custom-prod-users-permissions-jwt-secret-xyz',
+      STRAPI_S3_BUCKET: 'toranj-cms',
+      STRAPI_S3_ACCESS_KEY_ID: 'key',
+      STRAPI_S3_SECRET_ACCESS_KEY: 'secret',
+      STRAPI_S3_ENDPOINT: 'http://toranj-s3-udx-service:9000',
+      STRAPI_S3_PUBLIC_URL: 'https://storage.toranjplastic.ir/toranj-cms/',
+    });
+
+    const plugins = pluginsConfig({ env });
+    assert.strictEqual(
+      plugins.upload.config.providerOptions.baseUrl,
+      'https://storage.toranjplastic.ir/toranj-cms'
+    );
+
+    const middlewares = middlewaresConfig({ env });
+    const security = middlewares.find((m) => typeof m === 'object' && m.name === 'strapi::security');
+    const imgSrc = security.config.contentSecurityPolicy.directives['img-src'];
+    assert.ok(imgSrc.includes('https://storage.toranjplastic.ir'));
+  });
+
   // Restore
   process.env.NODE_ENV = originalNodeEnv;
 });

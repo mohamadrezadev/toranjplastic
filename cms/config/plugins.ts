@@ -15,6 +15,13 @@ export default ({ env }: { env: EnvReader }) => {
   const s3Endpoint = env('STRAPI_S3_ENDPOINT', '') || env('MEDIA_S3_ENDPOINT', '');
   const s3ForcePathStyle = (env('STRAPI_S3_FORCE_PATH_STYLE', '') || env('MEDIA_S3_FORCE_PATH_STYLE', 'true')) === 'true';
   const s3RootPath = env('STRAPI_S3_KEY_PREFIX', 'cms').replace(/^\/+|\/+$/g, '');
+  const s3BaseUrl = (
+    env('STRAPI_S3_PUBLIC_URL', '') ||
+    env('STRAPI_MEDIA_ORIGIN', '') ||
+    env('MEDIA_S3_PUBLIC_URL', '')
+  )
+    .trim()
+    .replace(/\/+$/, '');
 
   const explicitProvider = env('STRAPI_UPLOAD_PROVIDER', '');
   const hasS3Credentials = Boolean(s3Bucket && s3AccessKeyId && s3SecretAccessKey);
@@ -24,6 +31,7 @@ export default ({ env }: { env: EnvReader }) => {
       ? {
           provider: '@strapi/provider-upload-aws-s3',
           providerOptions: {
+            ...(s3BaseUrl ? { baseUrl: s3BaseUrl } : {}),
             ...(s3RootPath ? { rootPath: s3RootPath } : {}),
             s3Options: {
               credentials: {
