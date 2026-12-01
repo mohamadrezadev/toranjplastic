@@ -5,6 +5,7 @@ import serverConfig from './server.ts';
 import adminConfig from './admin.ts';
 import databaseConfig from './database.ts';
 import pluginsConfig from './plugins.ts';
+import middlewaresConfig from './middlewares.ts';
 
 // Mock Strapi env helper
 function createMockEnv(envMap = {}) {
@@ -168,6 +169,27 @@ describe('Strapi Config Security Guards', () => {
     assert.strictEqual(plugins.upload.config.providerOptions.rootPath, 'cms');
     assert.strictEqual(plugins.upload.config.providerOptions.s3Options.params.Bucket, 'toranj-media');
     assert.strictEqual(plugins.upload.config.providerOptions.s3Options.endpoint, 'https://storage.iran.liara.space');
+  });
+
+  it('configures favicon path and allows S3 origins in security CSP img-src/media-src', () => {
+    const env = createMockEnv({
+      MEDIA_S3_ENDPOINT: 'https://storage.iran.liara.space',
+      STRAPI_URL: 'https://cms.toranjplastic.ir',
+    });
+
+    const middlewares = middlewaresConfig({ env });
+    const security = middlewares.find((m) => typeof m === 'object' && m.name === 'strapi::security');
+    const favicon = middlewares.find((m) => typeof m === 'object' && m.name === 'strapi::favicon');
+
+    assert.ok(security, 'strapi::security middleware config should be present');
+    assert.ok(favicon, 'strapi::favicon middleware config should be present');
+    assert.strictEqual(favicon.config.path, 'public/favicon.png');
+
+    const imgSrc = security.config.contentSecurityPolicy.directives['img-src'];
+    assert.ok(imgSrc.includes("'self'"));
+    assert.ok(imgSrc.includes('https://storage.iran.liara.space'));
+    assert.ok(imgSrc.includes('https://*.storage.iran.liara.space'));
+    assert.ok(imgSrc.includes('https://cms.toranjplastic.ir'));
   });
 
   // Restore

@@ -56,6 +56,33 @@ try {
   // fallback to defaults
 }
 
+const s3Endpoint = process.env.STRAPI_S3_ENDPOINT || process.env.MEDIA_S3_ENDPOINT || "";
+const s3RemotePatterns: NonNullable<NextConfig["images"]>["remotePatterns"] = [];
+
+if (s3Endpoint) {
+  try {
+    const parsedS3 = new URL(s3Endpoint);
+    const s3Protocol = parsedS3.protocol.startsWith("https") ? "https" : "http";
+    const s3Port = parsedS3.port || undefined;
+    s3RemotePatterns.push({
+      protocol: s3Protocol,
+      hostname: parsedS3.hostname,
+      ...(s3Port ? { port: s3Port } : {}),
+      pathname: "/**",
+    });
+    if (parsedS3.hostname && parsedS3.hostname !== "localhost" && !/^\d+\.\d+\.\d+\.\d+$/.test(parsedS3.hostname)) {
+      s3RemotePatterns.push({
+        protocol: s3Protocol,
+        hostname: `*.${parsedS3.hostname}`,
+        ...(s3Port ? { port: s3Port } : {}),
+        pathname: "/**",
+      });
+    }
+  } catch {
+    // ignore invalid S3 endpoint URL
+  }
+}
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -73,6 +100,7 @@ const nextConfig: NextConfig = {
         ...(strapiPort ? { port: strapiPort } : {}),
         pathname: "/uploads/**",
       },
+      ...s3RemotePatterns,
     ],
   },
   experimental: {
