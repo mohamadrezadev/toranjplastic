@@ -6,36 +6,29 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/navigation";
-import { ArticleMeta, ContentCard, ContentGrid, ContentTag, DetailHero, PreservedText, contentStyles } from "@/components/content";
+import {
+  ArticleFaq,
+  ArticleLeadCta,
+  ArticleMeta,
+  ArticleReferences,
+  ArticleRelatedLinks,
+  ArticleToc,
+  ContentCard,
+  ContentGrid,
+  ContentTag,
+  DetailHero,
+  PreservedText,
+  StrapiRichContent,
+  contentStyles,
+  extractTocFromBlocks,
+} from "@/components/content";
 import { getStrapiArticle, getRelatedStrapiArticles, isStrapiNotFoundError, StrapiArticle } from "@/lib/strapi";
 import { publicContentMetadata } from "@/lib/content-metadata";
-import { serializeJsonLd } from "@/lib/jsonld";
-import { absoluteUrl, siteName } from "@/lib/site";
+import { articleJsonLd, breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import styles from "../articles.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
 export const instant = false;
-
-function articleJsonLd(article: StrapiArticle) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: article.summary || article.metaDescription || undefined,
-    url: absoluteUrl(`/articles/${article.slug}`),
-    datePublished: article.publishedAt,
-    ...(article.featuredImage ? { image: [article.featuredImage.url] } : {}),
-    author: {
-      "@type": "Organization",
-      name: siteName,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: siteName,
-      url: absoluteUrl("/"),
-    },
-  };
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
@@ -47,6 +40,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       metaTitle: item.metaTitle,
       metaDescription: item.metaDescription,
       images: item.featuredImage ? [item.featuredImage] : [],
+      openGraphType: "article",
+      publishedTime: item.publishedAt,
+      modifiedTime: item.updatedAt || item.publishedAt,
+      section: item.category?.name,
     });
 
     if (item.canonicalUrl) {
@@ -104,12 +101,38 @@ export default async function ArticleDetailPage({ params }: Props) {
     { label: item.title },
   ];
 
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: "خانه", path: "/" },
+    { name: "مقالات", path: "/articles" },
+    ...(item.category ? [{ name: item.category.name, path: `/articles/category/${item.category.slug}` }] : []),
+    { name: item.title, path: `/articles/${item.slug}` },
+  ]);
+
+  const hasBlocks = Array.isArray(item.bodyBlocks) && item.bodyBlocks.length > 0;
+  const tocItems = hasBlocks ? extractTocFromBlocks(item.bodyBlocks) : [];
+  const paragraphs = !hasBlocks ? item.body.split(/\n{2,}/).filter((p) => p.trim().length > 0) : [];
+  const hasMidSplit = !hasBlocks && paragraphs.length >= 4;
+  const firstHalfBody = hasMidSplit ? paragraphs.slice(0, Math.ceil(paragraphs.length / 2)).join("\n\n") : item.body;
+  const secondHalfBody = hasMidSplit ? paragraphs.slice(Math.ceil(paragraphs.length / 2)).join("\n\n") : "";
+  const faqItems = item.faq ?? [];
+  const authorLabel = item.author?.name || "تیم فنی ترنج پلاستیک";
+
   return (
     <main className={contentStyles.main}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd(item)) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
+      {faqItems.length > 0 ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd(faqItems)) }}
+        />
+      ) : null}
       <Breadcrumb items={breadcrumbItems} />
       <VStack as="article" gap={0} className={`${contentStyles.section} content-container ${contentStyles.managed}`}>
         <DetailHero
@@ -117,10 +140,33 @@ export default async function ArticleDetailPage({ params }: Props) {
           title={item.title}
           summary={item.summary}
           image={item.featuredImage}
-          meta={<ArticleMeta category={item.category} publishedAt={item.publishedAt} categoryLink />}
+          meta={
+            <>
+              <ArticleMeta category={item.category} publishedAt={item.publishedAt} categoryLink />
+              <Text type="supporting" size="sm" color="secondary">
+                نویسنده: {authorLabel}
+                {item.technicalReviewer ? ` | بازبین فنی: ${item.technicalReviewer.name}` : ""}
+              </Text>
+            </>
+          }
         />
 
-        <PreservedText title="متن مقاله" body={item.body} />
+        {hasBlocks ? (
+          <>
+            <ArticleToc items={tocItems} />
+            <StrapiRichContent title="متن مقاله" blocks={item.bodyBlocks} />
+          </>
+        ) : (
+          <>
+            <PreservedText title="متن مقاله" body={firstHalfBody} />
+            {hasMidSplit ? <ArticleLeadCta slug={item.slug} placement="mid" /> : null}
+            {secondHalfBody ? <PreservedText title="" body={secondHalfBody} /> : null}
+          </>
+        )}
+        <ArticleLeadCta slug={item.slug} placement="end" />
+        <ArticleFaq items={faqItems} />
+        <ArticleReferences items={item.references} />
+        <ArticleRelatedLinks items={item.relatedLinks} />
 
         {item.tags.length > 0 ? (
           <HStack gap={2} wrap="wrap" vAlign="center" className={styles.tags}>

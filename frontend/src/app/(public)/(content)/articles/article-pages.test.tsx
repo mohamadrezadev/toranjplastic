@@ -11,7 +11,8 @@ import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 import * as strapiClient from "@/lib/strapi";
 import ArticleDetailPage, { generateMetadata } from "./[slug]/page";
 import ArticleCategoryPage, { generateMetadata as generateCategoryMetadata } from "./category/[slug]/page";
-import ArticlesIndexPage from "./page";
+import ArticlesIndexPage, { generateMetadata as generateIndexMetadata } from "./page";
+import robots from "@/app/robots";
 
 const notFoundDigest = "NEXT_HTTP_ERROR_FALLBACK;404";
 
@@ -163,18 +164,29 @@ describe("article public pages and draft isolation", () => {
     expect(container.querySelector("time")?.closest(".astryx-badge")).toBeNull();
 
     const scripts = container.querySelectorAll('script[type="application/ld+json"]');
-    expect(scripts).toHaveLength(1);
+    expect(scripts).toHaveLength(2);
     expect(JSON.parse(scripts[0].textContent || "{}")).toEqual({
       "@context": "https://schema.org",
       "@type": "Article",
       headline: "راهنمای جامع تزریق پلاستیک در تیراژ بالا",
       description: "توضیحات و خلاصه مقاله در مورد اصول تزریق پلاستیک.",
       url: expect.stringMatching(/\/articles\/injection-molding-guide$/),
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": expect.stringMatching(/\/articles\/injection-molding-guide$/),
+      },
       datePublished: "2026-10-27T10:00:00.000Z",
+      dateModified: "2026-10-27T10:00:00.000Z",
       image: ["http://localhost:1337/uploads/molding.webp"],
-      author: { "@type": "Organization", name: "ترنج پلاستیک" },
-      publisher: { "@type": "Organization", name: "ترنج پلاستیک", url: expect.any(String) },
+      author: { "@type": "Organization", name: "تیم فنی ترنج پلاستیک", url: expect.any(String) },
+      publisher: {
+        "@type": "Organization",
+        name: "ترنج پلاستیک",
+        url: expect.any(String),
+        logo: { "@type": "ImageObject", url: expect.stringMatching(/\/branding\/toranj-symbol-dots\.svg$/) },
+      },
     });
+    expect(JSON.parse(scripts[1].textContent || "{}")["@type"]).toBe("BreadcrumbList");
 
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -445,5 +457,191 @@ describe("article route styles", () => {
     const stylesheet = readFileSync(join(process.cwd(), "src", "app", "(public)", "(content)", "articles", "articles.module.css"), "utf8");
     expect(stylesheet).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
     expect(stylesheet).not.toMatch(/\.x[0-9a-z]{5,}\b/);
+  });
+});
+
+describe("Phase 2 SEO, pagination canonicals, AI robots, and Umami CTA", () => {
+  it("sets openGraph.type to article and renders BreadcrumbList + Lead CTA with safe Umami tracking", async () => {
+    vi.spyOn(strapiClient, "getStrapiArticle").mockResolvedValue({
+      ...mockArticle,
+      updatedAt: "2026-11-20T08:00:00.000Z",
+      body: "پاراگراف اول\n\nپاراگراف دوم\n\nپاراگراف سوم\n\nپاراگراف چهارم",
+    });
+    vi.spyOn(strapiClient, "getRelatedStrapiArticles").mockResolvedValue([]);
+
+    const meta = await generateMetadata({
+      params: Promise.resolve({ slug: "injection-molding-guide" }),
+    });
+    expect((meta.openGraph as { type?: string } | undefined)?.type).toBe("article");
+
+    const { container } = renderPage(await ArticleDetailPage({
+      params: Promise.resolve({ slug: "injection-molding-guide" }),
+    }));
+
+    const jsonLdScripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((s) =>
+      JSON.parse(s.textContent || "{}"),
+    );
+    const articleSchema = jsonLdScripts.find((s) => s["@type"] === "Article");
+    const breadcrumbSchema = jsonLdScripts.find((s) => s["@type"] === "BreadcrumbList");
+
+    expect(articleSchema.dateModified).toBe("2026-11-20T08:00:00.000Z");
+    expect(articleSchema.mainEntityOfPage["@id"]).toContain("/articles/injection-molding-guide");
+    expect(articleSchema.author.name).toBe("تیم فنی ترنج پلاستیک");
+    expect(breadcrumbSchema.itemListElement).toHaveLength(4);
+
+    // Mid and end CTAs render when body has >= 4 paragraphs
+    const inquiryLinks = screen.getAllByRole("link", { name: "ثبت استعلام آنلاین" });
+    expect(inquiryLinks).toHaveLength(2);
+
+    const user = userEvent.setup();
+    // Safe no-op when window.umami is undefined
+    delete (window as { umami?: unknown }).umami;
+    await user.click(inquiryLinks[0]);
+
+    // Fires non-PII event when window.umami.track is defined
+    const track = vi.fn();
+    (window as { umami?: { track: typeof track } }).umami = { track };
+    await user.click(inquiryLinks[1]);
+    expect(track).toHaveBeenCalledWith("article_cta_inquiry_click", {
+      placement: "end",
+      slug: "injection-molding-guide",
+    });
+    delete (window as { umami?: unknown }).umami;
+  });
+
+  it("emits self-canonical for pagination and rejects invalid or out-of-range pages", async () => {
+    const page2Meta = await generateIndexMetadata({
+      searchParams: Promise.resolve({ page: "2" }),
+    });
+    expect(page2Meta.alternates?.canonical).toBe("/articles?page=2");
+
+    const invalidMeta = await generateIndexMetadata({
+      searchParams: Promise.resolve({ page: "0" }),
+    });
+    expect(invalidMeta.robots).toEqual({ index: false, follow: false });
+
+    await expect(
+      ArticlesIndexPage({ searchParams: Promise.resolve({ page: "abc" }) }),
+    ).rejects.toMatchObject({ digest: notFoundDigest });
+
+    vi.spyOn(strapiClient, "listStrapiCategories").mockResolvedValue([]);
+    vi.spyOn(strapiClient, "listStrapiArticles").mockResolvedValue({
+      items: [],
+      pageInfo: { page: 5, pageSize: 12, total: 1, totalPages: 1 },
+    });
+    await expect(
+      ArticlesIndexPage({ searchParams: Promise.resolve({ page: "5" }) }),
+    ).rejects.toMatchObject({ digest: notFoundDigest });
+  });
+
+  it("allows AI search/answer bots in robots.ts while disallowing private routes", () => {
+    const config = robots();
+    const rules = Array.isArray(config.rules) ? config.rules : [config.rules];
+    const agents = rules.map((r) => r.userAgent);
+    expect(agents).toContain("GPTBot");
+    expect(agents).toContain("OAI-SearchBot");
+    expect(agents).toContain("PerplexityBot");
+    expect(agents).toContain("Google-Extended");
+    expect(agents).toContain("ClaudeBot");
+    for (const rule of rules) {
+      expect(rule.disallow).toEqual(["/admin", "/auth/", "/account", "/inquiry"]);
+    }
+  });
+});
+
+describe("Phase 3 Strapi Blocks, TOC, Author, FAQ, and References", () => {
+  it("renders Strapi Blocks safely, generates TOC anchors, neutralizes unsafe links, and emits conditional FAQPage", async () => {
+    vi.spyOn(strapiClient, "getStrapiArticle").mockResolvedValue({
+      ...mockArticle,
+      body: "",
+      bodyBlocks: [
+        {
+          type: "heading",
+          level: 2,
+          children: [{ type: "text", text: "انتخاب متریال مناسب" }],
+        },
+        {
+          type: "paragraph",
+          children: [
+            { type: "text", text: "برای جزئیات به " },
+            { type: "link", url: "https://toranjplastic.com/materials", children: [{ type: "text", text: "صفحه مواد" }] },
+            { type: "text", text: " و " },
+            { type: "link", url: "javascript:alert(1)", children: [{ type: "text", text: "لینک ناامن" }] },
+            { type: "text", text: " مراجعه کنید." },
+          ],
+        },
+        {
+          type: "heading",
+          level: 3,
+          children: [{ type: "text", text: "نکات قالب‌گیری" }],
+        },
+        {
+          type: "list",
+          format: "unordered",
+          children: [
+            { type: "list-item", children: [{ type: "text", text: "کنترل رطوبت گرانول" }] },
+          ],
+        },
+      ],
+      author: {
+        id: "auth-1",
+        name: "مهندس رضایی",
+        slug: "rezaei",
+        roleTitle: "کارشناس ارشد تزریق",
+        isTechnicalReviewer: true,
+        isOrganizational: false,
+      },
+      technicalReviewer: {
+        id: "auth-2",
+        name: "تیم فنی ترنج پلاستیک",
+        slug: "toranj-tech",
+        roleTitle: null,
+        isTechnicalReviewer: true,
+        isOrganizational: true,
+      },
+      faq: [
+        { question: "آیا امکان تست قالب وجود دارد؟", answer: "بله، پس از بررسی فنی و ثبت استعلام هماهنگ می‌شود." },
+      ],
+      references: [
+        { title: "راهنمای استاندارد تزریق", url: "https://example.org/spec", publisher: "ISO" },
+      ],
+      relatedLinks: [
+        { label: "خدمات تزریق کارمزدی", path: "/injection-molding", kind: "service" },
+      ],
+    });
+    vi.spyOn(strapiClient, "getRelatedStrapiArticles").mockResolvedValue([]);
+
+    const { container } = renderPage(
+      await ArticleDetailPage({ params: Promise.resolve({ slug: "injection-molding-guide" }) }),
+    );
+
+    // Author & reviewer attribution
+    expect(screen.getByText(/نویسنده: مهندس رضایی \| بازبین فنی: تیم فنی ترنج پلاستیک/)).toBeInTheDocument();
+
+    // TOC navigation and matching heading anchors
+    const tocNav = screen.getByRole("navigation", { name: "فهرست مطالب" });
+    const tocLinks = within(tocNav).getAllByRole("link");
+    expect(tocLinks).toHaveLength(2);
+    const firstHref = tocLinks[0].getAttribute("href");
+    expect(firstHref).toMatch(/^#sec-1-/);
+    expect(container.querySelector(firstHref!)).not.toBeNull();
+
+    // Safe link rendered, unsafe javascript: link neutralized
+    expect(screen.getByRole("link", { name: "صفحه مواد" })).toHaveAttribute("href", "https://toranjplastic.com/materials");
+    expect(screen.queryByRole("link", { name: "لینک ناامن" })).toBeNull();
+    expect(screen.getByText("لینک ناامن")).toBeInTheDocument();
+
+    // FAQ, References, Related Links, and FAQPage JSON-LD
+    expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "منابع و مراجع" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "خدمات تزریق کارمزدی" })).toHaveAttribute("href", "/injection-molding");
+
+    const jsonLdScripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((s) =>
+      JSON.parse(s.textContent || "{}"),
+    );
+    expect(jsonLdScripts.some((s) => s["@type"] === "FAQPage")).toBe(true);
+    const articleSchema = jsonLdScripts.find((s) => s["@type"] === "Article");
+    expect(articleSchema.author["@type"]).toBe("Person");
+    expect(articleSchema.author.name).toBe("مهندس رضایی");
   });
 });

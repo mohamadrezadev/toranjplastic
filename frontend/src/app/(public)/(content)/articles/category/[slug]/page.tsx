@@ -7,9 +7,10 @@ import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
 import { ArticleMeta, ContentCard, ContentGrid, ContentPageHeading, Pagination, contentStyles } from "@/components/content";
-import { parsePageNumber } from "@/lib/public-content";
+import { parseStrictPageNumber } from "@/lib/public-content";
 import { listStrapiArticles, listStrapiCategories, getStrapiCategory, isStrapiNotFoundError, type StrapiCategory } from "@/lib/strapi";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
+import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { ArticleCategoryTabs } from "../../ArticleCategoryTabs";
 import styles from "../../articles.module.css";
 
@@ -19,14 +20,27 @@ type Props = {
 };
 export const instant = false;
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ page?: string | string[] }>;
+}): Promise<Metadata> {
   const { slug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : {};
+  const { page, valid } = parseStrictPageNumber(resolvedSearch.page);
+  if (!valid) {
+    return { title: "صفحه پیدا نشد", robots: { index: false, follow: false } };
+  }
   try {
     const category = await getStrapiCategory(slug);
+    const basePath = `/articles/category/${category.slug}`;
+    const canonicalPath = page > 1 ? `${basePath}?page=${page}` : basePath;
     return publicCollectionMetadata(
       `مقالات دسته‌بندی ${category.name}`,
       category.description || `مجموعه مقالات و مطالب آموزشی در دسته‌بندی ${category.name} ترنج پلاستیک`,
-      `/articles/category/${category.slug}`,
+      canonicalPath,
     );
   } catch (error) {
     if (isStrapiNotFoundError(error)) {
@@ -46,7 +60,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
  */
 export default async function ArticleCategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const page = parsePageNumber((await searchParams).page);
+  const { page, valid } = parseStrictPageNumber((await searchParams).page);
+  if (!valid) {
+    notFound();
+  }
 
   let category: StrapiCategory;
   try {
@@ -62,12 +79,26 @@ export default async function ArticleCategoryPage({ params, searchParams }: Prop
     listStrapiArticles({ page, categorySlug: category.slug }),
     listStrapiCategories().catch(() => []),
   ]);
+
+  if (page > 1 && page > result.pageInfo.totalPages) {
+    notFound();
+  }
+
   const currentPath = `/articles/category/${category.slug}`;
   // The current category always has its tab, even if the list response omits it.
   const stripCategories = categories.some((entry) => entry.slug === category.slug) ? categories : [...categories, category];
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: "خانه", path: "/" },
+    { name: "مقالات", path: "/articles" },
+    { name: category.name, path: currentPath },
+  ]);
 
   return (
     <main className={contentStyles.main}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
       <Breadcrumb
         items={[
           { label: "خانه", href: "/" },

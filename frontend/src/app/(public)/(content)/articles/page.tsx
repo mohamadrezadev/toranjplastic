@@ -1,9 +1,10 @@
 import { Center } from "@astryxdesign/core/Center";
 import { VStack } from "@astryxdesign/core/VStack";
+import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
 import { ArticleMeta, ContentCard, ContentGrid, ContentPageHeading, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
-import { parsePageNumber, parseSearchQuery } from "@/lib/public-content";
+import { parseSearchQuery, parseStrictPageNumber } from "@/lib/public-content";
 import { listStrapiArticles, listStrapiCategories } from "@/lib/strapi";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 import { ArticleCategoryTabs } from "./ArticleCategoryTabs";
@@ -12,9 +13,15 @@ import styles from "./articles.module.css";
 const description = "مقاله‌ها و یادداشت‌های تخصصی و آموزشی ترنج پلاستیک در صنعت قالب‌گیری و تزریق پلاستیک.";
 export const instant = false;
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const q = parseSearchQuery((await searchParams).q);
-  return publicCollectionMetadata("مقالات", description, "/articles", Boolean(q));
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {
+  const resolved = await searchParams;
+  const q = parseSearchQuery(resolved.q);
+  const { page, valid } = parseStrictPageNumber(resolved.page);
+  if (!valid) {
+    return { title: "صفحه پیدا نشد", robots: { index: false, follow: false } };
+  }
+  const canonicalPath = !q && page > 1 ? `/articles?page=${page}` : "/articles";
+  return publicCollectionMetadata("مقالات", description, canonicalPath, Boolean(q));
 }
 
 /*
@@ -30,7 +37,10 @@ export default async function ArticlesPage({
   searchParams: Promise<{ page?: string | string[]; q?: string | string[] }>;
 }) {
   const resolvedParams = await searchParams;
-  const page = parsePageNumber(resolvedParams.page);
+  const { page, valid } = parseStrictPageNumber(resolvedParams.page);
+  if (!valid) {
+    notFound();
+  }
   const q = parseSearchQuery(resolvedParams.q);
 
   // A failed article list reaches the route error boundary instead of reading
@@ -40,6 +50,10 @@ export default async function ArticlesPage({
     listStrapiArticles(q ? { page, q } : { page }),
     listStrapiCategories().catch(() => []),
   ]);
+
+  if (page > 1 && page > result.pageInfo.totalPages) {
+    notFound();
+  }
 
   return (
     <main className={contentStyles.main}>
