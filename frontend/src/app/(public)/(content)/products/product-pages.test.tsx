@@ -54,7 +54,7 @@ describe("products collection route", () => {
     vi.mocked(listProducts).mockResolvedValue(collection([product]));
     const { container } = renderPage(await listPage());
 
-    expect(listProducts).toHaveBeenCalledWith(1);
+    expect(listProducts).toHaveBeenCalledWith(1, undefined, undefined);
     expect(container.querySelectorAll("main")).toHaveLength(1);
     const hero = container.querySelector('section[aria-labelledby="catalog-landing-title"]');
     expect(hero).not.toBeNull();
@@ -92,7 +92,7 @@ describe("products collection route", () => {
     vi.mocked(listProducts).mockResolvedValue(collection([product, { ...product, id: "product-2", slug: "second-basket", name: "سبد دوم", featured: false }], 2, 3));
     const { container } = renderPage(await listPage("2"));
 
-    expect(listProducts).toHaveBeenCalledWith(2);
+    expect(listProducts).toHaveBeenCalledWith(2, undefined, undefined);
     expect(container.querySelector('[data-layout="pair"]')).not.toBeNull();
     const pagination = screen.getByRole("navigation", { name: "صفحه‌بندی" });
     expect(within(pagination).getByRole("link", { name: "صفحه قبل" })).toHaveAttribute("href", "/products?page=1");
@@ -103,7 +103,7 @@ describe("products collection route", () => {
   it("falls back to the first page for an invalid page query", async () => {
     vi.mocked(listProducts).mockResolvedValue(collection([product]));
     await listPage("not-a-page");
-    expect(listProducts).toHaveBeenCalledWith(1);
+    expect(listProducts).toHaveBeenCalledWith(1, undefined, undefined);
   });
 
   it("shows the honest empty state inside the preserved landing hierarchy", async () => {
