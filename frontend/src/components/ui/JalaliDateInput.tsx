@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Input } from "./Input";
 import {
   formatGregorianIsoDate,
@@ -64,23 +65,58 @@ export function JalaliDateInput({
   const initialView = (initialJalali ? parseJalaliString(initialJalali) : null) ?? todayJalali();
   const [viewYear, setViewYear] = useState(initialView.jy);
   const [viewMonth, setViewMonth] = useState(initialView.jm);
+  const [popoverStyle, setPopoverStyle] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const rootRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+
+  const updatePosition = useCallback(() => {
+    const anchor = rootRef.current?.getBoundingClientRect();
+    if (!anchor) return;
+
+    const margin = 8;
+    const gap = 6;
+    const popoverWidth = popoverRef.current?.offsetWidth || Math.min(304, window.innerWidth - margin * 2);
+    const popoverHeight = popoverRef.current?.offsetHeight || 320;
+
+    const fitsBelow = anchor.bottom + gap + popoverHeight <= window.innerHeight - margin;
+    const fitsAbove = anchor.top - gap - popoverHeight >= margin;
+    const top =
+      fitsBelow || !fitsAbove
+        ? Math.max(margin, Math.min(anchor.bottom + gap, window.innerHeight - popoverHeight - margin))
+        : Math.max(margin, anchor.top - gap - popoverHeight);
+
+    const preferredLeft = anchor.right - popoverWidth;
+    const left = Math.max(margin, Math.min(preferredLeft, window.innerWidth - popoverWidth - margin));
+
+    setPopoverStyle({ top, left });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePosition();
+  }, [open, viewYear, viewMonth, withTime, updatePosition]);
 
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target) || popoverRef.current?.contains(target)) return;
+      setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, updatePosition]);
 
   const handleTextChange = (nextText: string) => {
     setText(nextText);
@@ -173,8 +209,16 @@ export function JalaliDateInput({
         </button>
       </div>
 
-      {open ? (
-        <div className={styles.popover} role="dialog" aria-label={`تقویم شمسی ${label}`}>
+      {open && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              ref={popoverRef}
+              dir="rtl"
+              className={styles.popover}
+              style={{ top: `${popoverStyle.top}px`, left: `${popoverStyle.left}px` }}
+              role="dialog"
+              aria-label={`تقویم شمسی ${label}`}
+            >
           <div className={styles.header}>
             <button type="button" className={styles.navButton} aria-label="ماه قبل" onClick={prevMonth}>‹</button>
             <span className={styles.monthTitle}>{JALALI_MONTH_NAMES[viewMonth - 1]} {viewYear.toLocaleString("fa-IR", { useGrouping: false })}</span>
@@ -242,8 +286,10 @@ export function JalaliDateInput({
               پاک‌کردن
             </button>
           </div>
-        </div>
-      ) : null}
+        </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

@@ -1,11 +1,23 @@
+import { Icon } from "@astryxdesign/core/Icon";
 import { TopNav } from "@astryxdesign/core/TopNav";
 import Link from "next/link";
+import type { SVGProps } from "react";
 import { accountRoute, inquiryRoute } from "@/design-system/routes";
+import { Button } from "@/components/ui";
 import { ThemeToggle } from "@/components/theme";
 import { ActionLink } from "./ActionLink";
 import { MobileNavigation } from "./MobileNavigation";
 import { PrimaryNavigationItems } from "./PrimaryNavigationItems";
 import styles from "./Navigation.module.css";
+
+function SearchIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+  );
+}
 
 function Brand() {
   return (
@@ -30,7 +42,9 @@ export function Header() {
           endContent={<>
             <span className={styles.desktopOnly}>
               <ThemeToggle />
-              <ActionLink href="/search">جست‌وجو</ActionLink>
+              <Button href="/search" variant="secondary" aria-label="جست‌وجو" title="جست‌وجو" className={styles.searchIconLink}>
+                <Icon icon={SearchIcon} color="inherit" />
+              </Button>
               <ActionLink href={inquiryRoute.path} emphasis="primary">{inquiryRoute.label}</ActionLink>
               <ActionLink href={accountRoute.path}>{accountRoute.label}</ActionLink>
             </span>
