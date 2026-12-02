@@ -85,6 +85,53 @@ describe('AdminInjectionServiceService', () => {
       data: expect.objectContaining({ action: 'INJECTION_SERVICE_UPDATED' }),
     });
   });
+  it('accepts null optional fields including ctaHref on create and update', async () => {
+    const { service, create, update } = fixture();
+    await service.create(
+      {
+        name: 'خدمت',
+        slug: 'service',
+        summary: null as unknown as string,
+        description: null as unknown as string,
+        ctaLabel: null as unknown as string,
+        ctaHref: null as unknown as string,
+        metaTitle: null as unknown as string,
+        metaDescription: null as unknown as string,
+      },
+      'admin-1',
+    );
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'خدمت',
+        summary: null,
+        description: null,
+        ctaLabel: null,
+        ctaHref: null,
+        metaTitle: null,
+        metaDescription: null,
+      }),
+    );
+    await service.update(
+      record.id,
+      {
+        summary: null as unknown as string,
+        description: null as unknown as string,
+        ctaLabel: null as unknown as string,
+        ctaHref: null as unknown as string,
+        metaTitle: null as unknown as string,
+        metaDescription: null as unknown as string,
+      },
+      'admin-1',
+    );
+    expect(update).toHaveBeenCalledWith(record.id, {
+      summary: null,
+      description: null,
+      ctaLabel: null,
+      ctaHref: null,
+      metaTitle: null,
+      metaDescription: null,
+    });
+  });
   it('audits an idempotent publish without writing status', async () => {
     const published = { ...record, status: ContentStatus.PUBLISHED };
     const setStatus = vi.fn();

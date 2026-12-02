@@ -92,17 +92,17 @@ export class AdminMaterialService {
       ...(dto.slug === undefined ? {} : { slug: dto.slug }),
       ...(dto.family === undefined
         ? {}
-        : { family: dto.family.trim() || null }),
-      ...(dto.grade === undefined ? {} : { grade: dto.grade.trim() || null }),
+        : { family: dto.family?.trim() || null }),
+      ...(dto.grade === undefined ? {} : { grade: dto.grade?.trim() || null }),
       ...(dto.manufacturer === undefined
         ? {}
-        : { manufacturer: dto.manufacturer.trim() || null }),
+        : { manufacturer: dto.manufacturer?.trim() || null }),
       ...(dto.summary === undefined
         ? {}
-        : { summary: dto.summary.trim() || null }),
+        : { summary: dto.summary?.trim() || null }),
       ...(dto.description === undefined
         ? {}
-        : { description: dto.description.trim() || null }),
+        : { description: dto.description?.trim() || null }),
       ...(dto.images === undefined
         ? {}
         : { images: dto.images.map(imageValue) }),
@@ -117,10 +117,10 @@ export class AdminMaterialService {
         : { displayOrder: dto.displayOrder }),
       ...(dto.metaTitle === undefined
         ? {}
-        : { metaTitle: dto.metaTitle.trim() || null }),
+        : { metaTitle: dto.metaTitle?.trim() || null }),
       ...(dto.metaDescription === undefined
         ? {}
-        : { metaDescription: dto.metaDescription.trim() || null }),
+        : { metaDescription: dto.metaDescription?.trim() || null }),
     };
     return this.unitOfWork.run(async ({ materials, media, audit }) => {
       const hasManaged = dto.images?.some((image) => image.mediaAssetId) ?? false;

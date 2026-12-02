@@ -43,8 +43,8 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
           eyebrow="تأمین مواد"
           title={bannerPage?.title ?? "مواد اولیه"}
           description={bannerPage?.summary ?? "مواد اولیه پلیمری منتشرشده را مرور کنید، مشخصات تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست استعلام ثبت کنید."}
-          imageSrc={bannerImage?.url ?? "/branding/banners/materials.png"}
-          mobileImageSrc={bannerImage?.url ?? result.items[0]?.images[0]?.url}
+          imageSrc={bannerImage?.url ?? "/branding/banners/materials.webp"}
+          mobileImageSrc={bannerImage?.url}
           imageAlt={bannerImage?.alt ?? "معرفی تأمین مواد اولیه ترنج پلاستیک"}
           stamp={null}
           actions={<>

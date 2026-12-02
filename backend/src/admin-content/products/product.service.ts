@@ -99,10 +99,10 @@ export class AdminProductService {
       ...(dto.slug === undefined ? {} : { slug: dto.slug }),
       ...(dto.summary === undefined
         ? {}
-        : { summary: dto.summary.trim() || null }),
+        : { summary: dto.summary?.trim() || null }),
       ...(dto.description === undefined
         ? {}
-        : { description: dto.description.trim() || null }),
+        : { description: dto.description?.trim() || null }),
       ...(dto.categoryId === undefined ? {} : { categoryId: dto.categoryId }),
       ...(dto.images === undefined
         ? {}
@@ -116,10 +116,10 @@ export class AdminProductService {
         : { displayOrder: dto.displayOrder }),
       ...(dto.metaTitle === undefined
         ? {}
-        : { metaTitle: dto.metaTitle.trim() || null }),
+        : { metaTitle: dto.metaTitle?.trim() || null }),
       ...(dto.metaDescription === undefined
         ? {}
-        : { metaDescription: dto.metaDescription.trim() || null }),
+        : { metaDescription: dto.metaDescription?.trim() || null }),
     };
     return this.unitOfWork.run(async ({ products, audit, media }) => {
       let prepared;

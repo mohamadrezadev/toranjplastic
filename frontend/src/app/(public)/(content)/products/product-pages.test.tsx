@@ -59,7 +59,7 @@ describe("products collection route", () => {
     const hero = container.querySelector('section[aria-labelledby="catalog-landing-title"]');
     expect(hero).not.toBeNull();
     expect(within(hero as HTMLElement).getByRole("heading", { level: 1, name: "محصولات را دقیق‌تر ببینید." })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "محصولات پلاستیکی ترنج در فضای آشپزخانه" })).toHaveAttribute("src", "/branding/banners/products.png");
+    expect(screen.getByRole("img", { name: "محصولات پلاستیکی ترنج در فضای آشپزخانه" })).toHaveAttribute("src", "/branding/banners/products.webp");
     // Both landing actions are Astryx Buttons rendered as links.
     expect(screen.getByRole("link", { name: "مشاهده محصولات" })).toHaveAttribute("href", "#product-catalog");
     expect(screen.getByRole("link", { name: "ثبت استعلام محصول" })).toHaveAttribute("href", "/inquiry/product");

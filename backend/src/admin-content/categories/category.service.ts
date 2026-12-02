@@ -32,7 +32,7 @@ function imageValue(image: AdminImageDto) {
   };
 }
 
-function assertSafeImage(image: AdminImageDto | undefined): void {
+function assertSafeImage(image: AdminImageDto | null | undefined): void {
   if (image && !isSafeContentImageUrl(image.url)) {
     throw new BadRequestException(
       'آدرس تصویر باید یک مسیر داخلی یا نشانی http/https معتبر باشد.',
@@ -83,17 +83,19 @@ export class AdminCategoryService {
       ...(dto.slug === undefined ? {} : { slug: dto.slug }),
       ...(dto.description === undefined
         ? {}
-        : { description: dto.description.trim() || null }),
-      ...(dto.image === undefined ? {} : { image: imageValue(dto.image) }),
+        : { description: dto.description?.trim() || null }),
+      ...(dto.image === undefined
+        ? {}
+        : { image: dto.image ? imageValue(dto.image) : null }),
       ...(dto.displayOrder === undefined
         ? {}
         : { displayOrder: dto.displayOrder }),
       ...(dto.metaTitle === undefined
         ? {}
-        : { metaTitle: dto.metaTitle.trim() || null }),
+        : { metaTitle: dto.metaTitle?.trim() || null }),
       ...(dto.metaDescription === undefined
         ? {}
-        : { metaDescription: dto.metaDescription.trim() || null }),
+        : { metaDescription: dto.metaDescription?.trim() || null }),
     };
     return this.unitOfWork.run(async ({ categories, audit }) => {
       const category = requireFound(

@@ -85,7 +85,7 @@ export class AdminArticleService {
       ...(dto.slug === undefined ? {} : { slug: dto.slug }),
       ...(dto.summary === undefined
         ? {}
-        : { summary: dto.summary.trim() || null }),
+        : { summary: dto.summary?.trim() || null }),
       ...(dto.body === undefined ? {} : { body: dto.body }),
       ...(dto.featuredImage === undefined
         ? {}
@@ -95,10 +95,10 @@ export class AdminArticleService {
         : { displayOrder: dto.displayOrder }),
       ...(dto.metaTitle === undefined
         ? {}
-        : { metaTitle: dto.metaTitle.trim() || null }),
+        : { metaTitle: dto.metaTitle?.trim() || null }),
       ...(dto.metaDescription === undefined
         ? {}
-        : { metaDescription: dto.metaDescription.trim() || null }),
+        : { metaDescription: dto.metaDescription?.trim() || null }),
     };
     return this.unitOfWork.run(async ({ articles, audit, media }) => {
       let prepared;

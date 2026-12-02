@@ -43,8 +43,8 @@ function assertSafeImages(images: AdminManagedImageDto[] | undefined) {
       'آدرس تصویر باید یک مسیر داخلی یا نشانی http/https معتبر باشد.',
     );
 }
-function assertSafeHref(href: string | undefined) {
-  if (href !== undefined && (!href.startsWith('/') || href.startsWith('//')))
+function assertSafeHref(href: string | null | undefined) {
+  if (href != null && (!href.startsWith('/') || href.startsWith('//')))
     throw new BadRequestException(
       'نشانی فراخوان عمل باید یک مسیر داخلی معتبر باشد.',
     );
@@ -106,10 +106,10 @@ export class AdminInjectionServiceService {
       ...(dto.slug === undefined ? {} : { slug: dto.slug }),
       ...(dto.summary === undefined
         ? {}
-        : { summary: dto.summary.trim() || null }),
+        : { summary: dto.summary?.trim() || null }),
       ...(dto.description === undefined
         ? {}
-        : { description: dto.description.trim() || null }),
+        : { description: dto.description?.trim() || null }),
       ...(dto.images === undefined
         ? {}
         : { images: dto.images.map(imageValue) }),
@@ -118,19 +118,19 @@ export class AdminInjectionServiceService {
         : { specifications: specificationValues(dto.specifications) }),
       ...(dto.ctaLabel === undefined
         ? {}
-        : { ctaLabel: dto.ctaLabel.trim() || null }),
+        : { ctaLabel: dto.ctaLabel?.trim() || null }),
       ...(dto.ctaHref === undefined
         ? {}
-        : { ctaHref: dto.ctaHref.trim() || null }),
+        : { ctaHref: dto.ctaHref?.trim() || null }),
       ...(dto.displayOrder === undefined
         ? {}
         : { displayOrder: dto.displayOrder }),
       ...(dto.metaTitle === undefined
         ? {}
-        : { metaTitle: dto.metaTitle.trim() || null }),
+        : { metaTitle: dto.metaTitle?.trim() || null }),
       ...(dto.metaDescription === undefined
         ? {}
-        : { metaDescription: dto.metaDescription.trim() || null }),
+        : { metaDescription: dto.metaDescription?.trim() || null }),
     };
     return this.unitOfWork.run(async ({ injectionServices, media, audit }) => {
       const hasManaged = dto.images?.some((image) => image.mediaAssetId) ?? false;

@@ -42,8 +42,8 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
           eyebrow="خدمات صنعتی"
           title={bannerPage?.title ?? "خدمات تزریق پلاستیک"}
           description={bannerPage?.summary ?? "خدمات تزریق پلاستیک منتشرشده را مرور کنید، جزئیات فنی تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست بررسی ثبت کنید."}
-          imageSrc={bannerImage?.url ?? "/branding/banners/injection-services.png"}
-          mobileImageSrc={bannerImage?.url ?? result.items[0]?.images[0]?.url}
+          imageSrc={bannerImage?.url ?? "/branding/banners/injection-services.webp"}
+          mobileImageSrc={bannerImage?.url}
           imageAlt={bannerImage?.alt ?? "معرفی خدمات تزریق پلاستیک ترنج"}
           stamp={null}
           actions={<>

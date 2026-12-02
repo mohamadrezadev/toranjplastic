@@ -60,8 +60,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           eyebrow="محصولات ترنج پلاستیک"
           title={bannerPage?.title ?? "محصولات را دقیق‌تر ببینید."}
           description={bannerPage?.summary ?? "محصولات منتشرشده را مرور کنید، جزئیات تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست استعلام ثبت کنید."}
-          imageSrc={bannerImage?.url ?? "/branding/banners/products.png"}
-          mobileImageSrc={bannerImage?.url ?? result.items[0]?.images[0]?.url}
+          imageSrc={bannerImage?.url ?? "/branding/banners/products.webp"}
+          mobileImageSrc={bannerImage?.url}
           imageAlt={bannerImage?.alt ?? "محصولات پلاستیکی ترنج در فضای آشپزخانه"}
           imagePosition="center bottom"
           actions={<>
