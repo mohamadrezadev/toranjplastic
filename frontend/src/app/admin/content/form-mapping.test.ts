@@ -72,6 +72,14 @@ describe("injectionServiceInputFromForm", () => {
     const input = injectionServiceInputFromForm(form({ name: "خدمت", slug: "svc", ctaLabel: "تماس", ctaHref: "/contact" }));
     expect(input).toMatchObject({ ctaLabel: "تماس", ctaHref: "/contact" });
   });
+
+  it("maps managed mediaAssetId rows without forwarding derived url", () => {
+    const input = injectionServiceInputFromForm(form({
+      name: "خدمت", slug: "svc",
+      image1MediaAssetId: "media-svc-1", image1Url: "", image1Alt: "تصویر خدمت",
+    }));
+    expect(input.images).toEqual([{ mediaAssetId: "media-svc-1", alt: "تصویر خدمت" }]);
+  });
 });
 
 describe("materialInputFromForm", () => {
@@ -84,6 +92,19 @@ describe("materialInputFromForm", () => {
     const input = materialInputFromForm(form({ name: "ماده", slug: "mat", inquiryAvailable: "on", family: " PP " }));
     expect(input.inquiryAvailable).toBe(true);
     expect(input.family).toBe("PP");
+  });
+
+  it("maps managed mediaAssetId rows for materials and managed pages", () => {
+    const mat = materialInputFromForm(form({
+      name: "ماده", slug: "mat",
+      image1MediaAssetId: "media-mat-1", image1Url: "", image1Alt: "تصویر ماده",
+    }));
+    expect(mat.images).toEqual([{ mediaAssetId: "media-mat-1", alt: "تصویر ماده" }]);
+    const page = managedPageInputFromForm(form({
+      title: "صفحه", slug: "about", body: "متن",
+      image1MediaAssetId: "media-page-1", image1Url: "", image1Alt: "تصویر صفحه",
+    }));
+    expect(page.images).toEqual([{ mediaAssetId: "media-page-1", alt: "تصویر صفحه" }]);
   });
 });
 
