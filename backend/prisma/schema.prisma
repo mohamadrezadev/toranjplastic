@@ -80,6 +80,9 @@ enum MediaAssetStatus {
 enum MediaReferenceUsage {
   PRODUCT_GALLERY
   ARTICLE_FEATURED
+  INJECTION_SERVICE_GALLERY
+  MATERIAL_GALLERY
+  MANAGED_PAGE_GALLERY
 }
 
 model User {
@@ -234,32 +237,34 @@ model InjectionService {
   metaTitle       String?
   metaDescription String?       @db.Text
   createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  updatedAt       DateTime         @updatedAt
   inquiries       Inquiry[]
+  mediaReferences MediaReference[]
 
   @@index([status, publishedAt, displayOrder])
 }
 
 model Material {
-  id               String        @id @default(cuid())
+  id               String           @id @default(cuid())
   name             String
-  slug             String        @unique
+  slug             String           @unique
   family           String?
   grade            String?
   manufacturer     String?
-  summary          String?       @db.Text
-  description      String?       @db.Text
-  images           Json          @default("[]")
-  specifications   Json          @default("[]")
-  inquiryAvailable Boolean       @default(true)
-  displayOrder     Int           @default(0)
-  status           ContentStatus @default(DRAFT)
+  summary          String?          @db.Text
+  description      String?          @db.Text
+  images           Json             @default("[]")
+  specifications   Json             @default("[]")
+  inquiryAvailable Boolean          @default(true)
+  displayOrder     Int              @default(0)
+  status           ContentStatus    @default(DRAFT)
   publishedAt      DateTime?
   metaTitle        String?
-  metaDescription  String?       @db.Text
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  metaDescription  String?          @db.Text
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
   inquiries        Inquiry[]
+  mediaReferences  MediaReference[]
 
   @@index([status, publishedAt, displayOrder])
 }
@@ -307,39 +312,49 @@ model MediaAsset {
 }
 
 model MediaReference {
-  id           String              @id @default(cuid())
-  mediaAssetId String
-  mediaAsset   MediaAsset          @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
-  usage        MediaReferenceUsage
-  productId    String?
-  product      Product?            @relation(fields: [productId], references: [id], onDelete: Cascade)
-  articleId    String?
-  article      Article?            @relation(fields: [articleId], references: [id], onDelete: Cascade)
-  position     Int?
-  alt          String
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
+  id                 String              @id @default(cuid())
+  mediaAssetId       String
+  mediaAsset         MediaAsset          @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  usage              MediaReferenceUsage
+  productId          String?
+  product            Product?            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  articleId          String?
+  article            Article?            @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  injectionServiceId String?
+  injectionService   InjectionService?   @relation(fields: [injectionServiceId], references: [id], onDelete: Cascade)
+  materialId         String?
+  material           Material?           @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  managedPageId      String?
+  managedPage        ManagedPage?        @relation(fields: [managedPageId], references: [id], onDelete: Cascade)
+  position           Int?
+  alt                String
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 
   @@unique([productId, position])
   @@unique([articleId])
+  @@unique([injectionServiceId, position])
+  @@unique([materialId, position])
+  @@unique([managedPageId, position])
   @@index([mediaAssetId])
   @@index([usage, mediaAssetId])
 }
 
 model ManagedPage {
-  id              String        @id @default(cuid())
+  id              String           @id @default(cuid())
   title           String
-  slug            String        @unique
-  summary         String?       @db.Text
-  body            String        @db.Text
-  images          Json          @default("[]")
-  displayOrder    Int           @default(0)
-  status          ContentStatus @default(DRAFT)
+  slug            String           @unique
+  summary         String?          @db.Text
+  body            String           @db.Text
+  images          Json             @default("[]")
+  displayOrder    Int              @default(0)
+  status          ContentStatus    @default(DRAFT)
   publishedAt     DateTime?
   metaTitle       String?
-  metaDescription String?       @db.Text
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  metaDescription String?          @db.Text
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  mediaReferences MediaReference[]
 
   @@index([status, publishedAt, displayOrder])
 }

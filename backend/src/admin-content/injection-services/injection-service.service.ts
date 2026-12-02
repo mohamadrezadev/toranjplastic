@@ -88,6 +88,9 @@ export class AdminInjectionServiceService {
       const service = await withConflictHandling(() =>
         injectionServices.create(prepared ? { ...input, images: prepared.projection } : input),
       );
+      if (prepared) {
+        await media.replaceInjectionServiceReferences(service.id, prepared.references);
+      }
       await recordContentAudit(
         audit,
         'INJECTION_SERVICE_CREATED',
@@ -140,6 +143,9 @@ export class AdminInjectionServiceService {
           injectionServices.update(id, prepared ? { ...input, images: prepared.projection } : input),
         ),
       );
+      if (dto.images !== undefined) {
+        await media.replaceInjectionServiceReferences(service.id, prepared?.references ?? []);
+      }
       await recordContentAudit(
         audit,
         'INJECTION_SERVICE_UPDATED',

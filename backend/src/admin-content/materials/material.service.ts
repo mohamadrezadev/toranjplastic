@@ -81,6 +81,9 @@ export class AdminMaterialService {
       const material = await withConflictHandling(() =>
         materials.create(prepared ? { ...input, images: prepared.projection } : input),
       );
+      if (prepared) {
+        await media.replaceMaterialReferences(material.id, prepared.references);
+      }
       await recordContentAudit(audit, 'MATERIAL_CREATED', actorId, material);
       return material;
     });
@@ -130,6 +133,9 @@ export class AdminMaterialService {
           materials.update(id, prepared ? { ...input, images: prepared.projection } : input),
         ),
       );
+      if (dto.images !== undefined) {
+        await media.replaceMaterialReferences(material.id, prepared?.references ?? []);
+      }
       await recordContentAudit(audit, 'MATERIAL_UPDATED', actorId, material);
       return material;
     });

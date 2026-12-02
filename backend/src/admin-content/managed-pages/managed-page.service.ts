@@ -70,6 +70,9 @@ export class AdminManagedPageService {
       const page = await withConflictHandling(() =>
         managedPages.create(prepared ? { ...input, images: prepared.projection } : input),
       );
+      if (prepared) {
+        await media.replaceManagedPageReferences(page.id, prepared.references);
+      }
       await recordContentAudit(audit, 'MANAGED_PAGE_CREATED', actorId, page);
       return page;
     });
@@ -104,6 +107,9 @@ export class AdminManagedPageService {
           managedPages.update(id, prepared ? { ...input, images: prepared.projection } : input),
         ),
       );
+      if (dto.images !== undefined) {
+        await media.replaceManagedPageReferences(page.id, prepared?.references ?? []);
+      }
       await recordContentAudit(audit, 'MANAGED_PAGE_UPDATED', actorId, page);
       return page;
     });

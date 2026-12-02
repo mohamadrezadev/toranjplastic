@@ -84,6 +84,9 @@ function fixture(
     articleHasReference: vi.fn(async () => false),
     assertProductPublishable: vi.fn(async () => undefined),
     assertArticlePublishable: vi.fn(async () => undefined),
+    replaceInjectionServiceReferences: vi.fn(async () => undefined),
+    replaceMaterialReferences: vi.fn(async () => undefined),
+    replaceManagedPageReferences: vi.fn(async () => undefined),
   };
   const unitOfWork = {
     run: vi.fn(async (work: (context: Input) => Promise<unknown>) =>

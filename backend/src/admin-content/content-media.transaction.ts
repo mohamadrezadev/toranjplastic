@@ -23,6 +23,9 @@ export interface PreparedArticleMedia {
 export interface ContentMediaTransaction {
   prepareProduct(images: AdminManagedImageDto[]): Promise<PreparedProductMedia>;
   replaceProductReferences(productId: string, references: ManagedReference[]): Promise<void>;
+  replaceInjectionServiceReferences(injectionServiceId: string, references: ManagedReference[]): Promise<void>;
+  replaceMaterialReferences(materialId: string, references: ManagedReference[]): Promise<void>;
+  replaceManagedPageReferences(managedPageId: string, references: ManagedReference[]): Promise<void>;
   productHasReferences(productId: string): Promise<boolean>;
   prepareArticle(image: AdminManagedImageDto | null): Promise<PreparedArticleMedia>;
   replaceArticleReference(articleId: string, reference: PreparedArticleMedia['reference']): Promise<void>;
@@ -69,17 +72,43 @@ export class PrismaContentMediaTransaction implements ContentMediaTransaction {
     return { projection, references };
   }
 
-  async replaceProductReferences(productId: string, references: ManagedReference[]): Promise<void> {
-    await this.prisma.mediaReference.deleteMany({ where: { productId } });
+  private async replaceGalleryReferences(
+    where: Prisma.MediaReferenceWhereInput,
+    owner: { productId?: string; injectionServiceId?: string; materialId?: string; managedPageId?: string },
+    usage: 'PRODUCT_GALLERY' | 'INJECTION_SERVICE_GALLERY' | 'MATERIAL_GALLERY' | 'MANAGED_PAGE_GALLERY',
+    references: ManagedReference[],
+  ): Promise<void> {
+    await this.prisma.mediaReference.deleteMany({ where });
     if (references.length > 0) {
       await this.prisma.mediaReference.createMany({
         data: references.map((reference) => ({
           ...reference,
-          productId,
-          usage: 'PRODUCT_GALLERY' as const,
+          ...owner,
+          usage,
         })),
       });
     }
+  }
+
+  async replaceProductReferences(productId: string, references: ManagedReference[]): Promise<void> {
+    await this.replaceGalleryReferences({ productId }, { productId }, 'PRODUCT_GALLERY', references);
+  }
+
+  async replaceInjectionServiceReferences(injectionServiceId: string, references: ManagedReference[]): Promise<void> {
+    await this.replaceGalleryReferences(
+      { injectionServiceId },
+      { injectionServiceId },
+      'INJECTION_SERVICE_GALLERY',
+      references,
+    );
+  }
+
+  async replaceMaterialReferences(materialId: string, references: ManagedReference[]): Promise<void> {
+    await this.replaceGalleryReferences({ materialId }, { materialId }, 'MATERIAL_GALLERY', references);
+  }
+
+  async replaceManagedPageReferences(managedPageId: string, references: ManagedReference[]): Promise<void> {
+    await this.replaceGalleryReferences({ managedPageId }, { managedPageId }, 'MANAGED_PAGE_GALLERY', references);
   }
 
   async productHasReferences(productId: string): Promise<boolean> {

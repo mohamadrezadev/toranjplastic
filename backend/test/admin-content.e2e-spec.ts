@@ -283,6 +283,9 @@ function fakeAdminRepositories() {
     media: {
       prepareProduct: vi.fn(),
       replaceProductReferences: vi.fn(),
+      replaceInjectionServiceReferences: vi.fn(),
+      replaceMaterialReferences: vi.fn(),
+      replaceManagedPageReferences: vi.fn(),
       productHasReferences: vi.fn(async () => false),
       prepareArticle: vi.fn(),
       replaceArticleReference: vi.fn(),

@@ -38,9 +38,16 @@ function fixture(overrides: Partial<AdminInjectionServiceRepository> = {}) {
   const audit = {
     securityAuditEvent: { create: auditCreate },
   } as AuditEventWriter;
+  const media = {
+    prepareProduct: vi.fn(async () => ({
+      projection: [{ url: 'https://media.example/api/v1/media/public/media-1/detail', alt: 'خدمت', width: 800, height: 600 }],
+      references: [{ mediaAssetId: 'media-1', alt: 'خدمت', position: 0 }],
+    })),
+    replaceInjectionServiceReferences: vi.fn(async () => undefined),
+  };
   const unitOfWork = {
     run: vi.fn(async (work: (context: unknown) => Promise<unknown>) =>
-      work({ injectionServices: repository, audit }),
+      work({ injectionServices: repository, media, audit }),
     ),
   } as unknown as AdminContentUnitOfWork;
   return {
@@ -48,6 +55,7 @@ function fixture(overrides: Partial<AdminInjectionServiceRepository> = {}) {
     create,
     update,
     auditCreate,
+    media,
   };
 }
 
@@ -131,6 +139,25 @@ describe('AdminInjectionServiceService', () => {
       metaTitle: null,
       metaDescription: null,
     });
+  });
+  it('records managed media references on create and clears/replaces them on update', async () => {
+    const { service, media } = fixture();
+    await service.create(
+      {
+        name: 'خدمت',
+        slug: 'service',
+        images: [{ mediaAssetId: 'media-1', alt: 'خدمت' }],
+      },
+      'admin-1',
+    );
+    expect(media.prepareProduct).toHaveBeenCalledWith([{ mediaAssetId: 'media-1', alt: 'خدمت' }]);
+    expect(media.replaceInjectionServiceReferences).toHaveBeenCalledWith(record.id, [
+      { mediaAssetId: 'media-1', alt: 'خدمت', position: 0 },
+    ]);
+
+    media.replaceInjectionServiceReferences.mockClear();
+    await service.update(record.id, { images: [] }, 'admin-1');
+    expect(media.replaceInjectionServiceReferences).toHaveBeenCalledWith(record.id, []);
   });
   it('audits an idempotent publish without writing status', async () => {
     const published = { ...record, status: ContentStatus.PUBLISHED };
