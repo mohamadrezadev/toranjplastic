@@ -489,9 +489,9 @@ describe("Phase 2 SEO, pagination canonicals, AI robots, and Umami CTA", () => {
     expect(articleSchema.author.name).toBe("تیم فنی ترنج پلاستیک");
     expect(breadcrumbSchema.itemListElement).toHaveLength(4);
 
-    // Mid and end CTAs render when body has >= 4 paragraphs
+    // Single end-of-article CTA renders (no duplicate mid-article CTA)
     const inquiryLinks = screen.getAllByRole("link", { name: "ثبت استعلام آنلاین" });
-    expect(inquiryLinks).toHaveLength(2);
+    expect(inquiryLinks).toHaveLength(1);
 
     const user = userEvent.setup();
     // Safe no-op when window.umami is undefined
@@ -501,7 +501,7 @@ describe("Phase 2 SEO, pagination canonicals, AI robots, and Umami CTA", () => {
     // Fires non-PII event when window.umami.track is defined
     const track = vi.fn();
     (window as { umami?: { track: typeof track } }).umami = { track };
-    await user.click(inquiryLinks[1]);
+    await user.click(inquiryLinks[0]);
     expect(track).toHaveBeenCalledWith("article_cta_inquiry_click", {
       placement: "end",
       slug: "injection-molding-guide",
@@ -631,8 +631,8 @@ describe("Phase 3 Strapi Blocks, TOC, Author, FAQ, and References", () => {
     expect(screen.queryByRole("link", { name: "لینک ناامن" })).toBeNull();
     expect(screen.getByText("لینک ناامن")).toBeInTheDocument();
 
-    // Both mid-article and end-of-article CTAs render for Strapi Blocks >= 4
-    expect(screen.getAllByRole("link", { name: "ثبت استعلام آنلاین" })).toHaveLength(2);
+    // Single end-of-article CTA renders for Strapi Blocks (no duplicate mid-article CTA)
+    expect(screen.getAllByRole("link", { name: "ثبت استعلام آنلاین" })).toHaveLength(1);
 
     // FAQ, References, Related Links, and FAQPage JSON-LD
     expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();

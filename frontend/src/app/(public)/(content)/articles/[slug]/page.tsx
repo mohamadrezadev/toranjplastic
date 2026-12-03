@@ -110,10 +110,6 @@ export default async function ArticleDetailPage({ params }: Props) {
 
   const hasBlocks = Array.isArray(item.bodyBlocks) && item.bodyBlocks.length > 0;
   const tocItems = hasBlocks ? extractTocFromBlocks(item.bodyBlocks) : [];
-  const paragraphs = !hasBlocks ? item.body.split(/\n{2,}/).filter((p) => p.trim().length > 0) : [];
-  const hasMidSplit = !hasBlocks && paragraphs.length >= 4;
-  const firstHalfBody = hasMidSplit ? paragraphs.slice(0, Math.ceil(paragraphs.length / 2)).join("\n\n") : item.body;
-  const secondHalfBody = hasMidSplit ? paragraphs.slice(Math.ceil(paragraphs.length / 2)).join("\n\n") : "";
   const faqItems = item.faq ?? [];
   const authorLabel = item.author?.name || "تیم فنی ترنج پلاستیک";
 
@@ -157,15 +153,10 @@ export default async function ArticleDetailPage({ params }: Props) {
             <StrapiRichContent
               title="متن مقاله"
               blocks={item.bodyBlocks}
-              midCta={<ArticleLeadCta slug={item.slug} placement="mid" />}
             />
           </>
         ) : (
-          <>
-            <PreservedText title="متن مقاله" body={firstHalfBody} />
-            {hasMidSplit ? <ArticleLeadCta slug={item.slug} placement="mid" /> : null}
-            {secondHalfBody ? <PreservedText title="" body={secondHalfBody} /> : null}
-          </>
+          <PreservedText title="متن مقاله" body={item.body} />
         )}
         <ArticleLeadCta slug={item.slug} placement="end" />
         <ArticleFaq items={faqItems} />
