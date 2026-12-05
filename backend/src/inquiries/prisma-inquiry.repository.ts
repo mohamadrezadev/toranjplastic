@@ -177,7 +177,7 @@ export function mapAdminInquiry(row: AdminRow): AdminInquiry {
   };
 }
 
-const eligible = { status: 'PUBLISHED' as const, publishedAt: { lte: new Date() } };
+const eligible = () => ({ status: 'PUBLISHED' as const, publishedAt: { lte: new Date() } });
 const optional = (value: string | undefined) => value?.trim() || null;
 
 function normalizedMobile(value: string): string | null {
@@ -209,13 +209,13 @@ export class PrismaInquiryRepository implements InquiryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   findPublishedProduct(id: string) {
-    return this.prisma.product.findFirst({ where: { id, ...eligible }, select: { id: true, name: true } });
+    return this.prisma.product.findFirst({ where: { id, ...eligible() }, select: { id: true, name: true } });
   }
   findPublishedService(id: string) {
-    return this.prisma.injectionService.findFirst({ where: { id, ...eligible }, select: { id: true, name: true } });
+    return this.prisma.injectionService.findFirst({ where: { id, ...eligible() }, select: { id: true, name: true } });
   }
   findPublishedMaterial(id: string) {
-    return this.prisma.material.findFirst({ where: { id, ...eligible }, select: { id: true, name: true } });
+    return this.prisma.material.findFirst({ where: { id, ...eligible() }, select: { id: true, name: true } });
   }
 
   create(ownerId: string, input: InquiryCreateInput) {

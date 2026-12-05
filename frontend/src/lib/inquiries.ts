@@ -29,7 +29,14 @@ export interface CustomerInquiry {
 export interface CustomerInquiryDetail extends CustomerInquiry { messages: InquiryMessage[] }
 
 export interface InquiryPage { items: CustomerInquiry[]; page: number; pageSize: number; total: number; pageCount: number }
-export class InquiryApiError extends Error { constructor(public status: number) { super("Inquiry API error"); } }
+export class InquiryApiError extends Error {
+  constructor(
+    public status: number,
+    public detail?: string,
+  ) {
+    super("Inquiry API error");
+  }
+}
 
 const backend = (process.env.BACKEND_API_URL ?? "http://127.0.0.1:3001/api/v1").replace(/\/$/, "");
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -45,7 +52,21 @@ const isInquiryMessage = (value: unknown): value is InquiryMessage => record(val
 export const isCustomerInquiryDetail = (value: unknown): value is CustomerInquiryDetail => isCustomerInquiry(value) && record(value) && Array.isArray(value.messages) && value.messages.every(isInquiryMessage);
 
 async function parse(response: Response) {
-  if (!response.ok) throw new InquiryApiError(response.status);
+  if (!response.ok) {
+    let detail: string | undefined;
+    try {
+      const body = (await response.json()) as { message?: unknown };
+      if (typeof body?.message === "string" && body.message.trim().length > 0 && body.message.length <= 240) {
+        detail = body.message.trim();
+      } else if (Array.isArray(body?.message)) {
+        const first = body.message.find((item): item is string => typeof item === "string" && item.trim().length > 0);
+        if (first && first.length <= 240) detail = first.trim();
+      }
+    } catch {
+      // Ignore non-JSON error body
+    }
+    throw new InquiryApiError(response.status, detail);
+  }
   try { return await response.json() as unknown; } catch { throw new InquiryApiError(502); }
 }
 

@@ -23,7 +23,13 @@ export async function createInquiryAction(_state: InquiryFormState, form: FormDa
     const created = await createInquiry(kind, payload);
     redirect(`/account/inquiries/${created.id}?created=1`);
   } catch (error) {
-    if (error instanceof InquiryApiError) return { error: error.status === 400 ? "اطلاعات فرم کامل یا معتبر نیست. لطفاً فیلدهای ضروری را بررسی کنید." : "ثبت درخواست فعلاً ممکن نیست. کمی بعد دوباره تلاش کنید." };
+    if (error instanceof InquiryApiError) {
+      if (error.status === 400) {
+        const hasPersian = Boolean(error.detail && /[\u0600-\u06FF]/.test(error.detail));
+        return { error: hasPersian ? error.detail : "اطلاعات فرم کامل یا معتبر نیست. لطفاً فیلدهای ضروری را بررسی کنید." };
+      }
+      return { error: "ثبت درخواست فعلاً ممکن نیست. کمی بعد دوباره تلاش کنید." };
+    }
     throw error;
   }
 }
