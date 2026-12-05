@@ -305,6 +305,13 @@
   align-items: center;
   gap: var(--space-3);
 }
+.heroStage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .heroThumbs {
   display: flex;
   flex-wrap: wrap;
@@ -385,11 +392,112 @@
  * The section is the size container for that step.
  */
 .gallery { max-width: 52rem; margin-block-start: var(--space-12); container-type: inline-size; }
+.galleryHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+.galleryCounter {
+  font-variant-numeric: tabular-nums;
+}
+.carouselFrame {
+  background-color: var(--color-surface-card);
+  border: var(--border-width) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.carouselStage {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-surface-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 18rem;
+}
+.carouselMainImg {
+  width: 100%;
+  height: auto;
+  max-height: 28rem;
+  display: block;
+  object-fit: contain;
+}
+.carouselNavBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--color-border-strong);
+  background-color: color-mix(in srgb, var(--color-surface-card) 92%, transparent);
+  color: var(--color-brand-primary);
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--motion-fast) var(--motion-easing), border-color var(--motion-fast) var(--motion-easing);
+}
+.carouselNavBtn:hover,
+.carouselNavBtn:focus-visible {
+  background-color: var(--color-surface-card);
+  border-color: var(--color-brand-action);
+}
+.carouselNavPrev { inset-inline-start: var(--space-3); }
+.carouselNavNext { inset-inline-end: var(--space-3); }
+.carouselCaption {
+  text-align: center;
+  margin: 0;
+}
+.carouselThumbs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-block-start: var(--space-1);
+}
+.carouselThumbBtn {
+  width: 4.5rem;
+  height: 3.5rem;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-border-default);
+  background-color: var(--color-surface-card);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color var(--motion-fast) var(--motion-easing), transform var(--motion-fast) var(--motion-easing);
+}
+.carouselThumbBtn:hover {
+  border-color: var(--color-brand-action);
+  transform: translateY(-1px);
+}
+.carouselThumbBtnActive {
+  border-color: var(--color-brand-action);
+}
+.carouselThumbImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(var(--radius-sm) - 2px);
+  display: block;
+}
 .galleryGrid { margin-block-start: var(--space-4); }
 .galleryImage {
   width: 100%;
   height: auto;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   display: block;
   object-fit: contain;
   border-radius: var(--radius-md);

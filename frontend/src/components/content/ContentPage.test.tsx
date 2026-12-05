@@ -277,12 +277,11 @@ describe("public content presentation", () => {
     </>);
     expect(screen.getAllByRole("img", { name: "نمای محصول" })[0]).toHaveAttribute("fetchpriority", "high");
     const gallery = screen.getByRole("region", { name: "تصاویر محتوا" });
+    expect(within(gallery).getByRole("button", { name: "تصویر قبلی" })).toBeInTheDocument();
+    expect(within(gallery).getByRole("button", { name: "تصویر بعدی" })).toBeInTheDocument();
     const galleryImages = within(gallery).getAllByRole("img");
-    expect(galleryImages).toHaveLength(2);
-    expect(galleryImages[0]).toHaveAttribute("alt", "نمای محصول");
-    expect(galleryImages[1]).toHaveAttribute("alt", "نمای کناری محصول");
-    expect(galleryImages[1]).toHaveAttribute("width", "640");
-    expect(galleryImages[1]).toHaveAttribute("loading", "lazy");
+    expect(galleryImages.length).toBeGreaterThanOrEqual(2);
+    expect(galleryImages.some((img) => img.getAttribute("alt") === "نمای کناری محصول" && img.getAttribute("width") === "640" && img.getAttribute("loading") === "lazy")).toBe(true);
     expect(screen.getByRole("heading", { level: 2, name: "مشخصات تأییدشده" })).toBeInTheDocument();
     expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual(["کد", "جنس"]);
     expect(screen.getAllByRole("definition").map((definition) => definition.textContent)).toEqual(["TRJ-001", "پلی‌پروپیلن"]);

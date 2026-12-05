@@ -10,17 +10,42 @@ export function DetailHeroMedia({ images }: { images: PublicImage[] }) {
   const current = images[activeIndex] ?? images[0];
   if (!current) return null;
 
+  const prev = () => setActiveIndex((i) => (i - 1 + images.length) % images.length);
+  const next = () => setActiveIndex((i) => (i + 1) % images.length);
+
   return (
     <div className={styles.detailMediaStack}>
-      <SkeletonImage
-        key={current.url}
-        className={styles.heroMedia}
-        src={current.url}
-        alt={current.alt}
-        width={current.width}
-        height={current.height}
-        fetchPriority="high"
-      />
+      <div className={styles.heroStage}>
+        {images.length > 1 ? (
+          <button
+            type="button"
+            className={`${styles.carouselNavBtn} ${styles.carouselNavPrev}`}
+            onClick={prev}
+            aria-label="تصویر قبلی"
+          >
+            ›
+          </button>
+        ) : null}
+        <SkeletonImage
+          key={current.url}
+          className={styles.heroMedia}
+          src={current.url}
+          alt={current.alt}
+          width={current.width}
+          height={current.height}
+          fetchPriority="high"
+        />
+        {images.length > 1 ? (
+          <button
+            type="button"
+            className={`${styles.carouselNavBtn} ${styles.carouselNavNext}`}
+            onClick={next}
+            aria-label="تصویر بعدی"
+          >
+            ‹
+          </button>
+        ) : null}
+      </div>
       {images.length > 1 ? (
         <div className={styles.heroThumbs} role="group" aria-label="تصاویر محصول">
           {images.map((img, idx) => {

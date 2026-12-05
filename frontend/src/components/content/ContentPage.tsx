@@ -13,6 +13,7 @@ import { Children, type ReactNode } from "react";
 import { Button, DirectionalData } from "@/components/ui";
 import type { PageInfo, PublicImage, PublicSpecification } from "@/lib/public-content";
 import { DetailHeroMedia } from "./DetailHeroMedia";
+import { InteractiveGallery } from "./InteractiveGallery";
 import { SkeletonImage } from "./SkeletonImage";
 import styles from "./Content.module.css";
 
@@ -238,15 +239,7 @@ export function PreservedText({ title = "توضیحات", body }: { title?: stri
 }
 
 export function ImageGallery({ images }: { images: PublicImage[] }) {
-  if (images.length <= 1) return null;
-  return (
-    <section className={styles.gallery} aria-label="تصاویر محتوا">
-      <Heading level={2} color="inherit" className={styles.title}>گالری تصاویر</Heading>
-      <Grid columns={{ minWidth: 240, max: 2 }} gap={4} className={styles.galleryGrid}>
-        {images.map((image) => <SkeletonImage key={image.url} className={styles.galleryImage} src={image.url} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />)}
-      </Grid>
-    </section>
-  );
+  return <InteractiveGallery images={images} />;
 }
 
 /** Values that start with an ASCII character (codes, grades, sizes) keep a local LTR run. */
