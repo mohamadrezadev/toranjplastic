@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 import { PublicContentError, getMaterial, listMaterials, type PageResult, type PublicMaterial } from "@/lib/public-content";
+import MaterialFamilyPage, { generateMetadata as generateFamilyMetadata } from "./family/[slug]/page";
 import MaterialDetailPage, { generateMetadata } from "./[slug]/page";
 import MaterialsPage from "./page";
 
@@ -131,5 +132,25 @@ describe("material detail route", () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ slug: "pp-homopolymer" }) });
     expect(metadata.alternates?.canonical).toBe("/materials/pp-homopolymer");
     expect(metadata.description).toBe("خلاصه منتشرشده ماده");
+  });
+});
+
+describe("material family pillar route", () => {
+  it("renders a valid polymer family page with subgrades, FAQPage JSON-LD, and canonical metadata", async () => {
+    vi.mocked(listMaterials).mockResolvedValue(collection([material]));
+    const { container } = renderPage(await MaterialFamilyPage({ params: Promise.resolve({ slug: "polypropylene" }) }));
+
+    expect(screen.getByRole("heading", { level: 1, name: "مواد اولیه پلی‌پروپیلن (PP)" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /پلی‌پروپیلن همه‌منظوره/ })).toHaveAttribute(
+      "href",
+      "/materials/polypropylene-pp-general-purpose",
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();
+    const jsonLd = container.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}";
+    expect(JSON.parse(jsonLd)["@type"]).toBe("FAQPage");
+
+    const meta = await generateFamilyMetadata({ params: Promise.resolve({ slug: "polypropylene" }) });
+    expect(meta.alternates?.canonical).toBe("/materials/family/polypropylene");
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

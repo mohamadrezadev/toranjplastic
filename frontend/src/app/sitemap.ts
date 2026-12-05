@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { listMaterials, listProducts, listServices } from "@/lib/public-content";
+import { MATERIAL_FAMILIES } from "@/lib/material-families";
 import { getAllStrapiArticlesForSitemap, getAllStrapiCategoriesForSitemap } from "@/lib/strapi";
 import { absoluteUrl } from "@/lib/site";
 
@@ -55,6 +56,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch {
     // Fail safe
   }
+
+  entries.push(
+    ...MATERIAL_FAMILIES.map((family) => ({
+      url: absoluteUrl(`/materials/family/${family.slug}`),
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+    })),
+  );
 
   try {
     for (let page = 1; ; page += 1) {

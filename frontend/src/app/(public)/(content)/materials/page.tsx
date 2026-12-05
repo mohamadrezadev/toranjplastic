@@ -1,11 +1,17 @@
+import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
-import { LinkProvider } from "@astryxdesign/core/Link";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Link, LinkProvider } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Section } from "@astryxdesign/core/Section";
+import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
-import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
+import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
+import { MATERIAL_FAMILIES, MATERIAL_HUB_FAQ, MATERIAL_HUB_HOW_TO_INQUIRE } from "@/lib/material-families";
 import { getOptionalManagedPage, listMaterials, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
@@ -54,6 +60,30 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
             <Button href="/inquiry/material" variant="secondary">ثبت استعلام مواد اولیه</Button>
           </>}
         />
+        <Section variant="transparent" padding={0} className={contentStyles.catalogSection}>
+          <CatalogSectionHeading
+            eyebrow="ساختار ۵ خانواده"
+            title="خانواده‌های پلیمری"
+            description="برای بررسی ویژگی‌ها، زیرگریدها و راهنمای انتخاب هر خانواده پلیمری، صفحه اختصاصی آن را باز کنید."
+          />
+          <Grid columns={{ minWidth: 240, max: 3 }} gap={4}>
+            {MATERIAL_FAMILIES.map((family) => (
+              <Card key={family.slug} elevation="low">
+                <VStack gap={3} hAlign="start">
+                  <Heading level={3} color="inherit">
+                    {family.name}
+                  </Heading>
+                  <Text as="p" size="sm" color="secondary">
+                    {family.summary}
+                  </Text>
+                  <Link href={`/materials/family/${family.slug}`}>
+                    مشاهده خانواده و زیرگریدها ←
+                  </Link>
+                </VStack>
+              </Card>
+            ))}
+          </Grid>
+        </Section>
         <Section id="material-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <CatalogSectionHeading eyebrow="کاتالوگ منتشرشده" title="مواد اولیه" description={description} />
           <PublicSearchBar action="/materials" defaultValue={q} placeholder="جست‌وجو در مواد اولیه…" />
@@ -84,6 +114,21 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
           </Center>
         )}
         </Section>
+        <Section variant="transparent" padding={0} className={contentStyles.catalogSection}>
+          <Card elevation="low">
+            <VStack gap={3} hAlign="start">
+              <Heading level={2} color="inherit">
+                روند استعلام مواد اولیه
+              </Heading>
+              <List listStyle="decimal" density="compact" edge="flush">
+                {MATERIAL_HUB_HOW_TO_INQUIRE.map((step) => (
+                  <ListItem key={step} align="first-line" label={step} />
+                ))}
+              </List>
+            </VStack>
+          </Card>
+        </Section>
+        <ArticleFaq items={[...MATERIAL_HUB_FAQ]} />
       </VStack>
     </main>
   );
