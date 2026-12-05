@@ -41,6 +41,7 @@ export function MobileNavigation() {
           <ThemeToggle />
         </HStack>
         <VStack gap={2} onClick={close}>
+          <ActionLink href="/search">جست‌وجو</ActionLink>
           <ActionLink href={inquiryRoute.path} emphasis="primary">{inquiryRoute.label}</ActionLink>
           <ActionLink href={accountRoute.path}>{accountRoute.label}</ActionLink>
         </VStack>

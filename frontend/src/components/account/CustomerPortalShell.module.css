@@ -126,28 +126,29 @@
 }
 
 @media (max-width: 35rem) {
-  .sidebar { padding: .7rem 1rem; position: sticky; inset-block-start: 0; z-index: 20; }
-  .sidebar::before { inset-inline: 1rem; }
-  .sidebarTop { min-height: 3rem; }
+  .sidebar { grid-template-columns: minmax(0, 1fr); row-gap: .55rem; padding: .65rem .85rem; position: sticky; inset-block-start: 0; z-index: 20; }
+  .sidebar::before { inset-inline: .85rem; }
+  .sidebarTop { min-height: 2.5rem; }
+  .sidebarFooter { grid-column: 1; grid-row: 2; justify-content: flex-end; flex-wrap: wrap; gap: .4rem; }
   .brandCaption, .accountMobile { display: none; }
   .wordmark { font-size: 1.35rem; }
   .accountCard { width: auto; padding: .35rem; border: 0; background: transparent; }
   .accountName { max-width: 7.5rem; font-size: .76rem; }
   .navigation {
-    padding: .42rem .55rem calc(.42rem + env(safe-area-inset-bottom));
+    padding: .42rem .35rem calc(.42rem + env(safe-area-inset-bottom));
     position: fixed;
     inset-inline: 0;
     inset-block-end: 0;
     z-index: 30;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: .35rem;
+    gap: .25rem;
     border-block-start: 1px solid var(--color-border-default);
     background: color-mix(in srgb, var(--color-surface-card) 94%, transparent);
     box-shadow: 0 -.75rem 2.5rem rgb(18 40 60 / 12%);
     backdrop-filter: blur(18px);
   }
-  .navigation a { min-height: 3.55rem; padding: .35rem .2rem; flex-direction: column; justify-content: center; gap: .15rem; border-radius: var(--radius-sm); font-size: .68rem; line-height: 1.35; text-align: center; white-space: nowrap; overflow: hidden; }
-  .navigation a > span { flex-direction: column; justify-content: center; gap: .15rem; overflow: hidden; text-overflow: ellipsis; }
+  .navigation a { min-height: 3.55rem; padding: .3rem .15rem; flex-direction: column; justify-content: center; gap: .15rem; border-radius: var(--radius-sm); font-size: .64rem; line-height: 1.25; text-align: center; white-space: normal; overflow: visible; }
+  .navigation a > span { flex-direction: column; justify-content: center; gap: .15rem; overflow: visible; }
   .navMarker { width: 1.35rem; height: 1.35rem; display: grid; border-radius: .35rem; font-size: .9rem; line-height: 1; }
   .mobileHeader { display: none; }
   .content { padding: .9rem .9rem calc(6.5rem + env(safe-area-inset-bottom)); }
