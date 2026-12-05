@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -47,5 +48,10 @@ export default function InquiryPage() {
     </VStack>
   );
 }
+
+export const metadata: Metadata = {
+  title: "ثبت درخواست و استعلام",
+  robots: { index: false, follow: false },
+};
 
 export const instant = false;

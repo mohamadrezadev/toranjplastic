@@ -48,6 +48,8 @@ const formLabels: Record<Kind, string> = {
 export function InquiryForm({ kind, options = [], selectedId }: { kind: Kind; options?: Option[]; selectedId?: string }) {
   const [state, action, pending] = useActionState<InquiryFormState, FormData>(createInquiryAction, {});
   const [currentStep, setCurrentStep] = useState(0);
+  const initialSelectedName = kind === "material" ? (options.find((item) => item.id === selectedId)?.name ?? "") : "";
+  const [polymerName, setPolymerName] = useState(initialSelectedName);
   const formRef = useRef<HTMLFormElement>(null);
   const shouldFocusStep = useRef(false);
   const titles = stepTitles[kind];
@@ -105,7 +107,7 @@ export function InquiryForm({ kind, options = [], selectedId }: { kind: Kind; op
     {kind !== "contact" ? <FormSection step={0} title="موضوع درخواست" active={currentStep === 0} description="نوع درخواست و زمینه اصلی آن را مشخص کنید.">
       {kind === "product" ? <RememberedSelect label="محصول" name="productId" required defaultValue={selectedId ?? ""}><option value="">انتخاب محصول</option>{options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</RememberedSelect> : null}
       {kind === "injection" ? <><RememberedSelect label="خدمت مرتبط (اختیاری)" name="injectionServiceId" defaultValue={selectedId ?? ""}><option value="">بدون انتخاب</option>{options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</RememberedSelect><Textarea label="شرح قطعه" name="partDescription" required maxLength={4000} helpText="کاربرد، ابعاد یا ویژگی‌هایی را که برای بررسی اولیه مهم است توضیح دهید." /></> : null}
-      {kind === "material" ? <><RememberedSelect label="ماده مرتبط (اختیاری)" name="materialId" defaultValue={selectedId ?? ""}><option value="">بدون انتخاب</option>{options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</RememberedSelect><RememberedSelect label="نوع درخواست" name="materialRequestKind" required><option value="">انتخاب کنید</option><option value="PRICE_QUOTE">استعلام قیمت</option><option value="SUPPLY_REQUEST">درخواست تأمین</option><option value="AVAILABILITY_REVIEW">بررسی امکان تأمین</option></RememberedSelect><Input label="نام ماده یا نوع پلیمر" name="polymerName" required maxLength={240} /></> : null}
+      {kind === "material" ? <><RememberedSelect label="ماده مرتبط (اختیاری)" name="materialId" defaultValue={selectedId ?? ""} onChange={(event) => { const nextName = options.find((item) => item.id === event.currentTarget.value)?.name ?? ""; if (nextName) setPolymerName(nextName); }}><option value="">بدون انتخاب</option>{options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</RememberedSelect><RememberedSelect label="نوع درخواست" name="materialRequestKind" required><option value="">انتخاب کنید</option><option value="PRICE_QUOTE">استعلام قیمت</option><option value="SUPPLY_REQUEST">درخواست تأمین</option><option value="AVAILABILITY_REVIEW">بررسی امکان تأمین</option></RememberedSelect><Input label="نام ماده یا نوع پلیمر" name="polymerName" required maxLength={240} value={polymerName} onChange={(event) => setPolymerName(event.currentTarget.value)} /></> : null}
     </FormSection> : null}
 
     {kind === "injection" ? <FormSection step={1} title="اطلاعات فنی" active={currentStep === 1} description="اگر درباره هر مورد مطمئن نیستید، آن را خالی بگذارید.">
