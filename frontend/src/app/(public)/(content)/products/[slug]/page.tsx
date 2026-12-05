@@ -31,6 +31,7 @@ export default async function ProductDetailPage({ params }: Props) {
           title={product.name}
           summary={product.summary}
           image={product.images[0]}
+          images={product.images}
           imagePlaceholder="تصویر محصول ثبت نشده است"
           meta={product.category || product.featured ? <>
             {product.category ? <ContentTag>{product.category.name}</ContentTag> : null}

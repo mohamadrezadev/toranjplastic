@@ -255,7 +255,7 @@ describe("public content presentation", () => {
       <ImageGallery images={[image, secondImage]} />
       <Specifications items={[{ label: "کد", value: "TRJ-001" }, { label: "جنس", value: "پلی‌پروپیلن" }]} />
     </>);
-    expect(screen.getByRole("img", { name: "نمای محصول" })).toBeInTheDocument();
+    expect(screen.getAllByRole("img", { name: "نمای محصول" })[0]).toBeInTheDocument();
     expect(container.querySelector('[data-media="image"]')).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "تصاویر محتوا" })).toBeInTheDocument();
     expect(screen.getByText("TRJ-001")).toHaveAttribute("dir", "ltr");
@@ -275,13 +275,14 @@ describe("public content presentation", () => {
       <ImageGallery images={[image, secondImage]} />
       <Specifications items={[{ label: "کد", value: "TRJ-001" }, { label: "جنس", value: "پلی‌پروپیلن" }]} />
     </>);
-    expect(screen.getByRole("img", { name: "نمای محصول" })).toHaveAttribute("fetchpriority", "high");
+    expect(screen.getAllByRole("img", { name: "نمای محصول" })[0]).toHaveAttribute("fetchpriority", "high");
     const gallery = screen.getByRole("region", { name: "تصاویر محتوا" });
     const galleryImages = within(gallery).getAllByRole("img");
-    expect(galleryImages).toHaveLength(1);
-    expect(galleryImages[0]).toHaveAttribute("alt", "نمای کناری محصول");
-    expect(galleryImages[0]).toHaveAttribute("width", "640");
-    expect(galleryImages[0]).toHaveAttribute("loading", "lazy");
+    expect(galleryImages).toHaveLength(2);
+    expect(galleryImages[0]).toHaveAttribute("alt", "نمای محصول");
+    expect(galleryImages[1]).toHaveAttribute("alt", "نمای کناری محصول");
+    expect(galleryImages[1]).toHaveAttribute("width", "640");
+    expect(galleryImages[1]).toHaveAttribute("loading", "lazy");
     expect(screen.getByRole("heading", { level: 2, name: "مشخصات تأییدشده" })).toBeInTheDocument();
     expect(screen.getAllByRole("term").map((term) => term.textContent)).toEqual(["کد", "جنس"]);
     expect(screen.getAllByRole("definition").map((definition) => definition.textContent)).toEqual(["TRJ-001", "پلی‌پروپیلن"]);
@@ -388,7 +389,7 @@ describe("public content presentation", () => {
 
   it("keeps every route-level style hook that the page files compose", () => {
     const stylesheet = readFileSync(join(process.cwd(), "src", "components", "content", "Content.module.css"), "utf8");
-    const routeHooks = ["main", "section", "managed", "catalogSection", "detailContent"] as const;
+    const routeHooks = ["main", "section", "articleSection", "managed", "catalogSection", "detailContent"] as const;
     // Route frames only: actions use the shared Button adapter, and about/contact own their composition.
     expect(Object.keys(contentStyles)).toEqual([...routeHooks]);
     for (const key of routeHooks) {

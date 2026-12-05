@@ -12,6 +12,7 @@ import NextLink from "next/link";
 import { Children, type ReactNode } from "react";
 import { Button, DirectionalData } from "@/components/ui";
 import type { PageInfo, PublicImage, PublicSpecification } from "@/lib/public-content";
+import { DetailHeroMedia } from "./DetailHeroMedia";
 import { SkeletonImage } from "./SkeletonImage";
 import styles from "./Content.module.css";
 
@@ -204,13 +205,14 @@ export function Pagination({ pageInfo, basePath, query = "" }: { pageInfo: PageI
  * whole card, as ManagedPage does with ContentPageHeading, instead of leaving
  * an empty frame. `data-media` exposes the variant to browser tests.
  */
-export function DetailHero({ eyebrow, title, summary, image, imagePlaceholder, meta, action, note }: { eyebrow: string; title: string; summary?: string | null; image?: PublicImage | null; imagePlaceholder?: string; meta?: ReactNode; action?: ReactNode; note?: string }) {
-  const media = image ? "image" : imagePlaceholder ? "placeholder" : "none";
+export function DetailHero({ eyebrow, title, summary, image, images, imagePlaceholder, meta, action, note }: { eyebrow: string; title: string; summary?: string | null; image?: PublicImage | null; images?: PublicImage[]; imagePlaceholder?: string; meta?: ReactNode; action?: ReactNode; note?: string }) {
+  const resolvedImages = images?.length ? images : image ? [image] : [];
+  const media = resolvedImages.length > 0 ? "image" : imagePlaceholder ? "placeholder" : "none";
   return (
     <Card padding={0} elevation="med" className={media === "none" ? `${styles.detailHero} ${styles.detailHeroTextOnly}` : styles.detailHero} data-media={media}>
       {media === "none" ? null : (
         <div className={styles.detailMedia}>
-          {image ? <SkeletonImage className={styles.heroMedia} src={image.url} alt={image.alt} width={image.width} height={image.height} fetchPriority="high" /> : <Text color="secondary" className={styles.detailPlaceholder}>{imagePlaceholder}</Text>}
+          {resolvedImages.length > 0 ? <DetailHeroMedia images={resolvedImages} /> : <Text color="secondary" className={styles.detailPlaceholder}>{imagePlaceholder}</Text>}
         </div>
       )}
       <VStack gap={4} hAlign="start" vAlign="center" className={styles.detailCopy}>
@@ -239,8 +241,9 @@ export function ImageGallery({ images }: { images: PublicImage[] }) {
   if (images.length <= 1) return null;
   return (
     <section className={styles.gallery} aria-label="تصاویر محتوا">
+      <Heading level={2} color="inherit" className={styles.title}>گالری تصاویر</Heading>
       <Grid columns={{ minWidth: 240, max: 2 }} gap={4} className={styles.galleryGrid}>
-        {images.slice(1).map((image) => <SkeletonImage key={image.url} className={styles.galleryImage} src={image.url} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />)}
+        {images.map((image) => <SkeletonImage key={image.url} className={styles.galleryImage} src={image.url} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />)}
       </Grid>
     </section>
   );

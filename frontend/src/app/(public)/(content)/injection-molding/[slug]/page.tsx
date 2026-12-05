@@ -42,6 +42,7 @@ export default async function ServiceDetailPage({ params }: Props) {
           title={item.name}
           summary={item.summary}
           image={item.images[0]}
+          images={item.images}
           action={ctaHref && item.ctaLabel
             ? <Button href={ctaHref} variant="primary" wrapLabel>{item.ctaLabel}</Button>
             : <Button href={inquiryHref} variant="primary" wrapLabel>ثبت درخواست بررسی</Button>}

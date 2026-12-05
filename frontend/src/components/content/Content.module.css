@@ -298,6 +298,44 @@
   border-radius: var(--radius-md);
   background-color: var(--color-surface-subtle);
 }
+.detailMediaStack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.heroThumbs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.heroThumbBtn {
+  width: 4rem;
+  height: 4rem;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-border-default);
+  background-color: var(--color-surface-card);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color var(--motion-fast) var(--motion-easing), transform var(--motion-fast) var(--motion-easing);
+}
+.heroThumbBtn:hover {
+  border-color: var(--color-brand-action);
+  transform: translateY(-1px);
+}
+.heroThumbBtnActive {
+  border-color: var(--color-brand-action);
+}
+.heroThumbImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(var(--radius-sm) - 2px);
+  display: block;
+}
 .detailPlaceholder {
   width: 100%;
   min-height: 24rem;
@@ -346,15 +384,18 @@
  * of leaving a track empty beside it; below that the gallery is one column.
  * The section is the size container for that step.
  */
-.gallery { margin-block-start: var(--space-12); container-type: inline-size; }
+.gallery { max-width: 52rem; margin-block-start: var(--space-12); container-type: inline-size; }
+.galleryGrid { margin-block-start: var(--space-4); }
 .galleryImage {
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   display: block;
   object-fit: contain;
   border-radius: var(--radius-md);
-  background-color: var(--color-surface-subtle);
+  background-color: var(--color-surface-card);
+  border: var(--border-width) solid var(--color-border-default);
+  padding: var(--space-2);
 }
 
 .mediaLoading {

@@ -31,6 +31,7 @@ export default async function MaterialDetailPage({ params }: Props) {
           title={item.name}
           summary={item.summary}
           image={item.images[0]}
+          images={item.images}
           meta={item.family || item.grade || item.manufacturer ? <>
             {item.family ? <ContentTag>{item.family}</ContentTag> : null}
             {item.grade ? <ContentTag ltr>{item.grade}</ContentTag> : null}
