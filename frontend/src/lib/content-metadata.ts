@@ -29,12 +29,15 @@ export function publicContentMetadata({
   modifiedTime,
   section,
 }: PublicMetadataInput): Metadata {
-  const resolvedTitle = metaTitle?.trim() || title;
+  const rawTitle = metaTitle?.trim() || title;
+  const suffix = `| ${siteName}`;
+  const resolvedTitle = rawTitle.endsWith(suffix) ? rawTitle.slice(0, -suffix.length).trim() : rawTitle;
   const description = metaDescription?.trim() || summary?.trim() || undefined;
   const socialImages = images.map((image) => ({ url: absoluteUrl(image.url), alt: image.alt, width: image.width, height: image.height }));
   const defaultSocialImages = [{ url: absoluteUrl("/branding/banners/og-default.webp"), width: 1200, height: 630, alt: siteName }];
   const effectiveImages = socialImages.length ? socialImages : defaultSocialImages;
-  const pageTitle = resolvedTitle === siteName ? `${siteName} | تولید و خدمات تزریق پلاستیک` : `${resolvedTitle} | ${siteName}`;
+  const pageTitle: Metadata["title"] =
+    resolvedTitle === siteName ? { absolute: `${siteName} | تولید و خدمات تزریق پلاستیک` } : resolvedTitle;
 
   const openGraph: Metadata["openGraph"] =
     openGraphType === "article"

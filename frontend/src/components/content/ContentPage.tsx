@@ -317,6 +317,7 @@ export function DetailInquiryCard({
 export const contentStyles = {
   main: styles.main,
   section: styles.section,
+  articleSection: styles.articleSection,
   managed: styles.managed,
   catalogSection: styles.catalogSection,
   detailContent: styles.detailContent,

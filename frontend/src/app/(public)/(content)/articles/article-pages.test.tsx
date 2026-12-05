@@ -94,7 +94,7 @@ describe("article public pages and draft isolation", () => {
     const meta = await generateMetadata({
       params: Promise.resolve({ slug: "injection-molding-guide" }),
     });
-    expect(meta.title).toBe("راهنمای تزریق پلاستیک | ترنج پلاستیک");
+    expect(meta.title).toBe("راهنمای تزریق پلاستیک");
     expect(meta.alternates?.canonical).toBe("https://toranjplastic.com/articles/injection-molding-guide");
   });
 
@@ -445,7 +445,7 @@ describe("article category pages", () => {
 
     const meta = await generateCategoryMetadata({ params: Promise.resolve({ slug: "engineering" }) });
 
-    expect(meta.title).toBe("مقالات دسته‌بندی فنی و مهندسی | ترنج پلاستیک");
+    expect(meta.title).toBe("مقالات دسته‌بندی فنی و مهندسی");
     expect(meta.description).toBe("دسته‌بندی فنی");
     expect(meta.alternates?.canonical).toBe("/articles/category/engineering");
     expect(meta.robots).toEqual({ index: true, follow: true });

@@ -18,4 +18,14 @@ describe("public content metadata", () => {
       expect.objectContaining({ url: "http://localhost:3000/catalog/pedal-bin.webp", alt: "سطل زباله پدالی سفید" }),
     ]);
   });
+
+  it("strips duplicate siteName suffix so root layout template does not repeat it", () => {
+    const metadata = publicContentMetadata({
+      title: "عنوان مقاله",
+      metaTitle: "عنوان سئو | ترنج پلاستیک",
+      path: "/articles/sample",
+    });
+
+    expect(metadata.title).toBe("عنوان سئو");
+  });
 });

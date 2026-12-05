@@ -16,6 +16,7 @@
  */
 .main { min-height: 60vh; padding-block-end: var(--space-16); }
 .section { padding-block: clamp(2.5rem, 6vw, 5rem); }
+.articleSection { padding-block-start: clamp(1.5rem, 3vw, 2.5rem); }
 .managed { max-width: 52rem; }
 .catalogSection { padding-block-start: clamp(3rem, 6vw, 5rem); scroll-margin-top: 6rem; }
 /*
@@ -278,7 +279,7 @@
  */
 .detailMedia {
   min-width: 0;
-  min-height: 32rem;
+  min-height: 20rem;
   padding: clamp(1rem, 3vw, 2rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -290,10 +291,10 @@
   width: 100%;
   min-inline-size: 0;
   max-inline-size: 100%;
-  height: 100%;
-  max-height: 38rem;
+  height: auto;
+  max-height: 30rem;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: var(--radius-md);
   background-color: var(--color-surface-subtle);
 }
@@ -323,6 +324,16 @@
 
 /* ---------- PreservedText, ImageGallery, Specifications ---------- */
 .contentBody { max-width: 52rem; margin-block-start: clamp(3rem, 7vw, 5rem); }
+.contentBody a { color: var(--color-brand-action); text-decoration: underline; text-underline-offset: 0.28em; }
+.contentBody a:hover { text-decoration-thickness: 2px; }
+@media (min-width: 48rem) {
+  .tocList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+    row-gap: var(--space-1);
+  }
+}
 .preserved { white-space: pre-wrap; overflow-wrap: anywhere; }
 /*
  * ImageGallery: uniform tiles. Images of mixed proportions (portrait, square,

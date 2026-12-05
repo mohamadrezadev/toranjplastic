@@ -123,7 +123,7 @@ export function ArticleToc({ items }: { items: TocItem[] }) {
           <Heading level={2} id="article-toc-title" color="inherit" className={styles.title}>
             فهرست مطالب
           </Heading>
-          <List listStyle="disc" density="compact" edge="flush">
+          <List listStyle="disc" density="compact" edge="flush" className={styles.tocList}>
             {items.map((item) => (
               <ListItem
                 key={item.id}

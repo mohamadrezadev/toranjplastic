@@ -130,9 +130,9 @@ export default async function ArticleDetailPage({ params }: Props) {
         />
       ) : null}
       <Breadcrumb items={breadcrumbItems} />
-      <VStack as="article" gap={0} className={`${contentStyles.section} content-container ${contentStyles.managed}`}>
+      <VStack as="article" gap={0} className={`${contentStyles.section} ${contentStyles.articleSection} content-container`}>
         <DetailHero
-          eyebrow={item.category?.name || "مقاله دانشنامه"}
+          eyebrow="مقاله دانشنامه"
           title={item.title}
           summary={item.summary}
           image={item.featuredImage}
@@ -147,35 +147,37 @@ export default async function ArticleDetailPage({ params }: Props) {
           }
         />
 
-        {hasBlocks ? (
-          <>
-            <ArticleToc items={tocItems} />
-            <StrapiRichContent
-              title="متن مقاله"
-              blocks={item.bodyBlocks}
-            />
-          </>
-        ) : (
-          <PreservedText title="متن مقاله" body={item.body} />
-        )}
-        <ArticleLeadCta slug={item.slug} placement="end" />
-        <ArticleFaq items={faqItems} />
-        <ArticleReferences items={item.references} />
-        <ArticleRelatedLinks items={item.relatedLinks} />
+        <VStack gap={0} className={contentStyles.detailContent}>
+          {hasBlocks ? (
+            <>
+              <ArticleToc items={tocItems} />
+              <StrapiRichContent
+                title="متن مقاله"
+                blocks={item.bodyBlocks}
+              />
+            </>
+          ) : (
+            <PreservedText title="متن مقاله" body={item.body} />
+          )}
+          <ArticleLeadCta slug={item.slug} placement="end" />
+          <ArticleFaq items={faqItems} />
+          <ArticleReferences items={item.references} />
+          <ArticleRelatedLinks items={item.relatedLinks} />
 
-        {item.tags.length > 0 ? (
-          <HStack gap={2} wrap="wrap" vAlign="center" className={styles.tags}>
-            <Text id="article-tags-label" size="sm" weight="bold" color="secondary">برچسب‌ها:</Text>
-            {/* An explicit list role: Safari/VoiceOver drops implicit list semantics from a list without markers. */}
-            <HStack as="ul" role="list" gap={2} wrap="wrap" aria-labelledby="article-tags-label" className={styles.tagList}>
-              {item.tags.map((tag) => (
-                <li key={tag.id}>
-                  <ContentTag><bdi>#{tag.name}</bdi></ContentTag>
-                </li>
-              ))}
+          {item.tags.length > 0 ? (
+            <HStack gap={2} wrap="wrap" vAlign="center" className={styles.tags}>
+              <Text id="article-tags-label" size="sm" weight="bold" color="secondary">برچسب‌ها:</Text>
+              {/* An explicit list role: Safari/VoiceOver drops implicit list semantics from a list without markers. */}
+              <HStack as="ul" role="list" gap={2} wrap="wrap" aria-labelledby="article-tags-label" className={styles.tagList}>
+                {item.tags.map((tag) => (
+                  <li key={tag.id}>
+                    <ContentTag><bdi>#{tag.name}</bdi></ContentTag>
+                  </li>
+                ))}
+              </HStack>
             </HStack>
-          </HStack>
-        ) : null}
+          ) : null}
+        </VStack>
 
         {relatedArticles.length > 0 ? (
           <section className={styles.related} aria-labelledby="related-articles-title">
