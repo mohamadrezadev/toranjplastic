@@ -134,9 +134,21 @@ export function InquiryForm({ kind, options = [], selectedId }: { kind: Kind; op
 
     <FormSection step={finalStep} active={isLastStep} title={kind === "contact" ? "شرح درخواست" : "توضیحات تکمیلی"} description="هر نکته‌ای که به بررسی دقیق‌تر درخواست کمک می‌کند بنویسید.">
       <Textarea label={kind === "contact" ? "متن درخواست" : "توضیحات تکمیلی"} name="description" required={kind === "contact"} maxLength={4000} />
+      {kind === "injection" ? (
+        <label className={styles.attachmentField}>
+          <span className={styles.attachmentLabel}>پیوست عکس یا نقشه قطعه (اختیاری)</span>
+          <input
+            type="file"
+            name="attachment"
+            accept=".jpg,.jpeg,.png,.webp,.pdf"
+            className={styles.attachmentInput}
+          />
+          <span className={styles.attachmentHint}>فرمت‌های مجاز: JPG، PNG، WebP یا PDF — حداکثر ۱۰ مگابایت</span>
+        </label>
+      ) : null}
     </FormSection>
 
-    {isLastStep ? <Alert variant="info" title="پیوست فایل در این مرحله فعال نیست و پس از تصویب سیاست ذخیره‌سازی امن اضافه خواهد شد." /> : null}
+    {isLastStep && kind !== "injection" ? <Alert variant="info" title="پیوست فایل در حال حاضر برای درخواست‌های خدمات تزریق فعال است." /> : null}
     <div className={styles.formFooter}>
       {state.error && isLastStep ? <Alert variant="danger" title={state.error} /> : null}
       <HStack gap={3} hAlign="end" className={styles.wizardActions}>

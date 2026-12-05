@@ -26,7 +26,18 @@ export interface CustomerInquiry {
   statusHistory: Array<{ id: string; fromStatus: InquiryStatus | null; toStatus: InquiryStatus; createdAt: string }>;
 }
 
-export interface CustomerInquiryDetail extends CustomerInquiry { messages: InquiryMessage[] }
+export interface InquiryAttachment {
+  id: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+export interface CustomerInquiryDetail extends CustomerInquiry {
+  messages: InquiryMessage[];
+  attachments?: InquiryAttachment[];
+}
 
 export interface InquiryPage { items: CustomerInquiry[]; page: number; pageSize: number; total: number; pageCount: number }
 export class InquiryApiError extends Error {
@@ -103,4 +114,20 @@ export async function createInquiry(kind: string, payload: Record<string, string
   const body = await parse(response);
   if (!isCustomerInquiry(body)) throw new InquiryApiError(502);
   return body;
+}
+
+export async function uploadInquiryAttachment(inquiryId: string, file: File): Promise<InquiryAttachment> {
+  const form = new FormData();
+  form.append("file", file, file.name);
+  const response = await fetch(`${backend}/inquiries/${encodeURIComponent(inquiryId)}/attachments`, {
+    method: "POST",
+    cache: "no-store",
+    headers: await protectedHeaders(true),
+    body: form,
+  });
+  const body = await parse(response);
+  if (!record(body) || typeof body.id !== "string" || typeof body.originalName !== "string") {
+    throw new InquiryApiError(502);
+  }
+  return body as unknown as InquiryAttachment;
 }

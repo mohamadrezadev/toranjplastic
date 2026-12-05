@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { getAccountAccess } from "@/lib/auth";
-import { createInquiry, InquiryApiError } from "@/lib/inquiries";
+import { createInquiry, InquiryApiError, uploadInquiryAttachment } from "@/lib/inquiries";
 
 export interface InquiryFormState { error?: string }
 const value = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
@@ -21,6 +21,10 @@ export async function createInquiryAction(_state: InquiryFormState, form: FormDa
   for (const name of allowed[kind] ?? []) optional(form, name, payload);
   try {
     const created = await createInquiry(kind, payload);
+    const attachment = form.get("attachment");
+    if (attachment instanceof File && attachment.size > 0) {
+      await uploadInquiryAttachment(created.id, attachment);
+    }
     redirect(`/account/inquiries/${created.id}?created=1`);
   } catch (error) {
     if (error instanceof InquiryApiError) {

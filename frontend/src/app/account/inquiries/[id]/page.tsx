@@ -104,6 +104,18 @@ export default async function InquiryDetailPage({
           ) : (
             <Text as="p" color="secondary">برای این درخواست اطلاعات تکمیلی ثبت نشده است.</Text>
           )}
+          {item.attachments && item.attachments.length > 0 ? (
+            <VStack gap={2} hAlign="start">
+              <Heading level={3} color="inherit" className={styles.sectionTitle}>فایل‌های پیوست</Heading>
+              {item.attachments.map((file) => (
+                <HStack key={file.id} gap={3} vAlign="center" wrap="wrap">
+                  <Text as="span" size="sm" color="inherit">{file.originalName}</Text>
+                  <Text as="span" type="supporting" size="sm" color="secondary">({Math.max(1, Math.round(file.sizeBytes / 1024)).toLocaleString("fa-IR")} KB)</Text>
+                  <Button href={`/api/account/inquiries/${item.id}/attachments/${file.id}`} variant="secondary">دانلود فایل</Button>
+                </HStack>
+              ))}
+            </VStack>
+          ) : null}
         </VStack>
       </Card>
 

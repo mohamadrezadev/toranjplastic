@@ -25,6 +25,7 @@ export interface AdminInquiry extends AdminInquiryListItem {
   assignmentHistory: Array<{ id: string; fromAdminSummary: { id: string; displayName: string } | null; toAdminSummary: { id: string; displayName: string } | null; actorSummary: { id: string; displayName: string }; createdAt: string }>;
   internalNotes: Array<{ id: string; text: string; authorSummary: { id: string; displayName: string }; createdAt: string }>;
   messages: InquiryMessage[];
+  attachments?: Array<{ id: string; originalName: string; mimeType: string; sizeBytes: number; createdAt: string }>;
 }
 export interface AdminInquiryFilters {
   page?: number; pageSize?: number; type?: string; status?: string; assignedAdminId?: string;

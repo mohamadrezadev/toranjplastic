@@ -23,6 +23,7 @@ import {
   extractTocFromBlocks,
 } from "@/components/content";
 import { getStrapiArticle, getRelatedStrapiArticles, isStrapiNotFoundError, StrapiArticle } from "@/lib/strapi";
+import { getRelatedMaterialsForArticle } from "@/lib/article-material-links";
 import { publicContentMetadata } from "@/lib/content-metadata";
 import { articleJsonLd, breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import styles from "../articles.module.css";
@@ -112,6 +113,11 @@ export default async function ArticleDetailPage({ params }: Props) {
   const tocItems = hasBlocks ? extractTocFromBlocks(item.bodyBlocks) : [];
   const faqItems = item.faq ?? [];
   const authorLabel = item.author?.name || "تیم فنی ترنج پلاستیک";
+  const materialLinks = getRelatedMaterialsForArticle({ slug: item.slug, categorySlug: item.category?.slug });
+  const combinedRelatedLinks = [
+    ...(item.relatedLinks ?? []),
+    ...materialLinks.filter((ml) => !(item.relatedLinks ?? []).some((rl) => rl.path === ml.path)),
+  ];
 
   return (
     <main className={contentStyles.main}>
@@ -162,7 +168,7 @@ export default async function ArticleDetailPage({ params }: Props) {
           <ArticleLeadCta slug={item.slug} placement="end" />
           <ArticleFaq items={faqItems} />
           <ArticleReferences items={item.references} />
-          <ArticleRelatedLinks items={item.relatedLinks} />
+          <ArticleRelatedLinks items={combinedRelatedLinks} />
 
           {item.tags.length > 0 ? (
             <HStack gap={2} wrap="wrap" vAlign="center" className={styles.tags}>

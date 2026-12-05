@@ -105,6 +105,7 @@ model User {
   assignedInquiries        Inquiry[]                  @relation("InquiryAssignee")
   inquiryNotes             InquiryInternalNote[]      @relation("InquiryNoteAuthor")
   inquiryMessages          InquiryMessage[]           @relation("InquiryMessageAuthor")
+  inquiryAttachments       InquiryAttachment[]        @relation("InquiryAttachmentUploader")
   inquiryAssignmentsFrom   InquiryAssignmentHistory[] @relation("InquiryAssignmentFrom")
   inquiryAssignmentsTo     InquiryAssignmentHistory[] @relation("InquiryAssignmentTo")
   inquiryAssignmentActions InquiryAssignmentHistory[] @relation("InquiryAssignmentActor")
@@ -396,6 +397,7 @@ model Inquiry {
   statusHistory       InquiryStatusHistory[]
   internalNotes       InquiryInternalNote[]
   messages            InquiryMessage[]
+  attachments         InquiryAttachment[]
   assignmentHistory   InquiryAssignmentHistory[]
   quotations          Quotation[]
 
@@ -407,6 +409,22 @@ model Inquiry {
   @@index([productId])
   @@index([injectionServiceId])
   @@index([materialId])
+}
+
+model InquiryAttachment {
+  id             String   @id @default(cuid())
+  inquiryId      String
+  inquiry        Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  uploadedById   String
+  uploadedBy     User     @relation("InquiryAttachmentUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  originalName   String
+  mimeType       String
+  sizeBytes      Int
+  storageKey     String   @unique
+  checksumSha256 String
+  createdAt      DateTime @default(now())
+
+  @@index([inquiryId, createdAt])
 }
 
 model Quotation {

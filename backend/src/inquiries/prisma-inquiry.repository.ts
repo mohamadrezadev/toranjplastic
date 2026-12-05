@@ -33,12 +33,25 @@ const messageSelect = {
   author: { select: { displayName: true } },
 } as const;
 
+const attachmentSelect = {
+  id: true,
+  originalName: true,
+  mimeType: true,
+  sizeBytes: true,
+  createdAt: true,
+} as const;
+
 const detailSelect = {
   ...select,
   messages: {
     orderBy: [{ createdAt: 'desc' as const }, { id: 'desc' as const }],
     take: 200,
     select: messageSelect,
+  },
+  attachments: {
+    orderBy: [{ createdAt: 'asc' as const }, { id: 'asc' as const }],
+    take: 20,
+    select: attachmentSelect,
   },
 } satisfies Prisma.InquirySelect;
 
@@ -82,6 +95,11 @@ const adminSelect = {
     orderBy: [{ createdAt: 'desc' as const }, { id: 'desc' as const }],
     take: 200,
     select: messageSelect,
+  },
+  attachments: {
+    orderBy: [{ createdAt: 'asc' as const }, { id: 'asc' as const }],
+    take: 20,
+    select: attachmentSelect,
   },
 } satisfies Prisma.InquirySelect;
 
@@ -127,8 +145,18 @@ function mapMessages(row: DetailRow | AdminRow) {
   }));
 }
 
+function mapAttachments(row: DetailRow | AdminRow) {
+  return (row.attachments ?? []).map((att) => ({
+    id: att.id,
+    originalName: att.originalName,
+    mimeType: att.mimeType,
+    sizeBytes: att.sizeBytes,
+    createdAt: att.createdAt.toISOString(),
+  }));
+}
+
 export function mapCustomerInquiryDetail(row: DetailRow): CustomerInquiryDetail {
-  return { ...mapCustomerInquiry(row), messages: mapMessages(row) };
+  return { ...mapCustomerInquiry(row), messages: mapMessages(row), attachments: mapAttachments(row) };
 }
 
 function mapAdminListItem(row: AdminListRow): AdminInquiryListItem {
@@ -173,6 +201,7 @@ export function mapAdminInquiry(row: AdminRow): AdminInquiry {
       createdAt: item.createdAt.toISOString(),
     })),
     messages: mapMessages(row),
+    attachments: mapAttachments(row),
     allowedTransitions: [],
   };
 }

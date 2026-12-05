@@ -138,6 +138,18 @@ export default async function AdminInquiryDetailPage({
               {item.ownerSummary.companyName ? <MetadataListItem label="شرکت">{item.ownerSummary.companyName}</MetadataListItem> : null}
               {fields.map(([label, value]) => <MetadataListItem key={label} label={label}>{value}</MetadataListItem>)}
             </MetadataList>
+            {item.attachments && item.attachments.length > 0 ? (
+              <VStack gap={2} hAlign="start">
+                <Text as="span" weight="bold" color="inherit">فایل‌های پیوست مشتری</Text>
+                {item.attachments.map((file) => (
+                  <HStack key={file.id} gap={3} vAlign="center" wrap="wrap">
+                    <Text as="span" size="sm" color="inherit">{file.originalName}</Text>
+                    <Text as="span" type="supporting" size="sm" color="secondary">({Math.max(1, Math.round(file.sizeBytes / 1024)).toLocaleString("fa-IR")} KB)</Text>
+                    <Button href={`/api/admin/inquiries/${item.id}/attachments/${file.id}`} variant="secondary">دانلود فایل</Button>
+                  </HStack>
+                ))}
+              </VStack>
+            ) : null}
           </AdminSection>
 
           <QuotationPanel

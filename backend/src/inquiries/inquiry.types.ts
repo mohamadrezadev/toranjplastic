@@ -15,6 +15,14 @@ export interface InquiryMessageItem {
   createdAt: string;
 }
 
+export interface InquiryAttachmentItem {
+  id: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+
 export interface CustomerInquiry {
   id: string;
   type: InquiryType;
@@ -43,6 +51,7 @@ export interface CustomerInquiry {
 
 export interface CustomerInquiryDetail extends CustomerInquiry {
   messages: InquiryMessageItem[];
+  attachments?: InquiryAttachmentItem[];
 }
 
 export interface InquiryCreateInput {
@@ -129,6 +138,7 @@ export interface AdminInquiry extends Omit<CustomerInquiry, 'statusHistory'> {
   assignmentHistory: AdminInquiryAssignmentItem[];
   internalNotes: AdminInquiryNote[];
   messages: InquiryMessageItem[];
+  attachments?: InquiryAttachmentItem[];
   allowedTransitions: InquiryStatus[];
 }
 
