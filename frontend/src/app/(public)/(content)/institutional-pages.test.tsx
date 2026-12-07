@@ -129,7 +129,7 @@ describe("Institutional pages presentation & SEO", () => {
 
   it("generates correct metadata for AboutPage", async () => {
     const metadata = await generateAboutMetadata();
-    expect(metadata.title).toBe("درباره ما | صنایع پلاستیک ترنج | ترنج پلاستیک");
+    expect(metadata.title).toBe("درباره ما | صنایع پلاستیک ترنج");
     expect(metadata.description).toBe("معرفی صنایع پلاستیک ترنج و ناوگان ماشین‌آلات");
     expect(metadata.alternates?.canonical).toContain("/about");
   });
@@ -192,7 +192,7 @@ describe("Institutional pages presentation & SEO", () => {
 
   it("generates correct metadata for ContactPage", async () => {
     const metadata = await generateContactMetadata();
-    expect(metadata.title).toBe("تماس با ما | صنایع پلاستیک ترنج | ترنج پلاستیک");
+    expect(metadata.title).toBe("تماس با ما | صنایع پلاستیک ترنج");
     expect(metadata.description).toBe("شماره تماس و آدرس صنایع پلاستیک ترنج");
     expect(metadata.alternates?.canonical).toContain("/contact");
   });
@@ -220,7 +220,7 @@ describe("Institutional pages presentation & SEO", () => {
     expect(container.querySelectorAll("#managed-content p")).toHaveLength(2);
     expect(await axe(container)).toHaveNoViolations();
 
-    expect((await generatePrivacyMetadata()).title).toBe("حریم خصوصی کاربران ترنج | ترنج پلاستیک");
+    expect((await generatePrivacyMetadata()).title).toBe("حریم خصوصی کاربران ترنج");
     expect((await generateTermsMetadata()).alternates?.canonical).toBe("/terms");
     vi.mocked(getManagedPage).mockRejectedValueOnce(missingPage);
     await expect(generateTermsMetadata()).resolves.toEqual({ title: "قوانین و مقررات استفاده | ترنج پلاستیک", robots: { index: false, follow: false } });

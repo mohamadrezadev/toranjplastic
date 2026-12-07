@@ -88,7 +88,7 @@ describe("article public pages and draft isolation", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "راهنمای جامع تزریق پلاستیک در تیراژ بالا" })).toBeInTheDocument();
     expect(screen.getAllByText("فنی و مهندسی").length).toBeGreaterThan(0);
-    expect(screen.getByText(/پلیمر/)).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === "BDI" && el.textContent === "#پلیمر")).toBeInTheDocument();
     expect(screen.getByText(/متن کامل مقاله/)).toBeInTheDocument();
 
     const meta = await generateMetadata({
