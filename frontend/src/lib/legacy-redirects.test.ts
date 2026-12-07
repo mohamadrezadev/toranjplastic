@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { LEGACY_PRODUCT_TO_INJECTION_REDIRECTS } from "./legacy-redirects";
+import { LEGACY_PRODUCT_TO_INJECTION_REDIRECTS } from "../../next.config";
 
 describe("LEGACY_PRODUCT_TO_INJECTION_REDIRECTS", () => {
   it("maps all 6 moved product slugs to /injection-molding/<slug> with 301 status", () => {

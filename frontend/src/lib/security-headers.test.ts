@@ -1,6 +1,8 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildSecurityHeaders } from "./security-headers";
+import { buildSecurityHeaders } from "../../next.config";
 
 function headerMap(entries: Array<{ key: string; value: string }>): Record<string, string> {
   return Object.fromEntries(entries.map((entry) => [entry.key, entry.value]));
@@ -50,5 +52,10 @@ describe("buildSecurityHeaders", () => {
     expect(csp).not.toContain("upgrade-insecure-requests");
     expect(csp).toContain("'unsafe-eval'");
     expect(csp).toContain("connect-src 'self' http://localhost:3001");
+  });
+
+  it("keeps next.config.ts self-contained with no ./src imports so Docker runner boots cleanly", () => {
+    const nextConfigSource = readFileSync(join(process.cwd(), "next.config.ts"), "utf8");
+    expect(nextConfigSource).not.toMatch(/from\s+["']\.\.?\/src\//);
   });
 });
