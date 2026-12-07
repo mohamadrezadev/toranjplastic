@@ -65,6 +65,49 @@ const BY_SLUG: Record<string, StrapiRelatedLink[]> = {
     { label: "ای‌بی‌اس (ABS)", path: "/materials/family/acrylonitrile-butadiene-styrene", kind: "material" },
     { label: "پلی‌کربنات (PC)", path: "/materials/family/polycarbonate", kind: "material" },
   ],
+  "pa6-vs-pa66-glass-filled-polyamide": [
+    { label: "پلی‌آمیدها (PA)", path: "/materials/family/polyamide", kind: "material" },
+    { label: "پلی‌آمید ۶ (PA6)", path: "/materials/polyamide-pa6", kind: "material" },
+    { label: "پلی‌آمید ۶۶ (PA66)", path: "/materials/polyamide-pa66", kind: "material" },
+    { label: "پلی‌آمید ۶ الیاف‌دار (PA6-GF30)", path: "/materials/polyamide-pa6-gf30", kind: "material" },
+    { label: "پلی‌آمید ۶۶ الیاف‌دار (PA66-GF30)", path: "/materials/polyamide-pa66-gf30", kind: "material" },
+    { label: "استعلام تامین مواد اولیه", path: "/inquiry/material", kind: "material" },
+  ],
+  "pom-homopolymer-vs-copolymer": [
+    { label: "پلی‌استال (POM)", path: "/materials/family/polyacetal", kind: "material" },
+    { label: "پلی‌استال هموپلیمر (POM-H)", path: "/materials/polyacetal-pom-h", kind: "material" },
+    { label: "پلی‌استال کوپلیمر (POM-C)", path: "/materials/polyacetal-pom-c", kind: "material" },
+    { label: "همه مواد اولیه پلیمری", path: "/materials", kind: "material" },
+    { label: "استعلام تامین مواد اولیه", path: "/inquiry/material", kind: "material" },
+  ],
+  "pc-vs-abs-industrial-automotive-parts": [
+    { label: "پلی‌کربنات (PC)", path: "/materials/family/polycarbonate", kind: "material" },
+    { label: "گرید پلی‌کربنات صنعتی", path: "/materials/polycarbonate-pc", kind: "material" },
+    { label: "ای‌بی‌اس (ABS)", path: "/materials/family/acrylonitrile-butadiene-styrene", kind: "material" },
+    { label: "گرید ABS صنعتی", path: "/materials/abs", kind: "material" },
+    { label: "خدمات تزریق پلاستیک", path: "/injection-molding", kind: "service" },
+  ],
+  "virgin-vs-recycled-polymer-materials": [
+    { label: "همه مواد اولیه پلیمری (۵ خانواده)", path: "/materials", kind: "material" },
+    { label: "پلی‌پروپیلن عمومی (PP)", path: "/materials/polypropylene-pp-general-purpose", kind: "material" },
+    { label: "ای‌بی‌اس (ABS)", path: "/materials/abs", kind: "material" },
+    { label: "محصولات تزریقی", path: "/products", kind: "product" },
+    { label: "استعلام تامین مواد اولیه", path: "/inquiry/material", kind: "material" },
+  ],
+  "injection-molding-process-parameters": [
+    { label: "خدمات تزریق پلاستیک", path: "/injection-molding", kind: "service" },
+    { label: "استعلام تزریق کارمزدی", path: "/inquiry/injection", kind: "service" },
+    { label: "همه مواد اولیه پلیمری (۵ خانواده)", path: "/materials", kind: "material" },
+    { label: "پلی‌پروپیلن (PP)", path: "/materials/family/polypropylene", kind: "material" },
+    { label: "پلی‌آمید (PA)", path: "/materials/family/polyamide", kind: "material" },
+  ],
+  "masterbatch-pigment-selection": [
+    { label: "خدمات تزریق پلاستیک", path: "/injection-molding", kind: "service" },
+    { label: "پلی‌پروپیلن عمومی (PP)", path: "/materials/polypropylene-pp-general-purpose", kind: "material" },
+    { label: "پلی‌کربنات (PC)", path: "/materials/polycarbonate-pc", kind: "material" },
+    { label: "ای‌بی‌اس (ABS)", path: "/materials/abs", kind: "material" },
+    { label: "استعلام تزریق کارمزدی", path: "/inquiry/injection", kind: "service" },
+  ],
 };
 
 const DEFAULT_MATERIAL_LINKS: StrapiRelatedLink[] = [

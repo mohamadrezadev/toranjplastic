@@ -8,83 +8,34 @@
 
 ## ۱. نقشه خوشه‌های موضوعی (Topical Map — ۷ خوشه)
 
-| # | خوشه موضوعی | صفحه مادر (Pillar Page) | مقالات منتشرشده (موج اول) | مقالات موج دوم (بریف‌شده) |
+| # | خوشه موضوعی | صفحه مادر (Pillar Page) | مقالات منتشرشده (موج اول) | مقالات موج دوم و سوم |
 |---|---|---|---|---|
 | **۱** | **تزریق پلاستیک کارمزدی و سفارش صنعتی** | `/injection-molding` | `contract-plastic-injection-molding-guide`، `injection-part-inquiry-checklist`، `injection-molding-cost-factors` | *(پوشش کامل؛ در آینده به‌روزرسانی بر اساس GSC)* |
-| **۲** | **طراحی قطعه و عیب‌یابی فرایند تزریق** | `/injection-molding` | `plastic-part-design-for-injection`، `common-injection-molding-defects` | تکمیل بخش مطالعات موردی پس از تحویل نمونه‌های واقعی کارگاه |
+| **۲** | **طراحی قطعه و عیب‌یابی فرایند تزریق** | `/injection-molding` | `plastic-part-design-for-injection`، `common-injection-molding-defects` | **موج دوم (Draft):** `injection-molding-process-parameters`، `masterbatch-pigment-selection` |
 | **۳** | **قالب‌سازی، نگهداری قالب و دستگاه‌ها** | `/injection-molding` | `injection-machine-tonnage-selection`، `injection-mold-maintenance` | *(در اولویت بعدی: خشک‌کن، چیلر و آماده‌سازی مواد مهندسی)* |
-| **۴** | **مواد اولیه عمومی (PP / PE / MFI)** | `/materials` و `/materials/family/polypropylene` | `pp-vs-pe-injection-molding`، `polymer-grade-mfi-guide` | **بریف ۵:** `pp-types-homopolymer-gf30-talc-guide` |
-| **۵** | **پلیمرهای مهندسی (PA / POM / PC / ABS)** | `/materials/family/polyamide`, `polyacetal`, `polycarbonate`, `acrylonitrile-butadiene-styrene` | *(فقط صفحات خانواده و زیرگرید)* | **بریف ۱ تا ۴:** `pa6-vs-pa66`, `pom-acetal`, `abs-vs-pc`, `pa6-gf30` |
+| **۴** | **مواد اولیه عمومی (PP / PE / MFI)** | `/materials` و `/materials/family/polypropylene` | `pp-vs-pe-injection-molding`، `polymer-grade-mfi-guide` | **موج دوم (Draft):** `virgin-vs-recycled-polymer-materials` · **موج سوم (بریف آماده #۱۷):** `pp-types-homopolymer-gf30-talc-guide` |
+| **۵** | **پلیمرهای مهندسی (PA / POM / PC / ABS)** | `/materials/family/polyamide`, `polyacetal`, `polycarbonate`, `acrylonitrile-butadiene-styrene` | *(فقط صفحات خانواده و زیرگرید)* | **موج دوم (Draft در Strapi):** `pa6-vs-pa66-glass-filled-polyamide`، `pom-homopolymer-vs-copolymer`، `pc-vs-abs-industrial-automotive-parts` |
 | **۶** | **محصولات پلاستیکی ترنج و کاربردهای خانگی** | `/products` | `food-grade-plastic-kitchenware` | راهنمای سفارش عمده و بسته‌بندی محصولات کاتالوگ (فاز سوم) |
 | **۷** | **بازار و عوامل قیمتی مواد اولیه** | `/materials` *(یا بخش آینده P2)* | — | منوط به تأیید منبع داده و سیاست قیمتی کسب‌وکار |
 
 ---
 
-## ۲. بریف‌های اجرایی موج دوم (۵ مقاله تخصصی خوشه مواد اولیه)
+## ۲. وضعیت مقالات موج دوم (ثبت‌شده به‌صورت Draft در Strapi — شماره‌های ۱۱ تا ۱۶) و بریف موج سوم (#۱۷)
 
-### بریف ۱: تفاوت پلی‌آمید PA6 و PA66 و راهنمای انتخاب در تزریق پلاستیک
-- **Slug پیشنهادی:** `pa6-vs-pa66-injection-molding`
-- **دسته‌بندی Strapi:** `مواد اولیه و پلیمرها`
-- **کلمه کلیدی اصلی:** `تفاوت پلی آمید PA6 و PA66` (`Search Intent`: Informational / Commercial Investigation)
-- **پرسش ۱۰ خط اول:** PA6 و PA66 چه تفاوت ساختاری و حرارتی دارند و کدام‌یک برای قطعه صنعتی تحت بار یا قطعه با سطح ظاهری بهتر مناسب‌تر است؟
-- **ساختار پیشنهادی H2 / H3 (برای TOC):**
-  - `H2`: پلی‌آمید (نایلون) در صنعت تزریق پلاستیک چه جایگاهی دارد؟
-  - `H2`: مقایسه ساختار و خواص کلی PA6 در برابر PA66 (نقطه ذوب، سفتی، فرایندپذیری، جذب رطوبت)
-  - `H2`: چه زمانی PA6 بهتر است و چه زمانی PA66؟
-  - `H2`: نقش رطوبت و خشک‌کردن گرانول پیش از تزریق
-  - `H2`: چه اطلاعاتی را هنگام استعلام PA6 یا PA66 آماده کنیم؟
-- **FAQ (۳ سؤال):** تفاوت نقطه ذوب و سفتی؟ اثر جذب رطوبت روی ابعاد قطعه؟ امکان تأمین رنگ و نوع نو/کامپاند؟
-- **لینک داخلی هدف:** `/materials/family/polyamide`، `/materials/polyamide-pa6`، `/materials/polyamide-pa66`، `/inquiry/material`
-- **محدودیت داده:** بدون ذکر دمای دقیق یا عدد دیتاشیت متعلق به یک گرید خاص مگر با منبع عمومی استاندارد و با تأکید بر اینکه دیتاشیت نهایی در زمان استعلام ارائه می‌شود.
+۶ مقاله موج دوم از بسته تحویل درایو پس از تبدیل به Strapi Blocks JSON و استخراج ۵ سؤال متداول برای هر مقاله، در وضعیت **Draft** ثبت و به جدول لینک‌های داخلی ([article-material-links.ts](file:///c:/project/toranjplastic/frontend/src/lib/article-material-links.ts)) متصل شده‌اند:
+
+| # | Slug نهایی در Strapi | دسته‌بندی Strapi | کلمه کلیدی اصلی | لینک داخلی هدف در Frontend | وضعیت فعلی |
+|---|---|---|---|---|---|
+| **۱۱** | `pa6-vs-pa66-glass-filled-polyamide` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `تفاوت PA6 و PA66` | `polyamide`، `pa6`، `pa66`، `pa6-gf30`، `pa66-gf30`، `/inquiry/material` | **ثبت‌شده به‌صورت Draft در Strapi** |
+| **۱۲** | `pom-homopolymer-vs-copolymer` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `تفاوت POM-H و POM-C` | `polyacetal`، `pom-h`، `pom-c`، `/materials`، `/inquiry/material` | **ثبت‌شده به‌صورت Draft در Strapi** |
+| **۱۳** | `pc-vs-abs-industrial-automotive-parts` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `مقایسه پلی‌کربنات و ABS` | `polycarbonate`، `polycarbonate-pc`، `acrylonitrile-butadiene-styrene`، `abs`، `/injection-molding` | **ثبت‌شده به‌صورت Draft در Strapi** |
+| **۱۴** | `virgin-vs-recycled-polymer-materials` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `تفاوت مواد پلیمری نو و بازیافتی` | `/materials`، `pp-general-purpose`، `abs`، `/products`، `/inquiry/material` | **ثبت‌شده به‌صورت Draft در Strapi** |
+| **۱۵** | `injection-molding-process-parameters` | `فناوری و تولید` (`tech-production`) | `پارامترهای فرایند تزریق پلاستیک` | `/injection-molding`، `/inquiry/injection`، `/materials`، `polypropylene`، `polyamide` | **ثبت‌شده به‌صورت Draft در Strapi** |
+| **۱۶** | `masterbatch-pigment-selection` | `فناوری و تولید` (`tech-production`) | `انتخاب مستربچ در تزریق پلاستیک` | `/injection-molding`، `pp-general-purpose`، `polycarbonate-pc`، `abs`، `/inquiry/injection` | **ثبت‌شده به‌صورت Draft در Strapi** |
 
 ---
 
-### بریف ۲: پلی‌استال (POM) چیست؟ تفاوت هموپلیمر (POM-H) و کوپلیمر (POM-C)
-- **Slug پیشنهادی:** `pom-acetal-industrial-applications`
-- **دسته‌بندی Strapi:** `مواد اولیه و پلیمرها`
-- **کلمه کلیدی اصلی:** `پلی استال POM و تفاوت POM-H و POM-C` (`Search Intent`: Informational / Commercial)
-- **پرسش ۱۰ خط اول:** چرا از پلی‌استال (استال) در چرخ‌دنده‌ها، بوش‌ها و قطعات متحرک دقیق استفاده می‌شود و تفاوت عملی POM-H با POM-C چیست؟
-- **ساختار پیشنهادی H2 / H3:**
-  - `H2`: ویژگی‌های شاخص پلی‌استال (اصطکاک کم، سختی سطح، ثبات ابعادی در رطوبت)
-  - `H2`: تفاوت هموپلیمر (POM-H) و کوپلیمر (POM-C) در عملکرد و فرایند تزریق
-  - `H2`: کاربردهای رایج در قطعات خودرو، شیرآلات، پمپ و مکانیزم‌های لغزشی
-  - `H2`: نکات مهم قالب‌گیری و ایمنی حرارتی پلی‌استال (پرهیز از تماس با PVC، تهویه قالب، جمع‌شدگی)
-- **FAQ (۳ سؤال):** تفاوت POM-H و POM-C؟ چرا نباید با PVC هم‌زمان وارد سیلندر شود؟ آیا برای محیط مرطوب مناسب است؟
-- **لینک داخلی هدف:** `/materials/family/polyacetal`، `/materials/polyacetal-pom-h`، `/materials/polyacetal-pom-c`، `/inquiry/material`
-
----
-
-### بریف ۳: مقایسه ABS و پلی‌کربنات (PC) در تولید قطعات صنعتی و لوازم خانگی
-- **Slug پیشنهادی:** `abs-vs-pc-plastic-comparison`
-- **دسته‌بندی Strapi:** `مواد اولیه و پلیمرها`
-- **کلمه کلیدی اصلی:** `تفاوت ABS و پلی کربنات PC` (`Search Intent`: Informational / Comparative)
-- **پرسش ۱۰ خط اول:** برای بدنه تجهیزات، قاب چراغ یا پوسته لوازم خانگی، ABS انتخاب بهتری است یا پلی‌کربنات (PC) و چه زمانی از ترکیب آن‌ها استفاده می‌شود؟
-- **ساختار پیشنهادی H2 / H3:**
-  - `H2`: شناخت سریع دو پلیمر آمورف: ABS و پلی‌کربنات (PC)
-  - `H2`: مقایسه کاربردی: مقاومت ضربه، شفافیت، مقاومت حرارتی، کیفیت سطح و آبکاری
-  - `H2`: نکات کلیدی خشک‌کردن و تزریق (تنش پسماند در PC، براقیت در ABS)
-  - `H2`: راهنمای انتخاب بر اساس کاربرد (لوازم خانگی، قطعات برقی، قاب چراغ و پوشش محافظ)
-- **FAQ (۳ سؤال):** کدام‌یک در برابر ضربه شدید مقاوم‌تر است؟ تفاوت قیمت/صرفه اقتصادی در قطعات پوششی؟ آیا هر دو نیاز به خشک‌کردن پیش از تزریق دارند؟
-- **لینک داخلی هدف:** `/materials/family/acrylonitrile-butadiene-styrene`، `/materials/abs`، `/materials/family/polycarbonate`، `/materials/polycarbonate-pc`، `/inquiry/material`
-
----
-
-### بریف ۴: پلی‌آمید الیاف شیشه (PA6 GF30 و PA66 GF30): مزایا، محدودیت‌ها و نکات تزریق
-- **Slug پیشنهادی:** `glass-filled-polyamide-pa6-gf30-guide`
-- **دسته‌بندی Strapi:** `مواد اولیه و پلیمرها`
-- **کلمه کلیدی اصلی:** `پلی آمید الیاف شیشه PA6 GF30` (`Search Intent`: Commercial Investigation / Technical)
-- **پرسش ۱۰ خط اول:** افزودن ۳۰٪ الیاف شیشه به PA6 یا PA66 چه تغییری در استحکام و ثبات ابعادی قطعه ایجاد می‌کند و چه ملاحظاتی برای قالب و دستگاه تزریق دارد؟
-- **ساختار پیشنهادی H2 / H3:**
-  - `H2`: چرا از الیاف شیشه در پلی‌آمید استفاده می‌شود؟ (جایگزینی برخی قطعات فلزی، کاهش خزش)
-  - `H2`: تفاوت PA6 GF30 و PA66 GF30 در دمای کاری و بار مکانیکی
-  - `H2`: چالش‌های فرایندی در کارگاه: جهت‌گیری الیاف، تاب‌برداشتن (Warpage) و سایش ماردون/قالب
-  - `H2`: اطلاعات لازم برای سفارش گرانول PA6 GF30 یا تزریق قطعه با آن
-- **FAQ (۳ سؤال):** آیا الیاف شیشه سطح قطعه را زبر می‌کند؟ چرا جمع‌شدگی در دو جهت متفاوت است؟ دستگاه ۸۰ تا ۴۵۰ تن چه نقشی در تزریق آن دارد؟
-- **لینک داخلی هدف:** `/materials/polyamide-pa6-gf30`، `/materials/polyamide-pa66-gf30`، `/injection-molding`، `/inquiry/material`
-
----
-
-### بریف ۵: انواع پلی‌پروپیلن تزریقی: تفاوت PP همه‌منظوره، PP GF30 و PP تالک‌دار
+### بریف موج سوم (#۱۷): انواع پلی‌پروپیلن تزریقی: تفاوت PP همه‌منظوره، PP GF30 و PP تالک‌دار
 - **Slug پیشنهادی:** `pp-types-homopolymer-gf30-talc-guide`
 - **دسته‌بندی Strapi:** `مواد اولیه و پلیمرها`
 - **کلمه کلیدی اصلی:** `انواع پلی پروپیلن تزریقی و تفاوت PP GF30 و PP تالک` (`Search Intent`: Informational / Commercial)
