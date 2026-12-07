@@ -22,10 +22,24 @@ const renderContent = (ui: ReactNode) => render(ui, { wrapper: PersianAstryx });
 describe("public content presentation", () => {
   it("renders approved optional data and a valid detail destination", async () => {
     const { container } = renderContent(<ContentCard title="سبد صنعتی" summary="خلاصه تأییدشده" href="/products/industrial-basket" image={null} meta={<ContentTag ltr>PP-H012</ContentTag>} />);
-    expect(screen.getByRole("link", { name: "مشاهده جزئیات" })).toHaveAttribute("href", "/products/industrial-basket");
+    expect(screen.getByRole("link", { name: "مشاهده جزئیات سبد صنعتی" })).toHaveAttribute("href", "/products/industrial-basket");
     expect(screen.getByText("PP-H012")).toHaveAttribute("dir", "ltr");
     expect(screen.getByText("تصویر ثبت نشده")).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("gives detail links distinct accessible names across cards and uses a GPU-composited loading pulse", () => {
+    renderContent(
+      <>
+        <ContentCard title="سبد صنعتی" href="/products/industrial-basket" image={null} />
+        <ContentCard title="جعبه ابزار" href="/products/toolbox" image={null} />
+      </>,
+    );
+    expect(screen.getByRole("link", { name: "مشاهده جزئیات سبد صنعتی" })).toHaveAttribute("href", "/products/industrial-basket");
+    expect(screen.getByRole("link", { name: "مشاهده جزئیات جعبه ابزار" })).toHaveAttribute("href", "/products/toolbox");
+    const stylesheet = readFileSync(join(process.cwd(), "src", "components", "content", "Content.module.css"), "utf8");
+    expect(stylesheet).not.toMatch(/background-position/);
+    expect(stylesheet).toMatch(/@keyframes mediaShimmer\s*\{[^}]*opacity:/);
   });
 
   it("keeps each card one article with a level-two title and two named destinations", () => {

@@ -178,6 +178,7 @@ describe("Public Home Page", () => {
     expect(artwork).toHaveAttribute("width", "1440");
     expect(artwork).toHaveAttribute("height", "1200");
     expect(artwork).toHaveAttribute("sizes", "(max-width: 48rem) 100vw, 50vw");
+    expect(artwork).toHaveAttribute("fetchpriority", "high");
     // The campaign artwork is the above-the-fold image: never lazy-loaded.
     expect(artwork).not.toHaveAttribute("loading", "lazy");
 
@@ -206,9 +207,15 @@ describe("Public Home Page", () => {
       expect(link.querySelectorAll("a, button, input, select, textarea, [tabindex]")).toHaveLength(0);
     }
 
-    // Card artwork is decorative inside the named link but keeps its approved alt text.
+    // Card artwork is decorative inside the named link but keeps its approved alt text and natural dimensions.
     expect(within(region).queryAllByRole("img")).toHaveLength(0);
-    expect(Array.from(region.querySelectorAll("img")).map((image) => image.getAttribute("alt"))).toEqual(capabilityCards.map(({ alt }) => alt));
+    const areaImages = Array.from(region.querySelectorAll("img"));
+    expect(areaImages.map((image) => image.getAttribute("alt"))).toEqual(capabilityCards.map(({ alt }) => alt));
+    expect(areaImages.map((image) => [image.getAttribute("width"), image.getAttribute("height")])).toEqual([
+      ["1122", "1402"],
+      ["1200", "1200"],
+      ["1122", "1402"],
+    ]);
   });
 
   it("presents the inquiry workflow as one ordered list of three numbered steps", () => {

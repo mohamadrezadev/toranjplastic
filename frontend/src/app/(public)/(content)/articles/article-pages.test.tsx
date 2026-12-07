@@ -290,7 +290,7 @@ describe("article public pages and draft isolation", () => {
     const card = screen.getByRole("article");
     expect(within(card).getByRole("link", { name: "راهنمای جامع تزریق پلاستیک در تیراژ بالا" })).toHaveAttribute("href", "/articles/injection-molding-guide");
     expect(within(card).getByRole("link", { name: "فنی و مهندسی" })).toHaveAttribute("href", "/articles/category/engineering");
-    expect(within(card).getByRole("link", { name: "مشاهده جزئیات" })).toHaveAttribute("href", "/articles/injection-molding-guide");
+    expect(within(card).getByRole("link", { name: "مشاهده جزئیات راهنمای جامع تزریق پلاستیک در تیراژ بالا" })).toHaveAttribute("href", "/articles/injection-molding-guide");
     expect(await axe(container)).toHaveNoViolations();
   });
 

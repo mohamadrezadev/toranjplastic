@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { buildSecurityHeaders } from "./src/lib/security-headers";
 
 const DEFAULT_MEDIA_MAX_UPLOAD_BYTES = 10_485_760;
 const MULTIPART_OVERHEAD_BYTES = 1_048_576;
@@ -56,27 +57,33 @@ try {
   // fallback to defaults
 }
 
-const s3Endpoint = process.env.STRAPI_S3_ENDPOINT || process.env.MEDIA_S3_ENDPOINT || "";
+const s3Endpoints = [
+  process.env.STRAPI_S3_ENDPOINT,
+  process.env.STRAPI_S3_PUBLIC_URL,
+  process.env.MEDIA_S3_ENDPOINT,
+].filter((value): value is string => Boolean(value?.trim()));
 const s3RemotePatterns: NonNullable<NextConfig["images"]>["remotePatterns"] = [];
+const seenS3PatternKeys = new Set<string>();
 
-if (s3Endpoint) {
+for (const s3Endpoint of s3Endpoints) {
   try {
     const parsedS3 = new URL(s3Endpoint);
     const s3Protocol = parsedS3.protocol.startsWith("https") ? "https" : "http";
     const s3Port = parsedS3.port || undefined;
-    s3RemotePatterns.push({
-      protocol: s3Protocol,
-      hostname: parsedS3.hostname,
-      ...(s3Port ? { port: s3Port } : {}),
-      pathname: "/**",
-    });
-    if (parsedS3.hostname && parsedS3.hostname !== "localhost" && !/^\d+\.\d+\.\d+\.\d+$/.test(parsedS3.hostname)) {
+    const addPattern = (hostname: string) => {
+      const key = `${s3Protocol}://${hostname}:${s3Port ?? ""}`;
+      if (seenS3PatternKeys.has(key)) return;
+      seenS3PatternKeys.add(key);
       s3RemotePatterns.push({
         protocol: s3Protocol,
-        hostname: `*.${parsedS3.hostname}`,
+        hostname,
         ...(s3Port ? { port: s3Port } : {}),
         pathname: "/**",
       });
+    };
+    addPattern(parsedS3.hostname);
+    if (parsedS3.hostname && parsedS3.hostname !== "localhost" && !/^\d+\.\d+\.\d+\.\d+$/.test(parsedS3.hostname)) {
+      addPattern(`*.${parsedS3.hostname}`);
     }
   } catch {
     // ignore invalid S3 endpoint URL
@@ -87,6 +94,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: mediaProtocol,
@@ -102,6 +110,14 @@ const nextConfig: NextConfig = {
       },
       ...s3RemotePatterns,
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: buildSecurityHeaders(process.env),
+      },
+    ];
   },
   experimental: {
     agentUpgrade: "security",

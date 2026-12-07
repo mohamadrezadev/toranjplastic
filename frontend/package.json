@@ -24,7 +24,8 @@
     "@stylexjs/stylex": "0.19.1",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@astryxdesign/cli": "0.7.13",
@@ -46,5 +47,11 @@
     "typescript": "^5",
     "vitest": "^4.1.2"
   },
-  "packageManager": "pnpm@9.15.9"
+  "packageManager": "pnpm@9.15.9",
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 111",
+    "safari >= 16.4"
+  ]
 }

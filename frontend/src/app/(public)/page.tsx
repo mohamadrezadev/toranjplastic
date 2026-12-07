@@ -41,7 +41,7 @@ const capabilities = [
     description: "پذیرش قالب و انجام تزریق کارمزدی در کهریزک، با متریال ارسالی مشتری یا متریال تأمینی ترنج.",
     href: "/injection-molding",
     accent: "injection",
-    image: { url: "/branding/banners/injection-services.webp", alt: "خدمات تزریق پلاستیک کارمزدی در کهریزک", position: "center bottom" },
+    image: { url: "/branding/banners/injection-services.webp", alt: "خدمات تزریق پلاستیک کارمزدی در کهریزک", position: "center bottom", width: 1122, height: 1402 },
   },
   {
     number: "۰۲",
@@ -49,7 +49,7 @@ const capabilities = [
     description: "مجموعه محصولات آماده و کاربردی تولیدشده با قالب‌های اختصاصی ترنج؛ آماده سفارش عمده و در تیراژهای گوناگون.",
     href: "/products",
     accent: "products",
-    image: { url: "/catalog/spice-dispenser.webp", alt: "نمک‌پاش و ادویه‌پاش ترنج، از محصولات کاتالوگ", position: "center" },
+    image: { url: "/catalog/spice-dispenser.webp", alt: "نمک‌پاش و ادویه‌پاش ترنج، از محصولات کاتالوگ", position: "center", width: 1200, height: 1200 },
   },
   {
     number: "۰۳",
@@ -57,7 +57,7 @@ const capabilities = [
     description: "تأمین انواع گریدهای پلیمری صنعتی (PP, PE و...) متناسب با نیاز تولیدکنندگان و کارگاه‌ها.",
     href: "/materials",
     accent: "materials",
-    image: { url: "/branding/banners/materials.webp", alt: "تأمین انواع مواد اولیه پلیمری صنعتی", position: "center bottom" },
+    image: { url: "/branding/banners/materials.webp", alt: "تأمین انواع مواد اولیه پلیمری صنعتی", position: "center bottom", width: 1122, height: 1402 },
   },
 ] as const;
 
@@ -181,7 +181,8 @@ export default function Home() {
                 width={1440}
                 height={1200}
                 sizes="(max-width: 48rem) 100vw, 50vw"
-                priority
+                preload
+                fetchPriority="high"
               />
             </AspectRatio>
           </Card>
@@ -217,8 +218,8 @@ export default function Home() {
                     className={styles.areaPhoto}
                     src={area.image.url}
                     alt={area.image.alt}
-                    width={1200}
-                    height={1200}
+                    width={area.image.width}
+                    height={area.image.height}
                     sizes="(max-width: 40rem) 92vw, (max-width: 64rem) 46vw, 23rem"
                     style={{ objectPosition: area.image.position }}
                   />

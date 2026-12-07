@@ -1,4 +1,5 @@
 import "server-only";
+import { shouldProxyCmsMediaUrl, toCmsMediaProxyPath } from "./cms-media";
 import { PageInfo, PageResult, PublicImage } from "./public-content";
 
 export interface StrapiCategory {
@@ -136,10 +137,11 @@ function getAuthHeaders(): HeadersInit {
 }
 
 function formatImageUrl(rawUrl: string, apiOrigin: string): string {
-  if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
-    return rawUrl;
-  }
-  return `${apiOrigin}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
+  const resolved =
+    rawUrl.startsWith("http://") || rawUrl.startsWith("https://")
+      ? rawUrl
+      : `${apiOrigin}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
+  return shouldProxyCmsMediaUrl(resolved) ? toCmsMediaProxyPath(resolved) : resolved;
 }
 
 function mapImage(raw: unknown, apiOrigin: string): PublicImage | null {
@@ -245,6 +247,22 @@ function mapRelatedLinks(raw: unknown): StrapiRelatedLink[] {
     .filter(Boolean) as StrapiRelatedLink[];
 }
 
+function mapBodyBlocks(rawBody: unknown, apiOrigin: string): StrapiBlock[] | null {
+  if (!Array.isArray(rawBody)) return null;
+  return (rawBody as StrapiBlock[]).map((block) => {
+    if (block && block.type === "image" && block.image && typeof block.image.url === "string" && block.image.url) {
+      return {
+        ...block,
+        image: {
+          ...block.image,
+          url: formatImageUrl(block.image.url, apiOrigin),
+        },
+      };
+    }
+    return block;
+  });
+}
+
 function mapArticle(raw: unknown, apiOrigin: string): StrapiArticle | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const record = raw as Record<string, unknown>;
@@ -253,7 +271,7 @@ function mapArticle(raw: unknown, apiOrigin: string): StrapiArticle | null {
   if (!title || !slug) return null;
 
   const seo = record.seo && typeof record.seo === "object" ? (record.seo as Record<string, unknown>) : null;
-  const bodyBlocks = Array.isArray(record.body) ? (record.body as StrapiBlock[]) : null;
+  const bodyBlocks = mapBodyBlocks(record.body, apiOrigin);
   const body = typeof record.body === "string" ? record.body : "";
 
   return {

@@ -33,7 +33,7 @@
   --color-status-danger-surface: #fff0f2;
   --color-status-info-surface: #edf5fa;
   --color-on-danger: #fffdfb;
-  --font-family-fa: "Vazirmatn Variable", Tahoma, Arial, sans-serif;
+  --font-family-fa: var(--font-vazirmatn-arabic), var(--font-vazirmatn-latin), "Vazirmatn Variable", Tahoma, Arial, sans-serif;
   --font-family-latin: Inter, "Segoe UI", Arial, sans-serif;
   --font-family-brand: "Poppins", Inter, "Segoe UI", Arial, sans-serif;
   --font-size-xs: .75rem;

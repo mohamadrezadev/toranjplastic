@@ -246,4 +246,44 @@ describe("strapi client", () => {
     expect(isStrapiNotFoundError(new StrapiContentError("upstream", 500))).toBe(false);
     expect(isStrapiNotFoundError(new Error("random"))).toBe(false);
   });
+
+  it("rewrites configured S3 featured and inline block image URLs through /api/cms-media", async () => {
+    const prevS3PublicUrl = process.env.STRAPI_S3_PUBLIC_URL;
+    process.env.STRAPI_S3_PUBLIC_URL = "https://s3.toranjplastic.ir/toranj-cms";
+    try {
+      const s3Article = {
+        ...rawArticle,
+        featuredImage: {
+          ...rawArticle.featuredImage,
+          url: "https://s3.toranjplastic.ir/toranj-cms/cms/hero.webp",
+        },
+        body: [
+          {
+            type: "image",
+            image: {
+              url: "https://s3.toranjplastic.ir/toranj-cms/cms/diagram.webp",
+              alternativeText: "نمودار",
+              width: 1200,
+              height: 675,
+            },
+          },
+        ],
+      };
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: [s3Article] }), { status: 200 })));
+
+      const article = await getStrapiArticle("injection-molding-principles");
+      expect(article.featuredImage?.url).toBe(
+        "/api/cms-media?url=https%3A%2F%2Fs3.toranjplastic.ir%2Ftoranj-cms%2Fcms%2Fhero.webp",
+      );
+      expect(article.bodyBlocks?.[0]).toMatchObject({
+        type: "image",
+        image: {
+          url: "/api/cms-media?url=https%3A%2F%2Fs3.toranjplastic.ir%2Ftoranj-cms%2Fcms%2Fdiagram.webp",
+        },
+      });
+    } finally {
+      if (prevS3PublicUrl === undefined) delete process.env.STRAPI_S3_PUBLIC_URL;
+      else process.env.STRAPI_S3_PUBLIC_URL = prevS3PublicUrl;
+    }
+  });
 });

@@ -16,10 +16,11 @@ describe("design-system boundaries", () => {
     const tokens = readFileSync(join(srcRoot, "design-system", "tokens.css"), "utf8");
     const globals = readFileSync(join(srcRoot, "app", "globals.css"), "utf8");
     const rootLayout = readFileSync(join(srcRoot, "app", "layout.tsx"), "utf8");
+    const fontsModule = readFileSync(join(srcRoot, "design-system", "fonts.ts"), "utf8");
     for (const token of ["--control-min-height", "--focus-ring", "--motion-normal", "--shadow-md", "--content-gutter"]) {
       expect(tokens).toContain(token);
     }
-    expect(tokens).toContain('--font-family-fa: "Vazirmatn Variable"');
+    expect(tokens).toContain("--font-family-fa: var(--font-vazirmatn-arabic), var(--font-vazirmatn-latin), \"Vazirmatn Variable\"");
     expect(tokens).toContain("--color-on-action:");
     expect(tokens).toContain("--color-on-danger:");
     expect(tokens).toContain("--color-brand-action:");
@@ -30,8 +31,12 @@ describe("design-system boundaries", () => {
     expect(rootLayout).toContain("themeBootstrapScript");
     expect(rootLayout).toContain('strategy="beforeInteractive"');
     expect(rootLayout).toContain("suppressHydrationWarning");
-    expect(rootLayout).toContain('import "@fontsource-variable/vazirmatn"');
+    expect(rootLayout).toContain("vazirmatnArabic");
+    expect(rootLayout).toContain("vazirmatnLatin");
+    expect(fontsModule).toContain('from "next/font/local"');
+    expect(fontsModule).toContain("@fontsource-variable/vazirmatn");
     expect(rootLayout).not.toMatch(/fonts\.googleapis|next\/font\/google/);
+    expect(fontsModule).not.toMatch(/fonts\.googleapis|next\/font\/google/);
     expect(globals).toContain("prefers-reduced-motion");
     expect(globals).toContain("unicode-bidi: isolate");
   });

@@ -141,7 +141,9 @@ describe("material family pillar route", () => {
     const { container } = renderPage(await MaterialFamilyPage({ params: Promise.resolve({ slug: "polypropylene" }) }));
 
     expect(screen.getByRole("heading", { level: 1, name: "مواد اولیه پلی‌پروپیلن (PP)" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /پلی‌پروپیلن همه‌منظوره/ })).toHaveAttribute(
+    expect(
+      screen.getByRole("link", { name: "پلی‌پروپیلن همه‌منظوره (PP General Purpose)" }),
+    ).toHaveAttribute(
       "href",
       "/materials/polypropylene-pp-general-purpose",
     );

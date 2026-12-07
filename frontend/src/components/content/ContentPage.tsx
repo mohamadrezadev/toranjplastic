@@ -165,7 +165,7 @@ export function ContentCard({ title, summary, href, image, meta, titleLevel = 2,
         {meta ? <HStack gap={2} wrap="wrap" vAlign="center" className={styles.meta}>{meta}</HStack> : null}
         <Heading level={titleLevel} color="inherit" className={`${styles.title} ${styles.cardTitle}`}><Link href={href} color="inherit" type="inherit">{title}</Link></Heading>
         {summary ? <Text as="p" color="secondary" maxLines={3} hasTruncateTooltip={false}>{summary}</Text> : null}
-        <Link href={href} weight="bold" className={styles.cardLink}>مشاهده جزئیات <span aria-hidden="true">←</span></Link>
+        <Link href={href} weight="bold" label={`مشاهده جزئیات ${title}`} className={styles.cardLink}>مشاهده جزئیات <span aria-hidden="true">←</span></Link>
       </VStack>
     </Card>
   );

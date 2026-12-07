@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import "@fontsource/poppins/700.css";
+import "@fontsource/poppins/800.css";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { CustomerPortalShell } from "@/components/account/CustomerPortalShell";
