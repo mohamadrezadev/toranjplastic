@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LEGACY_PRODUCT_TO_INJECTION_REDIRECTS } from "./src/lib/legacy-redirects";
 import { buildSecurityHeaders } from "./src/lib/security-headers";
 
 const DEFAULT_MEDIA_MAX_UPLOAD_BYTES = 10_485_760;
@@ -110,6 +111,9 @@ const nextConfig: NextConfig = {
       },
       ...s3RemotePatterns,
     ],
+  },
+  async redirects() {
+    return LEGACY_PRODUCT_TO_INJECTION_REDIRECTS;
   },
   async headers() {
     return [
