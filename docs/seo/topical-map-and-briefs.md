@@ -11,27 +11,27 @@
 | # | خوشه موضوعی | صفحه مادر (Pillar Page) | مقالات منتشرشده (موج اول) | مقالات موج دوم و سوم |
 |---|---|---|---|---|
 | **۱** | **تزریق پلاستیک کارمزدی و سفارش صنعتی** | `/injection-molding` | `contract-plastic-injection-molding-guide`، `injection-part-inquiry-checklist`، `injection-molding-cost-factors` | *(پوشش کامل؛ در آینده به‌روزرسانی بر اساس GSC)* |
-| **۲** | **طراحی قطعه و عیب‌یابی فرایند تزریق** | `/injection-molding` | `plastic-part-design-for-injection`، `common-injection-molding-defects` | **موج دوم (Draft):** `injection-molding-process-parameters`، `masterbatch-pigment-selection` |
+| **۲** | **طراحی قطعه و عیب‌یابی فرایند تزریق** | `/injection-molding` | `plastic-part-design-for-injection`، `common-injection-molding-defects` | **موج دوم (منتشرشده):** `injection-molding-process-parameters`، `masterbatch-pigment-selection` |
 | **۳** | **قالب‌سازی، نگهداری قالب و دستگاه‌ها** | `/injection-molding` | `injection-machine-tonnage-selection`، `injection-mold-maintenance` | *(در اولویت بعدی: خشک‌کن، چیلر و آماده‌سازی مواد مهندسی)* |
-| **۴** | **مواد اولیه عمومی (PP / PE / MFI)** | `/materials` و `/materials/family/polypropylene` | `pp-vs-pe-injection-molding`، `polymer-grade-mfi-guide` | **موج دوم (Draft):** `virgin-vs-recycled-polymer-materials` · **موج سوم (بریف آماده #۱۷):** `pp-types-homopolymer-gf30-talc-guide` |
-| **۵** | **پلیمرهای مهندسی (PA / POM / PC / ABS)** | `/materials/family/polyamide`, `polyacetal`, `polycarbonate`, `acrylonitrile-butadiene-styrene` | *(فقط صفحات خانواده و زیرگرید)* | **موج دوم (Draft در Strapi):** `pa6-vs-pa66-glass-filled-polyamide`، `pom-homopolymer-vs-copolymer`، `pc-vs-abs-industrial-automotive-parts` |
+| **۴** | **مواد اولیه عمومی (PP / PE / MFI)** | `/materials` و `/materials/family/polypropylene` | `pp-vs-pe-injection-molding`، `polymer-grade-mfi-guide` | **موج دوم (منتشرشده):** `virgin-vs-recycled-polymer-materials` · **موج سوم (بریف آماده #۱۷):** `pp-types-homopolymer-gf30-talc-guide` |
+| **۵** | **پلیمرهای مهندسی (PA / POM / PC / ABS)** | `/materials/family/polyamide`, `polyacetal`, `polycarbonate`, `acrylonitrile-butadiene-styrene` | *(فقط صفحات خانواده و زیرگرید)* | **موج دوم (منتشرشده در Strapi):** `pa6-vs-pa66-glass-filled-polyamide`، `pom-homopolymer-vs-copolymer`، `pc-vs-abs-industrial-automotive-parts` |
 | **۶** | **محصولات پلاستیکی ترنج و کاربردهای خانگی** | `/products` | `food-grade-plastic-kitchenware` | راهنمای سفارش عمده و بسته‌بندی محصولات کاتالوگ (فاز سوم) |
 | **۷** | **بازار و عوامل قیمتی مواد اولیه** | `/materials` *(یا بخش آینده P2)* | — | منوط به تأیید منبع داده و سیاست قیمتی کسب‌وکار |
 
 ---
 
-## ۲. وضعیت مقالات موج دوم (ثبت‌شده به‌صورت Draft در Strapi — شماره‌های ۱۱ تا ۱۶) و بریف موج سوم (#۱۷)
+## ۲. وضعیت مقالات موج دوم (منتشرشده در Strapi — شماره‌های ۱۱ تا ۱۶) و بریف موج سوم (#۱۷)
 
-۶ مقاله موج دوم از بسته تحویل درایو پس از تبدیل به Strapi Blocks JSON و استخراج ۵ سؤال متداول برای هر مقاله، در وضعیت **Draft** ثبت و به جدول لینک‌های داخلی ([article-material-links.ts](file:///c:/project/toranjplastic/frontend/src/lib/article-material-links.ts)) متصل شده‌اند:
+۶ مقاله موج دوم از بسته تحویل درایو پس از تبدیل به Strapi Blocks JSON و استخراج ۵ سؤال متداول برای هر مقاله، در Strapi **منتشر** شده‌اند و به جدول لینک‌های داخلی ([article-material-links.ts](file:///c:/project/toranjplastic/frontend/src/lib/article-material-links.ts)) متصل‌اند:
 
 | # | Slug نهایی در Strapi | دسته‌بندی Strapi | کلمه کلیدی اصلی | لینک داخلی هدف در Frontend | وضعیت فعلی |
 |---|---|---|---|---|---|
-| **۱۱** | `pa6-vs-pa66-glass-filled-polyamide` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `تفاوت PA6 و PA66` | `polyamide`، `pa6`، `pa66`، `pa6-gf30`، `pa66-gf30`، `/inquiry/material` | **ثبت‌شده به‌صورت Draft در Strapi** |
-| **۱۲** | `pom-homopolymer-vs-copolymer` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `تفاوت POM-H و POM-C` | `polyacetal`، `pom-h`، `pom-c`، `/materials`، `/inquiry/material` | **ثبت‌شده به‌صورت Draft در Strapi** |
-| **۱۳** | `pc-vs-abs-industrial-automotive-parts` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `مقایسه پلی‌کربنات و ABS` | `polycarbonate`، `polycarbonate-pc`، `acrylonitrile-butadiene-styrene`، `abs`، `/injection-molding` | **ثبت‌شده به‌صورت Draft در Strapi** |
-| **۱۴** | `virgin-vs-recycled-polymer-materials` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `تفاوت مواد پلیمری نو و بازیافتی` | `/materials`، `pp-general-purpose`، `abs`، `/products`، `/inquiry/material` | **ثبت‌شده به‌صورت Draft در Strapi** |
-| **۱۵** | `injection-molding-process-parameters` | `فناوری و تولید` (`tech-production`) | `پارامترهای فرایند تزریق پلاستیک` | `/injection-molding`، `/inquiry/injection`، `/materials`، `polypropylene`، `polyamide` | **ثبت‌شده به‌صورت Draft در Strapi** |
-| **۱۶** | `masterbatch-pigment-selection` | `فناوری و تولید` (`tech-production`) | `انتخاب مستربچ در تزریق پلاستیک` | `/injection-molding`، `pp-general-purpose`، `polycarbonate-pc`، `abs`، `/inquiry/injection` | **ثبت‌شده به‌صورت Draft در Strapi** |
+| **۱۱** | `pa6-vs-pa66-glass-filled-polyamide` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `تفاوت PA6 و PA66` | `polyamide`، `pa6`، `pa66`، `pa6-gf30`، `pa66-gf30`، `/inquiry/material` | **منتشرشده** |
+| **۱۲** | `pom-homopolymer-vs-copolymer` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `تفاوت POM-H و POM-C` | `polyacetal`، `pom-h`، `pom-c`، `/materials`، `/inquiry/material` | **منتشرشده** |
+| **۱۳** | `pc-vs-abs-industrial-automotive-parts` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `مقایسه پلی‌کربنات و ABS` | `polycarbonate`، `polycarbonate-pc`، `acrylonitrile-butadiene-styrene`، `abs`، `/injection-molding` | **منتشرشده** |
+| **۱۴** | `virgin-vs-recycled-polymer-materials` | `مواد اولیه و پلیمرها` (`polymer-materials`) | `تفاوت مواد پلیمری نو و بازیافتی` | `/materials`، `pp-general-purpose`، `abs`، `/products`، `/inquiry/material` | **منتشرشده** |
+| **۱۵** | `injection-molding-process-parameters` | `فناوری و تولید` (`tech-production`) | `پارامترهای فرایند تزریق پلاستیک` | `/injection-molding`، `/inquiry/injection`، `/materials`، `polypropylene`، `polyamide` | **منتشرشده** |
+| **۱۶** | `masterbatch-pigment-selection` | `فناوری و تولید` (`tech-production`) | `انتخاب مستربچ در تزریق پلاستیک` | `/injection-molding`، `pp-general-purpose`، `polycarbonate-pc`، `abs`، `/inquiry/injection` | **منتشرشده** |
 
 ---
 

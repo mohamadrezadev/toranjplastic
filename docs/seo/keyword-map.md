@@ -79,12 +79,12 @@
 | ۳۳ | **تفاوت PP و PE در تزریق پلاستیک** | آموزشی | `/articles/pp-vs-pe-injection-molding` | منتشرشده | `/materials/family/polypropylene` و زیرگریدهای PP |
 | ۳۴ | **شاخص جریان مذاب (MFI) و انتخاب گرید** | آموزشی / تخصصی | `/articles/polymer-grade-mfi-guide` | منتشرشده | `/materials` و ۴ خانواده مهندسی |
 | ۳۵ | **پلاستیک مناسب ظروف غذا و آشپزخانه (Food Grade)** | آموزشی / تجاری | `/articles/food-grade-plastic-kitchenware` | منتشرشده | `/products` و `/materials/family/polypropylene` |
-| ۳۶ | **تفاوت PA6 و PA66 و گریدهای الیاف‌دار (GF30)** | تجاری / مقایسه‌ای | `/articles/pa6-vs-pa66-glass-filled-polyamide` | **ثبت‌شده به‌صورت Draft در Strapi** | `/materials/family/polyamide`, `polyamide-pa6`, `polyamide-pa66`, `pa6-gf30`, `pa66-gf30` |
-| ۳۷ | **تفاوت POM-H و POM-C در قطعات صنعتی** | تجاری / مقایسه‌ای | `/articles/pom-homopolymer-vs-copolymer` | **ثبت‌شده به‌صورت Draft در Strapi** | `/materials/family/polyacetal`, `polyacetal-pom-h`, `polyacetal-pom-c` |
-| ۳۸ | **مقایسه پلی‌کربنات (PC) و ABS در قطعات صنعتی و خودرویی** | تجاری / مقایسه‌ای | `/articles/pc-vs-abs-industrial-automotive-parts` | **ثبت‌شده به‌صورت Draft در Strapi** | `/materials/family/polycarbonate`, `polycarbonate-pc`, `acrylonitrile-butadiene-styrene`, `abs` |
-| ۳۹ | **تفاوت مواد اولیه پلیمری نو و بازیافتی** | آموزشی / مقایسه‌ای | `/articles/virgin-vs-recycled-polymer-materials` | **ثبت‌شده به‌صورت Draft در Strapi** | `/materials`, `polypropylene-pp-general-purpose`, `abs`, `/products` |
-| ۴۰ | **پارامترهای کلیدی فرایند تزریق پلاستیک** | آموزشی / تخصصی | `/articles/injection-molding-process-parameters` | **ثبت‌شده به‌صورت Draft در Strapi** | `/injection-molding`, `/inquiry/injection`, `/materials` |
-| ۴۱ | **انتخاب مستربچ و رنگدانه در تزریق پلاستیک** | آموزشی / تخصصی | `/articles/masterbatch-pigment-selection` | **ثبت‌شده به‌صورت Draft در Strapi** | `/injection-molding`, `pp-general-purpose`, `polycarbonate-pc`, `abs` |
+| ۳۶ | **تفاوت PA6 و PA66 و گریدهای الیاف‌دار (GF30)** | تجاری / مقایسه‌ای | `/articles/pa6-vs-pa66-glass-filled-polyamide` | منتشرشده | `/materials/family/polyamide`, `polyamide-pa6`, `polyamide-pa66`, `pa6-gf30`, `pa66-gf30` |
+| ۳۷ | **تفاوت POM-H و POM-C در قطعات صنعتی** | تجاری / مقایسه‌ای | `/articles/pom-homopolymer-vs-copolymer` | منتشرشده | `/materials/family/polyacetal`, `polyacetal-pom-h`, `polyacetal-pom-c` |
+| ۳۸ | **مقایسه پلی‌کربنات (PC) و ABS در قطعات صنعتی و خودرویی** | تجاری / مقایسه‌ای | `/articles/pc-vs-abs-industrial-automotive-parts` | منتشرشده | `/materials/family/polycarbonate`, `polycarbonate-pc`, `acrylonitrile-butadiene-styrene`, `abs` |
+| ۳۹ | **تفاوت مواد اولیه پلیمری نو و بازیافتی** | آموزشی / مقایسه‌ای | `/articles/virgin-vs-recycled-polymer-materials` | منتشرشده | `/materials`, `polypropylene-pp-general-purpose`, `abs`, `/products` |
+| ۴۰ | **پارامترهای کلیدی فرایند تزریق پلاستیک** | آموزشی / تخصصی | `/articles/injection-molding-process-parameters` | منتشرشده | `/injection-molding`, `/inquiry/injection`, `/materials` |
+| ۴۱ | **انتخاب مستربچ و رنگدانه در تزریق پلاستیک** | آموزشی / تخصصی | `/articles/masterbatch-pigment-selection` | منتشرشده | `/injection-molding`, `pp-general-purpose`, `polycarbonate-pc`, `abs` |
 | ۴۲ | **انواع پلی‌پروپیلن تزریقی: PP ساده، GF30 و تالک‌دار** | آموزشی / تجاری | `/articles/pp-types-homopolymer-gf30-talc-guide` | **موج سوم (بریف آماده — مقاله #۱۷)** | `/materials/family/polypropylene`, `pp-gf30`, `pp-talc` |
 
 ---
