@@ -132,6 +132,17 @@ export class StaffService {
       if (updatedCount.count !== 1) throw conflict('STAFF_VERSION_CONFLICT', 'اطلاعات این کارمند تغییر کرده است.');
       await transaction.authSession.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
       const row = await transaction.user.findUniqueOrThrow({ where: { id }, select: staffSelect });
+      if (change.role && current.role !== row.role) {
+        await transaction.userRoleHistory.create({
+          data: {
+            targetUserId: id,
+            actorId,
+            previousRole: current.role,
+            nextRole: row.role,
+            resultingVersion: row.version,
+          },
+        });
+      }
       await recordAuditEvent(transaction, action, actorId, {
         targetUserId: id,
         ...(change.role ? { previousRole: current.role, nextRole: row.role } : {}),
@@ -147,6 +158,22 @@ export class StaffService {
       status: updated.status,
     });
     return updated;
+  }
+
+  /** Synchronizes role/status changes to Strapi CMS without blocking user management when CMS is unconfigured or offline. */
+  syncStrapiRoleBestEffort(user: {
+    mobile: string;
+    email: string | null;
+    displayName: string;
+    role: UserRole;
+    status: AccountStatus;
+  }): Promise<void> {
+    return this.syncStrapiStaff({
+      email: user.email ?? fallbackStaffEmail(user.mobile),
+      displayName: user.displayName,
+      role: user.role,
+      status: user.status,
+    });
   }
 
   private async syncStrapiStaff(payload: {

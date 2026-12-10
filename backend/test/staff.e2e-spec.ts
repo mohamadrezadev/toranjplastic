@@ -17,7 +17,7 @@ describe('staff API contract', () => {
   let actor = account('ADMIN');
   const prisma = {
     user: { count: vi.fn(), findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
-    authSession: { findUnique: vi.fn(), updateMany: vi.fn() }, securityAuditEvent: { create: vi.fn() }, $executeRawUnsafe: vi.fn(), $transaction: vi.fn(),
+    authSession: { findUnique: vi.fn(), updateMany: vi.fn() }, userRoleHistory: { create: vi.fn() }, securityAuditEvent: { create: vi.fn() }, $executeRawUnsafe: vi.fn(), $transaction: vi.fn(),
   };
   beforeAll(async () => {
     prisma.$transaction.mockImplementation(async (work: (tx: typeof prisma) => unknown) => work(prisma));

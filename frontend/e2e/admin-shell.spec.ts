@@ -128,14 +128,14 @@ test("Sales sees only the inquiry destinations and Operator no staff or inquiry 
   await openThemed(page, "/admin/inquiries", "light");
   const salesNav = await visibleNav(page);
   await expect(salesNav.getByRole("link", { name: "استعلام‌ها", exact: true })).toBeVisible();
-  for (const hidden of ["محصولات", "رسانه‌ها", "کاربران سازمانی"]) await expect(salesNav.getByRole("link", { name: hidden, exact: true })).toHaveCount(0);
+  for (const hidden of ["محصولات", "رسانه‌ها", "مدیریت کاربران", "کاربران سازمانی"]) await expect(salesNav.getByRole("link", { name: hidden, exact: true })).toHaveCount(0);
 
   await page.context().clearCookies();
   await signIn(page, "operator");
   await openThemed(page, "/admin/products", "light");
   const operatorNav = await visibleNav(page);
   await expect(operatorNav.getByRole("link", { name: "محصولات", exact: true })).toBeVisible();
-  for (const hidden of ["استعلام‌ها", "کاربران سازمانی"]) await expect(operatorNav.getByRole("link", { name: hidden, exact: true })).toHaveCount(0);
+  for (const hidden of ["استعلام‌ها", "مدیریت کاربران", "کاربران سازمانی"]) await expect(operatorNav.getByRole("link", { name: hidden, exact: true })).toHaveCount(0);
 });
 
 test("a route without capability shows the bounded error with one heading and a way back", async ({ page }) => {

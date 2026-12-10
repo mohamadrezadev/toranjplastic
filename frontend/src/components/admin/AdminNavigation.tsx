@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import type { Capability } from "@/lib/auth";
 import styles from "./AdminPortalShell.module.css";
 
-type NavKey = "overview" | "inquiries" | "categories" | "products" | "media" | "services" | "materials" | "articles" | "pages" | "staff";
+type NavKey = "overview" | "inquiries" | "categories" | "products" | "media" | "services" | "materials" | "articles" | "pages" | "users" | "staff";
 
 function NavIcon({ kind }: { kind: NavKey }) {
   const common = { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
@@ -29,6 +29,8 @@ function NavIcon({ kind }: { kind: NavKey }) {
       return <svg {...common}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h5" /></svg>;
     case "pages":
       return <svg {...common}><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8" /><path d="M8 12h8" /><path d="M8 16h4" /></svg>;
+    case "users":
+      return <svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><polyline points="17 11 19 13 23 9" /></svg>;
     case "staff":
       return <svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
   }
@@ -44,6 +46,7 @@ const destinations: ReadonlyArray<{ href: string; label: string; icon: NavKey; c
   { href: "/admin/materials", label: "مواد اولیه", icon: "materials", capability: "CONTENT_MANAGEMENT" },
   { href: "/admin/articles", label: "مقالات", icon: "articles", capability: "CONTENT_MANAGEMENT" },
   { href: "/admin/pages", label: "صفحات", icon: "pages", capability: "CONTENT_MANAGEMENT" },
+  { href: "/admin/users", label: "مدیریت کاربران", icon: "users", capability: "STAFF_MANAGEMENT" },
   { href: "/admin/staff", label: "کاربران سازمانی", icon: "staff", capability: "STAFF_MANAGEMENT" },
 ];
 

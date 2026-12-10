@@ -27,6 +27,7 @@ function prismaMock() {
       updateMany: vi.fn(),
     },
     authSession: { updateMany: vi.fn() },
+    userRoleHistory: { create: vi.fn() },
     securityAuditEvent: { create: vi.fn() },
     $executeRawUnsafe: vi.fn(),
     $transaction: vi.fn(),
@@ -114,6 +115,7 @@ describe('StaffService', () => {
       version: 1,
     });
     prisma.authSession.updateMany.mockResolvedValue({ count: 2 });
+    prisma.userRoleHistory.create.mockResolvedValue({});
     prisma.securityAuditEvent.create.mockResolvedValue({});
     const result = await new StaffService(prisma as never).changeRole(
       'a2',
@@ -125,6 +127,15 @@ describe('StaffService', () => {
     expect(prisma.authSession.updateMany).toHaveBeenCalledWith({
       where: { userId: 'a2', revokedAt: null },
       data: { revokedAt: expect.any(Date) },
+    });
+    expect(prisma.userRoleHistory.create).toHaveBeenCalledWith({
+      data: {
+        targetUserId: 'a2',
+        actorId: 'a1',
+        previousRole: 'SALES',
+        nextRole: 'OPERATOR',
+        resultingVersion: 1,
+      },
     });
     expect(
       prisma.securityAuditEvent.create.mock.calls[0][0].data.metadata,

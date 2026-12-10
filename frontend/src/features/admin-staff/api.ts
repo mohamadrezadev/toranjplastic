@@ -70,8 +70,9 @@ export async function listAdminUsers(q?: string): Promise<AuthAccount[]> {
   });
   if (!response.ok) return fail(response);
   const value: unknown = await response.json();
-  if (!Array.isArray(value)) throw new StaffApiError(502);
-  return value as AuthAccount[];
+  if (Array.isArray(value)) return value as AuthAccount[];
+  if (isRecord(value) && Array.isArray(value.items)) return value.items as AuthAccount[];
+  throw new StaffApiError(502);
 }
 
 export async function issueAdminPasswordResetLink(userId: string): Promise<IssuedPasswordResetLink> {

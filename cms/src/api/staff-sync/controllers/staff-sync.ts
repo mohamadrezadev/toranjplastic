@@ -4,7 +4,7 @@ interface StaffSyncBody {
   email?: string;
   displayName?: string;
   password?: string;
-  role?: 'ADMIN' | 'OPERATOR' | 'SALES';
+  role?: 'ADMIN' | 'OPERATOR' | 'SALES' | 'CUSTOMER';
   status?: 'ACTIVE' | 'DISABLED' | 'SUSPENDED';
 }
 

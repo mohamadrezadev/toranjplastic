@@ -1,0 +1,18 @@
+.desktopTable {
+  display: block;
+}
+
+.cards {
+  display: none;
+}
+
+@media (max-width: 48rem) {
+  .desktopTable {
+    display: none;
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--spacing-3, 0.75rem);
+  }
+}

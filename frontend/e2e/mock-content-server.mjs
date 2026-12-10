@@ -16,6 +16,77 @@ const salesCapabilities = [
 ];
 const operatorCapabilities = ["MANAGEMENT_ACCESS", "CONTENT_MANAGEMENT"];
 const revokedSessions = new Set();
+const managedUsers = new Map([
+  [
+    "user-customer-1",
+    {
+      id: "user-customer-1",
+      mobile: "+989144444444",
+      displayName: "مشتری نمونه",
+      email: "customer@example.com",
+      companyName: "صنایع پلاستیک نمونه",
+      role: "CUSTOMER",
+      status: "ACTIVE",
+      version: 0,
+      createdAt: publishedAt,
+      updatedAt: publishedAt,
+      lastLoginAt: null,
+      capabilities: [],
+    },
+  ],
+  [
+    "user-sales-1",
+    {
+      id: "user-sales-1",
+      mobile: "+989122222222",
+      displayName: "کارشناس فروش آزمون",
+      email: null,
+      companyName: null,
+      role: "SALES",
+      status: "ACTIVE",
+      version: 0,
+      createdAt: publishedAt,
+      updatedAt: publishedAt,
+      lastLoginAt: publishedAt,
+      capabilities: salesCapabilities,
+    },
+  ],
+  [
+    "last-admin",
+    {
+      id: "last-admin",
+      mobile: "+989120000001",
+      displayName: "آخرین مدیر فعال",
+      email: null,
+      companyName: null,
+      role: "ADMIN",
+      status: "ACTIVE",
+      version: 0,
+      createdAt: publishedAt,
+      updatedAt: publishedAt,
+      lastLoginAt: publishedAt,
+      capabilities: adminCapabilities,
+    },
+  ],
+  [
+    "version-conflict",
+    {
+      id: "version-conflict",
+      mobile: "+989120000002",
+      displayName: "کاربر دارای تداخل",
+      email: null,
+      companyName: null,
+      role: "CUSTOMER",
+      status: "ACTIVE",
+      version: 0,
+      createdAt: publishedAt,
+      updatedAt: publishedAt,
+      lastLoginAt: null,
+      capabilities: [],
+    },
+  ],
+]);
+const userRoleHistories = new Map();
 let retryableProductsFailures = 0;
 const cookieValue = (request, name) =>
   (request.headers.cookie ?? "")
@@ -32,7 +103,11 @@ const accountForSession = (session) => {
     createdAt: publishedAt,
     lastLoginAt: publishedAt,
   };
-  if (session.startsWith("sales-") || session.startsWith("target-revoke-"))
+  if (
+    session.startsWith("sales-") ||
+    session.startsWith("target-revoke-") ||
+    session.startsWith("target-user-revoke-")
+  )
     return {
       ...base,
       id: "sales-1",
@@ -1429,6 +1504,161 @@ createServer((request, response) => {
     return response.end(
       JSON.stringify({ code: staffActor ? "FORBIDDEN" : "UNAUTHORIZED" }),
     );
+  }
+  if (
+    url.pathname.startsWith("/api/v1/admin/users") &&
+    !staffActor?.capabilities.includes("STAFF_MANAGEMENT")
+  ) {
+    response.writeHead(staffActor ? 403 : 401, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    });
+    return response.end(
+      JSON.stringify({ code: staffActor ? "FORBIDDEN" : "UNAUTHORIZED" }),
+    );
+  }
+  if (url.pathname === "/api/v1/admin/users" && request.method === "GET") {
+    const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
+    const altMobile = /^09\d*$/.test(q) ? `+98${q.slice(1)}` : "";
+    const roleFilter = url.searchParams.get("role") ?? "";
+    const statusFilter = url.searchParams.get("status") ?? "";
+    const items = Array.from(managedUsers.values()).filter((u) => {
+      if (roleFilter && u.role !== roleFilter) return false;
+      if (statusFilter && u.status !== statusFilter) return false;
+      if (!q) return true;
+      return [u.displayName, u.mobile, u.companyName ?? "", u.email ?? ""].some((v) => {
+        const lower = v.toLowerCase();
+        return lower.includes(q) || (altMobile !== "" && lower.includes(altMobile));
+      });
+    });
+    response.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    });
+    return response.end(
+      JSON.stringify({
+        items,
+        page: 1,
+        pageSize: 20,
+        total: items.length,
+        pageCount: 1,
+      }),
+    );
+  }
+  const userDetailMatch = url.pathname.match(/^\/api\/v1\/admin\/users\/([^/]+)$/);
+  if (userDetailMatch && request.method === "GET") {
+    const targetId = decodeURIComponent(userDetailMatch[1]);
+    const user = managedUsers.get(targetId);
+    if (!user) {
+      response.writeHead(404, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      return response.end(JSON.stringify({ code: "NOT_FOUND" }));
+    }
+    response.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    });
+    return response.end(
+      JSON.stringify({
+        ...user,
+        roleHistory: userRoleHistories.get(targetId) ?? [],
+      }),
+    );
+  }
+  const userHistoryMatch = url.pathname.match(/^\/api\/v1\/admin\/users\/([^/]+)\/role-history$/);
+  if (userHistoryMatch && request.method === "GET") {
+    const targetId = decodeURIComponent(userHistoryMatch[1]);
+    if (!managedUsers.has(targetId)) {
+      response.writeHead(404, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      return response.end(JSON.stringify({ code: "NOT_FOUND" }));
+    }
+    response.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    });
+    return response.end(JSON.stringify(userRoleHistories.get(targetId) ?? []));
+  }
+  const userMutationMatch = url.pathname.match(/^\/api\/v1\/admin\/users\/([^/]+)\/(role|status)$/);
+  if (userMutationMatch && request.method === "PATCH") {
+    const csrfCookie = (request.headers.cookie ?? "").includes("toranj_csrf=fixture-csrf");
+    if (!csrfCookie || request.headers["x-csrf-token"] !== "fixture-csrf") {
+      response.writeHead(401, { "Content-Type": "application/json; charset=utf-8" });
+      return response.end(JSON.stringify({ code: "INVALID_CSRF" }));
+    }
+    const targetId = decodeURIComponent(userMutationMatch[1]);
+    const action = userMutationMatch[2];
+    const current = managedUsers.get(targetId);
+    if (!current) {
+      response.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+      return response.end(JSON.stringify({ code: "NOT_FOUND" }));
+    }
+    if (targetId === "version-conflict") {
+      response.writeHead(409, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      return response.end(JSON.stringify({ code: "USER_VERSION_CONFLICT" }));
+    }
+    if (targetId === "last-admin") {
+      response.writeHead(409, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      return response.end(JSON.stringify({ code: "USER_LAST_ADMIN_CONFLICT" }));
+    }
+    return readRequestText(request).then((raw) => {
+      const payload = JSON.parse(raw || "{}");
+      const capsByRole = {
+        CUSTOMER: [],
+        ADMIN: adminCapabilities,
+        SALES: salesCapabilities,
+        OPERATOR: operatorCapabilities,
+      };
+      const previousRole = current.role;
+      const nextRole = action === "role" ? payload.role : current.role;
+      const nextStatus = action === "status" ? payload.status : current.status;
+      const updated = {
+        ...current,
+        role: nextRole,
+        status: nextStatus,
+        version: current.version + 1,
+        capabilities: capsByRole[nextRole] ?? [],
+        updatedAt: new Date().toISOString(),
+      };
+      managedUsers.set(targetId, updated);
+      if (action === "role") {
+        const list = userRoleHistories.get(targetId) ?? [];
+        list.unshift({
+          id: `rh-${Date.now()}-${list.length + 1}`,
+          previousRole,
+          nextRole,
+          resultingVersion: updated.version,
+          createdAt: new Date().toISOString(),
+          actor: {
+            id: staffActor.id,
+            displayName: staffActor.displayName,
+            role: staffActor.role,
+          },
+        });
+        userRoleHistories.set(targetId, list);
+      }
+      const actorSession = cookieValue(request, "toranj_session");
+      if (actorSession?.startsWith("admin-user-revoke-")) {
+        revokedSessions.add(
+          `target-user-revoke-${actorSession.slice("admin-user-revoke-".length)}`,
+        );
+      }
+      response.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      return response.end(JSON.stringify(updated));
+    });
   }
   if (url.pathname === "/api/v1/admin/staff" && request.method === "GET") {
     response.writeHead(200, {

@@ -115,6 +115,8 @@ model User {
   createdMediaAssets       MediaAsset[]               @relation("MediaAssetCreator")
   passwordResetTokens      PasswordResetToken[]       @relation("PasswordResetTarget")
   createdResetTokens       PasswordResetToken[]       @relation("PasswordResetCreator")
+  roleHistory              UserRoleHistory[]          @relation("UserRoleHistoryTarget")
+  actedRoleHistory         UserRoleHistory[]          @relation("UserRoleHistoryActor")
 
   @@index([role, status])
 }
@@ -152,6 +154,21 @@ model SecurityAuditEvent {
 
   @@index([action, createdAt])
   @@index([userId, createdAt])
+}
+
+model UserRoleHistory {
+  id               String   @id @default(cuid())
+  targetUserId     String
+  targetUser       User     @relation("UserRoleHistoryTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+  actorId          String
+  actor            User     @relation("UserRoleHistoryActor", fields: [actorId], references: [id], onDelete: Restrict)
+  previousRole     UserRole
+  nextRole         UserRole
+  resultingVersion Int
+  createdAt        DateTime @default(now())
+
+  @@index([targetUserId, createdAt])
+  @@index([actorId, createdAt])
 }
 
 enum PasswordResetChannel {

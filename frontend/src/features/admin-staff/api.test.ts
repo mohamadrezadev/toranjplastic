@@ -12,6 +12,7 @@ import {
   createStaff,
   getStaff,
   isStaffAccount,
+  listAdminUsers,
   listStaff,
   StaffApiError,
 } from "./api";
@@ -146,5 +147,14 @@ describe("admin staff API", () => {
     await expect(getStaff("staff-1")).rejects.toEqual(
       expect.objectContaining<Partial<StaffApiError>>({ status, code }),
     );
+  });
+
+  it("lists admin users from both paginated and array responses", async () => {
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(jsonResponse({ items: [staff], page: 1, pageSize: 20, total: 1, pageCount: 1 }))
+      .mockResolvedValueOnce(jsonResponse([staff]));
+
+    await expect(listAdminUsers("0912")).resolves.toEqual([staff]);
+    await expect(listAdminUsers()).resolves.toEqual([staff]);
   });
 });
