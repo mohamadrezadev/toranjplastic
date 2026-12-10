@@ -22,7 +22,12 @@ function loginDestination(next: string, isStaff: boolean) {
 }
 
 export async function loginAction(form: FormData) {
-  const response = await loginAccount({ mobile: value(form, "mobile"), password: value(form, "password") });
+  let response: Response;
+  try {
+    response = await loginAccount({ mobile: value(form, "mobile"), password: value(form, "password") });
+  } catch {
+    redirect("/auth/login?error=invalid");
+  }
   if (!response.ok) redirect("/auth/login?error=invalid");
   const next = value(form, "next");
   const account: unknown = await response.clone().json().catch(() => null);

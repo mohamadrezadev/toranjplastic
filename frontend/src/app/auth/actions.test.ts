@@ -118,6 +118,13 @@ describe("loginAction and logoutAction", () => {
     );
   });
 
+  it("redirects to generic invalid error when login request throws a network error", async () => {
+    loginAccountMock.mockRejectedValueOnce(new Error("connect ECONNREFUSED"));
+    await expect(loginAction(loginForm())).rejects.toThrow(
+      "REDIRECT:/auth/login?error=invalid",
+    );
+  });
+
   it("logs out before redirecting to login", async () => {
     logoutAccountMock.mockResolvedValue(true);
     await expect(logoutAction()).rejects.toThrow("REDIRECT:/auth/login");

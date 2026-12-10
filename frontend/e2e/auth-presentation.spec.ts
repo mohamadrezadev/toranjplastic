@@ -169,3 +169,91 @@ for (const theme of themes) {
     await expect(page).toHaveURL(/\/auth\/login$/);
   });
 }
+
+test("login shows immediate loading state, blocks duplicate submits, and completes redirect", async ({ page }) => {
+  await openThemed(page, "/auth/login", "light");
+  const mobile = mobileFor(page, "0912000");
+  const before = await loginAttempts(page, mobile);
+
+  let releaseRequest!: () => void;
+  const requestHeld = new Promise<void>((resolve) => {
+    releaseRequest = resolve;
+  });
+  let requestSeenResolve!: () => void;
+  const requestSeen = new Promise<void>((resolve) => {
+    requestSeenResolve = resolve;
+  });
+
+  let postCount = 0;
+
+  await page.route("**/auth/login*", async (route) => {
+    if (route.request().method() !== "POST") {
+      await route.continue();
+      return;
+    }
+    postCount += 1;
+    requestSeenResolve();
+    await requestHeld;
+    await route.continue();
+  });
+
+  await page.getByLabel("شماره موبایل").fill(mobile);
+  await page.getByLabel("رمز عبور").fill("strong-password");
+  await page.getByRole("button", { name: "ورود", exact: true }).click();
+
+  await requestSeen;
+  const loadingButton = page.getByRole("button", { name: "در حال ورود…", exact: true });
+  await expect(loadingButton).toBeVisible();
+  await expect(loadingButton).toBeDisabled();
+  await expect(loadingButton).toHaveAttribute("aria-busy", "true");
+  await expect(page.locator("form")).toHaveAttribute("aria-busy", "true");
+
+  await loadingButton.click({ force: true });
+  await page.getByLabel("رمز عبور").press("Enter");
+  expect(await loginAttempts(page, mobile)).toBe(before);
+
+  releaseRequest();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { name: "پنل مدیریت" })).toBeVisible();
+  expect(postCount).toBe(1);
+  expect(await loginAttempts(page, mobile)).toBe(before + 1);
+});
+
+test("login recovers from aborted request, clears loading, and allows retry", async ({ page }) => {
+  await openThemed(page, "/auth/login", "light");
+  const mobile = mobileFor(page, "0912000");
+  const before = await loginAttempts(page, mobile);
+  let postCount = 0;
+
+  await page.route("**/auth/login*", async (route) => {
+    if (route.request().method() !== "POST") {
+      await route.continue();
+      return;
+    }
+    postCount += 1;
+    if (postCount === 1) {
+      await route.abort("failed");
+      return;
+    }
+    await route.continue();
+  });
+
+  await page.getByLabel("شماره موبایل").fill(mobile);
+  await page.getByLabel("رمز عبور").fill("strong-password");
+  await page.getByRole("button", { name: "ورود", exact: true }).click();
+
+  const alert = page.locator("main").getByRole("alert");
+  await expect(alert).toContainText("خطا در برقراری ارتباط. لطفاً دوباره تلاش کنید.");
+  await expect(alert).not.toContainText(/سرویس|۵۰۳|503|وجود ندارد|غیرفعال|ادمین|unauthorized/i);
+
+  const retryButton = page.getByRole("button", { name: "ورود", exact: true });
+  await expect(retryButton).toBeEnabled();
+  await expect(page.locator("form")).not.toHaveAttribute("aria-busy");
+  expect(await loginAttempts(page, mobile)).toBe(before);
+
+  await retryButton.click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { name: "پنل مدیریت" })).toBeVisible();
+  expect(postCount).toBe(2);
+  expect(await loginAttempts(page, mobile)).toBe(before + 1);
+});

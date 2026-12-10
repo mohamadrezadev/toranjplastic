@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 import { AuthStatus } from "./AuthFrame";
+import { LoginForm } from "./login/LoginForm";
 import LoginPage from "./login/page";
 import RegisterPage from "./register/page";
 
@@ -66,5 +68,85 @@ describe("authorization status screen", () => {
     expect(within(region).getByText("این حساب مجوز ورود به پنل مدیریت را ندارد.")).toBeInTheDocument();
     expect(within(region).getByRole("button", { name: "خروج" })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("LoginForm loading and retry behavior", () => {
+  it("shows loading state, disables button, and blocks duplicate submits while pending", async () => {
+    const user = userEvent.setup();
+    let resolveSubmit!: () => void;
+    const submitAction = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveSubmit = resolve;
+        }),
+    );
+
+    const { container } = renderPage(<LoginForm submitAction={submitAction} />);
+    expect(await axe(container)).toHaveNoViolations();
+
+    await user.type(screen.getByLabelText(/شماره موبایل/), "09123456789");
+    await user.type(screen.getByLabelText(/رمز عبور/), "strong-password");
+
+    const submitButton = screen.getByRole("button", { name: "ورود" });
+    await user.click(submitButton);
+
+    await waitFor(() => {
+      const loadingButton = screen.getByRole("button", { name: "در حال ورود…" });
+      expect(loadingButton).toBeDisabled();
+      expect(loadingButton).toHaveAttribute("aria-busy", "true");
+    });
+
+    const form = container.querySelector("form")!;
+    expect(form).toHaveAttribute("aria-busy", "true");
+    expect(submitAction).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole("button", { name: "در حال ورود…" }));
+    await user.keyboard("{Enter}");
+    expect(submitAction).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveSubmit();
+    });
+  });
+
+  it("respects native HTML validation and does not enter loading state on invalid inputs", async () => {
+    const user = userEvent.setup();
+    const submitAction = vi.fn(async () => {});
+
+    renderPage(<LoginForm submitAction={submitAction} />);
+    await user.click(screen.getByRole("button", { name: "ورود" }));
+
+    expect(submitAction).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "ورود" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "در حال ورود…" })).not.toBeInTheDocument();
+  });
+
+  it("recovers from network rejection, shows error alert, and allows retry", async () => {
+    const user = userEvent.setup();
+    const submitAction = vi
+      .fn<(_formData: FormData) => Promise<void>>()
+      .mockRejectedValueOnce(new Error("network failure"))
+      .mockResolvedValueOnce(undefined);
+
+    const { container } = renderPage(<LoginForm submitAction={submitAction} />);
+
+    await user.type(screen.getByLabelText(/شماره موبایل/), "09123456789");
+    await user.type(screen.getByLabelText(/رمز عبور/), "strong-password");
+    await user.click(screen.getByRole("button", { name: "ورود" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("خطا در برقراری ارتباط. لطفاً دوباره تلاش کنید.");
+    });
+
+    const retryButton = screen.getByRole("button", { name: "ورود" });
+    expect(retryButton).toBeEnabled();
+    expect(container.querySelector("form")).not.toHaveAttribute("aria-busy");
+    expect(await axe(container)).toHaveNoViolations();
+
+    await user.click(retryButton);
+    await waitFor(() => {
+      expect(submitAction).toHaveBeenCalledTimes(2);
+    });
   });
 });
