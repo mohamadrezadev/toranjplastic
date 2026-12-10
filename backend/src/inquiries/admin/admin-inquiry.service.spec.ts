@@ -6,7 +6,7 @@ import { AdminInquiryService } from './admin-inquiry.service.js';
 import { allowedInquiryTransitions } from './inquiry-transition.policy.js';
 
 const inquiry = (overrides: Partial<AdminInquiry> = {}): AdminInquiry => ({
-  id: 'i1', type: 'PRODUCT', status: 'SUBMITTED', version: 0, catalogItemName: 'محصول',
+  id: 'i1', trackingCode: 'TRJ-234567', type: 'PRODUCT', status: 'SUBMITTED', version: 0, catalogItemName: 'محصول',
   description: null, approximateQuantity: null, quantityUnit: null, deliveryCity: null,
   requestedTiming: null, partDescription: null, moldStatus: null, materialName: null,
   color: null, materialRequestKind: null, polymerName: null, grade: null, brand: null,
@@ -35,6 +35,7 @@ describe('AdminInquiryService', () => {
   beforeEach(() => {
     repository = {
       findPublishedProduct: vi.fn(), findPublishedService: vi.fn(), findPublishedMaterial: vi.fn(),
+      findByIdempotencyKey: vi.fn(), findRecentDuplicate: vi.fn(), recordSuspiciousEvent: vi.fn().mockResolvedValue(undefined),
       create: vi.fn(), list: vi.fn(), getOwned: vi.fn(), customerAddMessage: vi.fn(), adminList: vi.fn(), adminSummary: vi.fn(),
       adminAssignees: vi.fn(), getAdmin: vi.fn(), adminTransitionStatus: vi.fn(), adminAssign: vi.fn(), adminAddNote: vi.fn(), adminAddMessage: vi.fn(),
     };

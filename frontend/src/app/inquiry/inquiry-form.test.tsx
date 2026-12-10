@@ -1,71 +1,123 @@
 // @vitest-environment jsdom
+import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { axe } from "jest-axe";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 
-vi.mock("./actions", () => ({ createInquiryAction: vi.fn() }));
+const { createInquiryActionMock } = vi.hoisted(() => ({
+  createInquiryActionMock: vi.fn(),
+}));
+
+vi.mock("./actions", () => ({ createInquiryAction: createInquiryActionMock }));
 
 import { InquiryForm } from "./InquiryForm";
 
-function getProgressStatus() {
-  return within(screen.getByRole("region", { name: "پیشرفت فرم درخواست" })).getByRole("status");
+function PersianAstryx({ children }: { children: ReactNode }) {
+  return (
+    <InternationalizationProvider locale="fa-IR" dir="rtl" overrides={astryxPersianOverrides}>
+      {children}
+    </InternationalizationProvider>
+  );
 }
 
-describe("InquiryForm", () => {
-  it("shows one material step at a time and blocks incomplete required fields", async () => {
+const renderForm = (ui: ReactNode) => render(ui, { wrapper: PersianAstryx });
+
+describe("InquiryForm (categorized single-page smart forms)", () => {
+  it("renders product category filter, pre-selects product, collapses optional delivery fields, and passes axe", async () => {
     const user = userEvent.setup();
-    render(<InquiryForm kind="material" options={[{ id: "material-1", name: "پلیمر نمونه" }]} />);
+    const { container } = renderForm(
+      <InquiryForm
+        kind="product"
+        categories={[
+          { id: "cat-1", name: "سبد صنعتی", slug: "crates" },
+          { id: "cat-2", name: "قطعات فنی", slug: "parts" },
+        ]}
+        options={[
+          { id: "p-1", name: "سبد ۶۰ لیتری", categoryId: "cat-1" },
+          { id: "p-2", name: "درپوش فنی", categoryId: "cat-2" },
+        ]}
+        selectedId="p-1"
+        selectedCategoryId="cat-1"
+        contextLabel="سبد صنعتی — سبد ۶۰ لیتری"
+      />,
+    );
 
-    expect(screen.getByRole("form", { name: "فرم درخواست مواد اولیه" })).toBeInTheDocument();
-    expect(getProgressStatus()).toHaveTextContent("مرحله 1 از 4");
-    expect(screen.getAllByRole("group")).toHaveLength(1);
-    expect(screen.getByRole("group", { name: /موضوع درخواست/ })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "ثبت درخواست" })).not.toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "فرم استعلام محصول" })).toBeInTheDocument();
+    expect(screen.getByText("انتخاب فعلی: سبد صنعتی — سبد ۶۰ لیتری")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "دسته‌بندی محصول (اختیاری)" })).toHaveValue("cat-1");
+    const productSelect = screen.getByRole("combobox", { name: "محصول" });
+    expect(productSelect).toHaveValue("p-1");
+    expect(within(productSelect).getAllByRole("option")).toHaveLength(2); // blank + cat-1 product
 
-    await user.click(screen.getByRole("button", { name: "مرحله بعد" }));
-    expect(getProgressStatus()).toHaveTextContent("مرحله 1 از 4");
-    expect(screen.getByLabelText(/نوع درخواست/)).toHaveFocus();
+    // Honeypot and idempotencyKey are present cleanly.
+    expect(container.querySelector('input[type="hidden"][name="idempotencyKey"]')?.getAttribute("value")).toBeTruthy();
+    expect(container.querySelector('input[name="website"]')).toHaveAttribute("tabindex", "-1");
+
+    // Collapsible optional details starts closed and opens on click.
+    const details = container.querySelector("details") as HTMLDetailsElement;
+    expect(details.open).toBe(false);
+    await user.click(screen.getByText("اطلاعات تکمیلی (اختیاری)"));
+    expect(details.open).toBe(true);
+    expect(screen.getByLabelText("شهر یا محل تحویل")).toBeVisible();
+    expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("preserves entered values and focuses the active step when navigating", async () => {
-    const user = userEvent.setup();
-    render(<InquiryForm kind="material" options={[{ id: "material-1", name: "پلیمر نمونه" }]} />);
+  it("provides plain-language moldStatus options including 'اطلاع ندارم' for injection inquiries", async () => {
+    const { container } = renderForm(
+      <InquiryForm kind="injection" options={[{ id: "srv-1", name: "تزریق سنگین" }]} />,
+    );
 
-    await user.selectOptions(screen.getByLabelText(/نوع درخواست/), "SUPPLY_REQUEST");
-    await user.type(screen.getByLabelText(/نام ماده یا نوع پلیمر/), "پلی‌اتیلن");
-    await user.click(screen.getByRole("button", { name: "مرحله بعد" }));
-
-    const technicalStep = screen.getByRole("group", { name: /مشخصات فنی/ });
-    expect(getProgressStatus()).toHaveTextContent("مرحله 2 از 4");
-    expect(within(technicalStep).getByText("مشخصات فنی").closest("legend")).toHaveFocus();
-    await user.type(screen.getByLabelText(/گرید/), "EX5");
-    await user.click(screen.getByRole("button", { name: "مرحله قبل" }));
-
-    expect(screen.getByLabelText(/نام ماده یا نوع پلیمر/)).toHaveValue("پلی‌اتیلن");
-    expect(screen.getByRole("group", { name: /موضوع درخواست/ }).querySelector("legend")).toHaveFocus();
-  });
-
-  it("keeps the single-step contact form concise and submit-ready", () => {
-    render(<InquiryForm kind="contact" />);
-
-    expect(getProgressStatus()).toHaveTextContent("مرحله 1 از 1");
-    expect(screen.getAllByRole("group")).toHaveLength(1);
-    expect(screen.getByRole("group", { name: /شرح درخواست/ })).toBeVisible();
-    expect(screen.getByLabelText(/متن درخواست/)).toBeRequired();
+    const moldSelect = screen.getByLabelText("وضعیت قالب");
+    const optionTexts = within(moldSelect)
+      .getAllByRole("option")
+      .map((item) => item.textContent);
+    expect(optionTexts[0]).toContain("اطلاع ندارم");
+    expect(optionTexts).toContain("قالب آماده دارم");
+    expect(screen.getByLabelText(/شرح قطعه/)).toBeRequired();
     expect(screen.getByRole("button", { name: "ثبت درخواست" })).toBeEnabled();
-    expect(screen.queryByRole("button", { name: "مرحله بعد" })).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("waits for an explicit final submit after the last next-step click", async () => {
+  it("pre-fills polymerName from family and keeps all entered values when duplicate error returns", async () => {
     const user = userEvent.setup();
-    render(<InquiryForm kind="product" options={[{ id: "product-1", name: "سبد صنعتی" }]} />);
+    createInquiryActionMock.mockResolvedValueOnce({
+      error: "درخواست مشابهی دقایقی پیش برای شما ثبت شده است.",
+      existingInquiryId: "inq-dup-1",
+      trackingCode: "TRJ-DUP123",
+    });
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "محصول" }), "product-1");
-    await user.click(screen.getByRole("button", { name: "مرحله بعد" }));
-    await user.click(screen.getByRole("button", { name: "مرحله بعد" }));
+    renderForm(
+      <InquiryForm
+        kind="material"
+        options={[{ id: "mat-1", name: "پلی‌آمید ۶ (PA6)" }]}
+        initialPolymerName="پلی‌آمید (PA)"
+        contextLabel="پلی‌آمید (PA)"
+      />,
+    );
 
-    expect(getProgressStatus()).toHaveTextContent("مرحله 3 از 3");
-    expect(screen.getByRole("button", { name: "ثبت درخواست" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "مرحله بعد" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/نام ماده یا نوع پلیمر/)).toHaveValue("پلی‌آمید (PA)");
+    await user.selectOptions(screen.getByLabelText(/نوع درخواست/), "PRICE_QUOTE");
+    await user.type(screen.getByLabelText(/مقدار تقریبی/), "500 کیلو");
+    await user.click(screen.getByRole("button", { name: "ثبت درخواست" }));
+
+    const alert = await screen.findByRole("alert", { name: "خطا" });
+    expect(alert).toHaveTextContent("درخواست مشابهی دقایقی پیش");
+    expect(screen.getByRole("link", { name: /مشاهده درخواست ثبت‌شده/ })).toHaveAttribute(
+      "href",
+      "/account/inquiries/inq-dup-1",
+    );
+    expect(screen.getByLabelText(/مقدار تقریبی/)).toHaveValue("500 کیلو");
+    expect(screen.getByLabelText(/نوع درخواست/)).toHaveValue("PRICE_QUOTE");
+  });
+
+  it("keeps the contact form concise on a single page without collapsible extras", async () => {
+    const { container } = renderForm(<InquiryForm kind="contact" />);
+    expect(screen.getByLabelText(/متن درخواست/)).toBeRequired();
+    expect(container.querySelector("details")).toBeNull();
+    expect(screen.getByRole("button", { name: "ثبت درخواست" })).toBeEnabled();
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

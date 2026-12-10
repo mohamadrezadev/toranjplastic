@@ -1,8 +1,9 @@
+import { randomInt } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { recordAuditEvent } from '../audit/audit.js';
-import type { InquiryRepository } from './inquiry.repository.js';
+import type { DuplicateInquiryCriteria, InquiryRepository } from './inquiry.repository.js';
 import type {
   AdminInquiry,
   AdminInquiryListItem,
@@ -13,8 +14,21 @@ import type {
   InquiryListQuery,
 } from './inquiry.types.js';
 
+const TRACKING_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+function generateTrackingCode(): string {
+  let code = 'TRJ-';
+  for (let i = 0; i < 6; i += 1) {
+    code += TRACKING_ALPHABET[randomInt(0, TRACKING_ALPHABET.length)];
+  }
+  return code;
+}
+
 const select = {
-  id: true, type: true, status: true, catalogItemName: true, description: true,
+  id: true, trackingCode: true, type: true, status: true, categoryId: true,
+  category: { select: { name: true } },
+  product: { select: { categoryId: true, category: { select: { name: true } } } },
+  catalogItemName: true, description: true,
   approximateQuantity: true, quantityUnit: true, deliveryCity: true, requestedTiming: true,
   partDescription: true, moldStatus: true, materialName: true, color: true,
   materialRequestKind: true, polymerName: true, grade: true, brand: true,
@@ -58,9 +72,13 @@ const detailSelect = {
 const accountSummarySelect = { id: true, displayName: true, mobile: true } as const;
 const adminListSelect = {
   id: true,
+  trackingCode: true,
   type: true,
   status: true,
   version: true,
+  categoryId: true,
+  category: { select: { name: true } },
+  product: { select: { categoryId: true, category: { select: { name: true } } } },
   catalogItemName: true,
   createdAt: true,
   updatedAt: true,
@@ -110,8 +128,11 @@ type DetailRow = Prisma.InquiryGetPayload<{ select: typeof detailSelect }>;
 export function mapCustomerInquiry(row: Row): CustomerInquiry {
   return {
     id: row.id,
+    trackingCode: row.trackingCode ?? null,
     type: row.type,
     status: row.status,
+    categoryId: row.categoryId ?? row.product?.categoryId ?? null,
+    categoryName: row.category?.name ?? row.product?.category?.name ?? null,
     catalogItemName: row.catalogItemName,
     description: row.description,
     approximateQuantity: row.approximateQuantity,
@@ -162,9 +183,12 @@ export function mapCustomerInquiryDetail(row: DetailRow): CustomerInquiryDetail 
 function mapAdminListItem(row: AdminListRow): AdminInquiryListItem {
   return {
     id: row.id,
+    trackingCode: row.trackingCode ?? null,
     type: row.type,
     status: row.status,
     version: row.version,
+    categoryId: row.categoryId ?? row.product?.categoryId ?? null,
+    categoryName: row.category?.name ?? row.product?.category?.name ?? null,
     catalogItemName: row.catalogItemName,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -221,11 +245,23 @@ function adminWhere(query: AdminInquiryListQuery): Prisma.InquiryWhereInput {
   return {
     ...(query.type ? { type: query.type } : {}),
     ...(query.status ? { status: query.status } : {}),
+    ...(query.categoryId
+      ? {
+          OR: [
+            { categoryId: query.categoryId },
+            { product: { is: { categoryId: query.categoryId } } },
+          ],
+        }
+      : {}),
+    ...(query.productId ? { productId: query.productId } : {}),
+    ...(query.materialId ? { materialId: query.materialId } : {}),
+    ...(query.injectionServiceId ? { injectionServiceId: query.injectionServiceId } : {}),
     ...(query.assignedAdminId ? { assignedAdminId: query.assignedAdminId } : query.unassigned === true ? { assignedAdminId: null } : query.unassigned === false ? { assignedAdminId: { not: null } } : {}),
     ...(query.from || query.to ? { createdAt: { ...(query.from ? { gte: query.from } : {}), ...(query.to ? { lt: query.to } : {}) } } : {}),
     ...(q ? {
       OR: [
         { id: { startsWith: q } },
+        { trackingCode: { contains: q, mode: 'insensitive' } },
         { catalogItemName: { contains: q, mode: 'insensitive' } },
         ...(mobile ? [{ owner: { is: { mobile } } } satisfies Prisma.InquiryWhereInput] : []),
       ],
@@ -238,7 +274,7 @@ export class PrismaInquiryRepository implements InquiryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   findPublishedProduct(id: string) {
-    return this.prisma.product.findFirst({ where: { id, ...eligible() }, select: { id: true, name: true } });
+    return this.prisma.product.findFirst({ where: { id, ...eligible() }, select: { id: true, name: true, categoryId: true } });
   }
   findPublishedService(id: string) {
     return this.prisma.injectionService.findFirst({ where: { id, ...eligible() }, select: { id: true, name: true } });
@@ -247,40 +283,101 @@ export class PrismaInquiryRepository implements InquiryRepository {
     return this.prisma.material.findFirst({ where: { id, ...eligible() }, select: { id: true, name: true } });
   }
 
-  create(ownerId: string, input: InquiryCreateInput) {
-    return this.prisma.$transaction(async (transaction) => {
-      const inquiry = await transaction.inquiry.create({
-        data: {
-          type: input.type,
-          status: 'SUBMITTED',
-          ownerId,
-          productId: input.productId ?? null,
-          injectionServiceId: input.injectionServiceId ?? null,
-          materialId: input.materialId ?? null,
-          catalogItemName: optional(input.catalogItemName),
-          description: optional(input.description),
-          approximateQuantity: optional(input.approximateQuantity),
-          quantityUnit: optional(input.quantityUnit),
-          deliveryCity: optional(input.deliveryCity),
-          requestedTiming: optional(input.requestedTiming),
-          partDescription: optional(input.partDescription),
-          moldStatus: optional(input.moldStatus),
-          materialName: optional(input.materialName),
-          color: optional(input.color),
-          materialRequestKind: input.materialRequestKind ?? null,
-          polymerName: optional(input.polymerName),
-          grade: optional(input.grade),
-          brand: optional(input.brand),
-          materialCondition: input.materialCondition ?? null,
-          application: optional(input.application),
-          specifications: optional(input.specifications),
-        },
-        select: { id: true },
-      });
-      await transaction.inquiryStatusHistory.create({ data: { inquiryId: inquiry.id, fromStatus: null, toStatus: 'SUBMITTED', actorId: ownerId } });
-      const row = await transaction.inquiry.findUniqueOrThrow({ where: { id: inquiry.id }, select });
-      return mapCustomerInquiry(row);
+  async findByIdempotencyKey(ownerId: string, idempotencyKey: string) {
+    const row = await this.prisma.inquiry.findUnique({
+      where: { ownerId_idempotencyKey: { ownerId, idempotencyKey } },
+      select,
     });
+    return row ? mapCustomerInquiry(row) : null;
+  }
+
+  async findRecentDuplicate(ownerId: string, criteria: DuplicateInquiryCriteria) {
+    return this.prisma.inquiry.findFirst({
+      where: {
+        ownerId,
+        type: criteria.type,
+        createdAt: { gte: criteria.since },
+        ...(criteria.type === 'PRODUCT' ? { productId: criteria.productId ?? null } : {}),
+        ...(criteria.type === 'INJECTION_SERVICE'
+          ? {
+              injectionServiceId: criteria.injectionServiceId ?? null,
+              partDescription: criteria.partDescription ?? null,
+            }
+          : {}),
+        ...(criteria.type === 'MATERIAL'
+          ? {
+              materialId: criteria.materialId ?? null,
+              materialRequestKind: criteria.materialRequestKind ?? null,
+              polymerName: criteria.polymerName ?? null,
+            }
+          : {}),
+        ...(criteria.type === 'GENERAL_CONTACT'
+          ? { description: criteria.description ?? null }
+          : {
+              approximateQuantity: criteria.approximateQuantity ?? null,
+              description: criteria.description ?? null,
+            }),
+      },
+      orderBy: [{ createdAt: 'desc' }],
+      select: { id: true, trackingCode: true },
+    });
+  }
+
+  async recordSuspiciousEvent(action: string, ownerId: string, metadata: Record<string, unknown>): Promise<void> {
+    await recordAuditEvent(this.prisma, action, ownerId, metadata);
+  }
+
+  async create(ownerId: string, input: InquiryCreateInput) {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const trackingCode = input.trackingCode ?? generateTrackingCode();
+      try {
+        return await this.prisma.$transaction(async (transaction) => {
+          const inquiry = await transaction.inquiry.create({
+            data: {
+              trackingCode,
+              idempotencyKey: optional(input.idempotencyKey),
+              type: input.type,
+              status: 'SUBMITTED',
+              ownerId,
+              categoryId: input.categoryId ?? null,
+              productId: input.productId ?? null,
+              injectionServiceId: input.injectionServiceId ?? null,
+              materialId: input.materialId ?? null,
+              catalogItemName: optional(input.catalogItemName),
+              description: optional(input.description),
+              approximateQuantity: optional(input.approximateQuantity),
+              quantityUnit: optional(input.quantityUnit),
+              deliveryCity: optional(input.deliveryCity),
+              requestedTiming: optional(input.requestedTiming),
+              partDescription: optional(input.partDescription),
+              moldStatus: optional(input.moldStatus),
+              materialName: optional(input.materialName),
+              color: optional(input.color),
+              materialRequestKind: input.materialRequestKind ?? null,
+              polymerName: optional(input.polymerName),
+              grade: optional(input.grade),
+              brand: optional(input.brand),
+              materialCondition: input.materialCondition ?? null,
+              application: optional(input.application),
+              specifications: optional(input.specifications),
+            },
+            select: { id: true },
+          });
+          await transaction.inquiryStatusHistory.create({ data: { inquiryId: inquiry.id, fromStatus: null, toStatus: 'SUBMITTED', actorId: ownerId } });
+          const row = await transaction.inquiry.findUniqueOrThrow({ where: { id: inquiry.id }, select });
+          return mapCustomerInquiry(row);
+        });
+      } catch (error) {
+        const isUnique = typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
+        if (!isUnique) throw error;
+        if (input.idempotencyKey) {
+          const existing = await this.findByIdempotencyKey(ownerId, input.idempotencyKey);
+          if (existing) return existing;
+        }
+        if (input.trackingCode || attempt === 2) throw error;
+      }
+    }
+    throw new Error('Failed to generate unique inquiry tracking code');
   }
 
   async list(ownerId: string, query: InquiryListQuery) {

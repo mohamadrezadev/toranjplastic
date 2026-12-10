@@ -7,6 +7,10 @@ export class AdminInquiryListQueryDto {
   @Type(() => Number) @IsInt() @Min(1) @Max(100) pageSize = 20;
   @IsOptional() @IsEnum(InquiryType) type?: InquiryType;
   @IsOptional() @IsEnum(InquiryStatus) status?: InquiryStatus;
+  @IsOptional() @IsString() @MinLength(1) @MaxLength(191) categoryId?: string;
+  @IsOptional() @IsString() @MinLength(1) @MaxLength(191) productId?: string;
+  @IsOptional() @IsString() @MinLength(1) @MaxLength(191) materialId?: string;
+  @IsOptional() @IsString() @MinLength(1) @MaxLength(191) injectionServiceId?: string;
   @IsOptional() @IsString() @MinLength(1) @MaxLength(191) assignedAdminId?: string;
   @IsOptional() @Transform(({ value }) => value === 'true' ? true : value === 'false' ? false : value) @IsBoolean() unassigned?: boolean;
   @IsOptional() @IsDateString({ strict: true }) from?: string;

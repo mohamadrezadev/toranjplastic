@@ -12,23 +12,29 @@ import {
 
 const value = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 
+function safeCustomerNext(next: string) {
+  if (!next.startsWith("/") || next.startsWith("//")) return "";
+  return next === "/account" || next.startsWith("/account/") || next === "/inquiry" || next.startsWith("/inquiry/")
+    ? next
+    : "";
+}
+
 function loginDestination(next: string, isStaff: boolean) {
   const fallback = isStaff ? "/admin" : "/account";
   if (!next.startsWith("/") || next.startsWith("//")) return fallback;
   if (isStaff) return next === "/admin" || next.startsWith("/admin/") ? next : fallback;
-  return next === "/account" || next.startsWith("/account/") || next === "/inquiry" || next.startsWith("/inquiry/")
-    ? next
-    : fallback;
+  return safeCustomerNext(next) || fallback;
 }
 
 export async function loginAction(form: FormData) {
+  const safeNext = safeCustomerNext(value(form, "next"));
   let response: Response;
   try {
     response = await loginAccount({ mobile: value(form, "mobile"), password: value(form, "password") });
   } catch {
-    redirect("/auth/login?error=invalid");
+    redirect(`/auth/login?error=invalid${safeNext ? `&next=${encodeURIComponent(safeNext)}` : ""}`);
   }
-  if (!response.ok) redirect("/auth/login?error=invalid");
+  if (!response.ok) redirect(`/auth/login?error=invalid${safeNext ? `&next=${encodeURIComponent(safeNext)}` : ""}`);
   const next = value(form, "next");
   const account: unknown = await response.clone().json().catch(() => null);
   const isStaff = typeof account === "object" && account !== null && "role" in account && ["ADMIN", "SALES", "OPERATOR"].includes(String(account.role));
@@ -36,6 +42,7 @@ export async function loginAction(form: FormData) {
 }
 
 export async function registerAction(form: FormData) {
+  const safeNext = safeCustomerNext(value(form, "next"));
   const email = value(form, "email");
   const companyName = value(form, "companyName");
   const payload = {
@@ -46,8 +53,8 @@ export async function registerAction(form: FormData) {
     ...(companyName ? { companyName } : {}),
   };
   const response = await registerAccount(payload);
-  if (!response.ok) redirect("/auth/register?error=invalid");
-  redirect("/auth/login?registered=1");
+  if (!response.ok) redirect(`/auth/register?error=invalid${safeNext ? `&next=${encodeURIComponent(safeNext)}` : ""}`);
+  redirect(`/auth/login?registered=1${safeNext ? `&next=${encodeURIComponent(safeNext)}` : ""}`);
 }
 
 export async function logoutAction() {

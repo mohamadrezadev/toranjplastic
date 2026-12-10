@@ -54,14 +54,14 @@ export class InquiryController {
   }
 
   @Post('product') @UseGuards(CsrfGuard)
-  product(@Body() dto: CreateProductInquiryDto, @Req() request: AuthenticatedRequest) { return this.inquiries.createProduct(this.ownerId(request), dto); }
+  product(@Body() dto: CreateProductInquiryDto, @Req() request: AuthenticatedRequest) { return this.inquiries.createProduct(this.ownerId(request), dto, request.ip || 'unknown'); }
 
   @Post('injection-service') @UseGuards(CsrfGuard)
-  injection(@Body() dto: CreateInjectionInquiryDto, @Req() request: AuthenticatedRequest) { return this.inquiries.createInjection(this.ownerId(request), dto); }
+  injection(@Body() dto: CreateInjectionInquiryDto, @Req() request: AuthenticatedRequest) { return this.inquiries.createInjection(this.ownerId(request), dto, request.ip || 'unknown'); }
 
   @Post('material') @UseGuards(CsrfGuard)
-  material(@Body() dto: CreateMaterialInquiryDto, @Req() request: AuthenticatedRequest) { return this.inquiries.createMaterial(this.ownerId(request), dto); }
+  material(@Body() dto: CreateMaterialInquiryDto, @Req() request: AuthenticatedRequest) { return this.inquiries.createMaterial(this.ownerId(request), dto, request.ip || 'unknown'); }
 
   @Post('contact') @UseGuards(CsrfGuard)
-  contact(@Body() dto: CreateContactInquiryDto, @Req() request: AuthenticatedRequest) { return this.inquiries.createContact(this.ownerId(request), dto); }
+  contact(@Body() dto: CreateContactInquiryDto, @Req() request: AuthenticatedRequest) { return this.inquiries.createContact(this.ownerId(request), dto, request.ip || 'unknown'); }
 }

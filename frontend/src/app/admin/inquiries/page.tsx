@@ -11,21 +11,16 @@ import { EmptyState } from "@/components/feedback";
 import { Button, Input, JalaliDateInput, Select, StatusBadge } from "@/components/ui";
 import { inquiryStatusTone } from "@/components/account/inquiry-labels";
 import { getAdminInquirySummary, inquiryStatusLabels, inquiryStatuses, inquiryTypeLabels, inquiryTypes, listAdminAssignees, listAdminInquiries } from "@/features/admin-inquiries";
+import { listPublicCategories } from "@/lib/public-content";
 import styles from "./Inquiry.module.css";
 
 export const metadata: Metadata = { title: "کارتابل استعلام‌ها", robots: { index: false, follow: false } };
 export const instant = false;
 
-type Params = { page?: string; q?: string; type?: string; status?: string; assignment?: string; from?: string; to?: string };
+type Params = { page?: string; q?: string; type?: string; status?: string; categoryId?: string; assignment?: string; from?: string; to?: string };
 
 const day = (value: string) => new Intl.DateTimeFormat("fa-IR").format(new Date(value));
 
-/*
- * Inquiry inbox (OpenSpec change rebuild-ui-with-astryx, task 8.4): real summary
- * counts, URL-based filters (a plain GET form), an Astryx Table on wide screens
- * and cards on narrow ones, the shared empty state and page links that keep
- * every filter. Data loading and the filter contract are unchanged.
- */
 export default async function AdminInquiriesPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
   const page = Math.max(1, Number(params.page ?? "1") || 1);
@@ -33,24 +28,31 @@ export default async function AdminInquiriesPage({ searchParams }: { searchParam
     page, pageSize: 20, q: params.q?.trim() || undefined,
     type: inquiryTypes.includes(params.type as never) ? params.type : undefined,
     status: inquiryStatuses.includes(params.status as never) ? params.status : undefined,
+    categoryId: params.categoryId?.trim() || undefined,
     assignedAdminId: params.assignment && params.assignment !== "unassigned" ? params.assignment : undefined,
     unassigned: params.assignment === "unassigned" ? true : undefined,
     from: params.from || undefined, to: params.to || undefined,
   };
-  const [result, summary, assignees] = await Promise.all([listAdminInquiries(filters), getAdminInquirySummary(), listAdminAssignees()]);
+  const [result, summary, assignees, categories] = await Promise.all([
+    listAdminInquiries(filters),
+    getAdminInquirySummary(),
+    listAdminAssignees(),
+    listPublicCategories().catch(() => []),
+  ]);
   // Page links use the page's own parameter names (`assignment`), so every filter survives a page change.
   const pageHref = (target: number) => {
     const query = new URLSearchParams();
     if (params.q?.trim()) query.set("q", params.q.trim());
     if (filters.type) query.set("type", filters.type);
     if (filters.status) query.set("status", filters.status);
+    if (filters.categoryId) query.set("categoryId", filters.categoryId);
     if (params.assignment) query.set("assignment", params.assignment);
     if (filters.from) query.set("from", filters.from);
     if (filters.to) query.set("to", filters.to);
     query.set("page", String(target));
     return `/admin/inquiries?${query}`;
   };
-  const hasFilters = Boolean(filters.q || filters.type || filters.status || params.assignment || filters.from || filters.to);
+  const hasFilters = Boolean(filters.q || filters.type || filters.status || filters.categoryId || params.assignment || filters.from || filters.to);
 
   return (
     <VStack gap={4}>
@@ -75,6 +77,10 @@ export default async function AdminInquiriesPage({ searchParams }: { searchParam
               <Select label="وضعیت" name="status" defaultValue={filters.status ?? ""}>
                 <option value="">همه</option>
                 {inquiryStatuses.map((item) => <option key={item} value={item}>{inquiryStatusLabels[item]}</option>)}
+              </Select>
+              <Select label="دسته‌بندی محصول" name="categoryId" defaultValue={filters.categoryId ?? ""}>
+                <option value="">همه دسته‌بندی‌ها</option>
+                {categories.map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
               </Select>
               <Select label="مسئول" name="assignment" defaultValue={params.assignment ?? ""}>
                 <option value="">همه</option>
@@ -110,7 +116,10 @@ export default async function AdminInquiriesPage({ searchParams }: { searchParam
                       <TableCell>
                         <VStack gap={0.5} hAlign="start">
                           <Link href={`/admin/inquiries/${item.id}`} className={styles.rowLink}>{item.catalogItemName ?? "درخواست مشتری"}</Link>
-                          <Text as="span" type="supporting" color="secondary" dir="ltr">{item.id.slice(-10)}</Text>
+                          <Text as="span" type="supporting" color="secondary" dir="ltr">
+                            {item.trackingCode ?? item.id.slice(-10)}
+                            {item.categoryName ? ` · ${item.categoryName}` : ""}
+                          </Text>
                         </VStack>
                       </TableCell>
                       <TableCell>
@@ -140,11 +149,11 @@ export default async function AdminInquiriesPage({ searchParams }: { searchParam
                       </HStack>
                       <HStack gap={2} hAlign="between" wrap="wrap">
                         <Text as="span" type="supporting" color="secondary">{item.ownerSummary.displayName}</Text>
-                        <Text as="span" type="supporting" color="secondary">{inquiryTypeLabels[item.type]}</Text>
+                        <Text as="span" type="supporting" color="secondary">{inquiryTypeLabels[item.type]}{item.categoryName ? ` · ${item.categoryName}` : ""}</Text>
                       </HStack>
                       <HStack gap={2} hAlign="between" wrap="wrap">
-                        <Text as="span" type="supporting" color="secondary">{item.assigneeSummary?.displayName ?? "بدون مسئول"}</Text>
-                        <Text as="span" type="supporting" color="secondary"><time dateTime={item.createdAt}>{day(item.createdAt)}</time></Text>
+                        <Text as="span" type="supporting" color="secondary" dir="ltr">{item.trackingCode ?? item.id.slice(-10)}</Text>
+                        <Text as="span" type="supporting" color="secondary">{item.assigneeSummary?.displayName ?? "بدون مسئول"} · <time dateTime={item.createdAt}>{day(item.createdAt)}</time></Text>
                       </HStack>
                     </VStack>
                   </Card>

@@ -15,7 +15,8 @@ export interface InquiryMessage {
 }
 
 export interface CustomerInquiry {
-  id: string; type: InquiryType; status: InquiryStatus; version?: number; catalogItemName: string | null;
+  id: string; trackingCode?: string | null; type: InquiryType; status: InquiryStatus; version?: number;
+  categoryId?: string | null; categoryName?: string | null; catalogItemName: string | null;
   description: string | null; approximateQuantity: string | null; quantityUnit: string | null;
   deliveryCity: string | null; requestedTiming: string | null; partDescription: string | null;
   moldStatus: string | null; materialName: string | null; color: string | null;
@@ -44,6 +45,9 @@ export class InquiryApiError extends Error {
   constructor(
     public status: number,
     public detail?: string,
+    public code?: string,
+    public existingInquiryId?: string,
+    public trackingCode?: string,
   ) {
     super("Inquiry API error");
   }
@@ -55,6 +59,9 @@ const nullableString = (value: unknown) => value === null || typeof value === "s
 
 export function isCustomerInquiry(value: unknown): value is CustomerInquiry {
   if (!record(value) || typeof value.id !== "string" || !inquiryTypes.includes(value.type as InquiryType) || !inquiryStatuses.includes(value.status as InquiryStatus)) return false;
+  if (value.trackingCode !== undefined && !nullableString(value.trackingCode)) return false;
+  if (value.categoryId !== undefined && !nullableString(value.categoryId)) return false;
+  if (value.categoryName !== undefined && !nullableString(value.categoryName)) return false;
   const nullableKeys = ["catalogItemName", "description", "approximateQuantity", "quantityUnit", "deliveryCity", "requestedTiming", "partDescription", "moldStatus", "materialName", "color", "polymerName", "grade", "brand", "application", "specifications"];
   return nullableKeys.every((key) => nullableString(value[key])) && typeof value.createdAt === "string" && typeof value.updatedAt === "string" && Array.isArray(value.statusHistory) && value.statusHistory.every((item) => record(item) && typeof item.id === "string" && inquiryStatuses.includes(item.toStatus as InquiryStatus) && typeof item.createdAt === "string");
 }
@@ -65,8 +72,19 @@ export const isCustomerInquiryDetail = (value: unknown): value is CustomerInquir
 async function parse(response: Response) {
   if (!response.ok) {
     let detail: string | undefined;
+    let code: string | undefined;
+    let existingInquiryId: string | undefined;
+    let trackingCode: string | undefined;
     try {
-      const body = (await response.json()) as { message?: unknown };
+      const body = (await response.json()) as {
+        message?: unknown;
+        code?: unknown;
+        existingInquiryId?: unknown;
+        trackingCode?: unknown;
+      };
+      if (typeof body?.code === "string") code = body.code;
+      if (typeof body?.existingInquiryId === "string") existingInquiryId = body.existingInquiryId;
+      if (typeof body?.trackingCode === "string") trackingCode = body.trackingCode;
       if (typeof body?.message === "string" && body.message.trim().length > 0 && body.message.length <= 240) {
         detail = body.message.trim();
       } else if (Array.isArray(body?.message)) {
@@ -76,7 +94,7 @@ async function parse(response: Response) {
     } catch {
       // Ignore non-JSON error body
     }
-    throw new InquiryApiError(response.status, detail);
+    throw new InquiryApiError(response.status, detail, code, existingInquiryId, trackingCode);
   }
   try { return await response.json() as unknown; } catch { throw new InquiryApiError(502); }
 }

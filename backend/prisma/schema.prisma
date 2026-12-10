@@ -208,6 +208,7 @@ model Category {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
   products        Product[]
+  inquiries       Inquiry[]
 
   @@index([status, publishedAt, displayOrder])
 }
@@ -379,6 +380,8 @@ model ManagedPage {
 
 model Inquiry {
   id                  String                     @id @default(cuid())
+  trackingCode        String?                    @unique
+  idempotencyKey      String?
   type                InquiryType
   status              InquiryStatus              @default(SUBMITTED)
   version             Int                        @default(0)
@@ -386,6 +389,8 @@ model Inquiry {
   owner               User                       @relation("InquiryOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   assignedAdminId     String?
   assignedAdmin       User?                      @relation("InquiryAssignee", fields: [assignedAdminId], references: [id], onDelete: Restrict)
+  categoryId          String?
+  category            Category?                  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   productId           String?
   product             Product?                   @relation(fields: [productId], references: [id], onDelete: SetNull)
   injectionServiceId  String?
@@ -418,11 +423,13 @@ model Inquiry {
   assignmentHistory   InquiryAssignmentHistory[]
   quotations          Quotation[]
 
+  @@unique([ownerId, idempotencyKey])
   @@index([ownerId, createdAt])
   @@index([ownerId, type, createdAt])
   @@index([ownerId, status, createdAt])
   @@index([status, createdAt])
   @@index([assignedAdminId, status, createdAt])
+  @@index([categoryId])
   @@index([productId])
   @@index([injectionServiceId])
   @@index([materialId])

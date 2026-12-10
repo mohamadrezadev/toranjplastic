@@ -13,7 +13,7 @@ import type { AdminInquiry } from '../src/inquiries/inquiry.types.js';
 
 const account = (role: 'ADMIN' | 'SALES' | 'OPERATOR' | 'CUSTOMER') => ({ id: `${role.toLowerCase()}-1`, mobile: '+989123456789', displayName: role, email: null, companyName: null, role, status: 'ACTIVE', lastLoginAt: null, createdAt: new Date(), updatedAt: new Date() });
 const detail: AdminInquiry = {
-  id: 'i1', type: 'PRODUCT', status: 'SUBMITTED', version: 0, catalogItemName: 'محصول نمونه',
+  id: 'i1', trackingCode: 'TRJ-234567', type: 'PRODUCT', status: 'SUBMITTED', version: 0, categoryId: 'cat-1', categoryName: 'صنعتی', catalogItemName: 'محصول نمونه',
   description: null, approximateQuantity: null, quantityUnit: null, deliveryCity: null,
   requestedTiming: null, partDescription: null, moldStatus: null, materialName: null,
   color: null, materialRequestKind: null, polymerName: null, grade: null, brand: null,
@@ -27,7 +27,9 @@ describe('admin inquiry API contract', () => {
   let app: INestApplication;
   let sessionAccount = account('ADMIN');
   const repository: InquiryRepository = {
-    findPublishedProduct: vi.fn(), findPublishedService: vi.fn(), findPublishedMaterial: vi.fn(), create: vi.fn(), list: vi.fn(), getOwned: vi.fn(), customerAddMessage: vi.fn(),
+    findPublishedProduct: vi.fn(), findPublishedService: vi.fn(), findPublishedMaterial: vi.fn(),
+    findByIdempotencyKey: vi.fn(), findRecentDuplicate: vi.fn(), recordSuspiciousEvent: vi.fn().mockResolvedValue(undefined),
+    create: vi.fn(), list: vi.fn(), getOwned: vi.fn(), customerAddMessage: vi.fn(),
     adminList: vi.fn(), adminSummary: vi.fn(), adminAssignees: vi.fn(), getAdmin: vi.fn(), adminTransitionStatus: vi.fn(), adminAssign: vi.fn(), adminAddNote: vi.fn(), adminAddMessage: vi.fn(),
   };
   const prisma = { authSession: { findUnique: vi.fn() } };
@@ -57,9 +59,10 @@ describe('admin inquiry API contract', () => {
   const admin = (method: 'get' | 'post' | 'patch', path: string) => request(app.getHttpServer())[method](path).set('cookie', 'toranj_session=session; toranj_csrf=csrf');
 
   it('protects list and returns no-store real summary for an Admin', async () => {
-    const list = await admin('get', '/api/v1/admin/inquiries').expect(200);
+    const list = await admin('get', '/api/v1/admin/inquiries?categoryId=cat-1').expect(200);
     expect(list.headers['cache-control']).toBe('no-store');
     expect(list.body).toMatchObject({ page: 1, total: 0 });
+    expect(repository.adminList).toHaveBeenCalledWith(expect.objectContaining({ categoryId: 'cat-1' }));
     await admin('get', '/api/v1/admin/inquiries/summary').expect(200, { total: 1, unassigned: 1, submitted: 1, underReview: 0 });
   });
 

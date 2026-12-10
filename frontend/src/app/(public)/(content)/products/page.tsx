@@ -68,7 +68,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             <LinkProvider component="a">
               <Button href="#product-catalog" variant="primary">مشاهده محصولات</Button>
             </LinkProvider>
-            <Button href="/inquiry/product" variant="secondary">ثبت استعلام محصول</Button>
+            <Button href={category ? `/inquiry/product?category=${encodeURIComponent(category)}` : "/inquiry/product"} variant="secondary">ثبت استعلام محصول</Button>
           </>}
         />
         <Section id="product-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>

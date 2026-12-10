@@ -7,7 +7,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { PortalHeader } from "@/components/account/PortalHeader";
 import { formatInquiryDay, inquiryStatusLabel, inquiryStatusTone, inquiryTypeLabel } from "@/components/account/inquiry-labels";
 import { EmptyState } from "@/components/feedback";
-import { Button, Select, StatusBadge } from "@/components/ui";
+import { Button, DirectionalData, Select, StatusBadge } from "@/components/ui";
 import { listInquiries, inquiryStatuses, inquiryTypes } from "@/lib/inquiries";
 import styles from "@/components/account/PortalPage.module.css";
 
@@ -46,7 +46,10 @@ export default async function InquiryListPage({ searchParams }: { searchParams: 
               <Card elevation="low" className={styles.listCard}>
                 <HStack gap={4} vAlign="center" hAlign="between" wrap="wrap">
                   <VStack gap={1} hAlign="start" className={styles.itemMain}>
-                    <Text as="span" type="supporting" color="secondary">{inquiryTypeLabel[item.type]}</Text>
+                    <HStack gap={2} wrap="wrap" vAlign="center">
+                      <Text as="span" type="supporting" color="secondary">{inquiryTypeLabel[item.type]}</Text>
+                      {item.trackingCode ? <DirectionalData>{item.trackingCode}</DirectionalData> : null}
+                    </HStack>
                     <Link href={`/account/inquiries/${item.id}`} color="inherit" type="inherit" weight="bold" className={`${styles.cardLink} ${styles.itemName}`}>{item.catalogItemName ?? inquiryTypeLabel[item.type]}</Link>
                   </VStack>
                   <HStack gap={3} vAlign="center" wrap="wrap">

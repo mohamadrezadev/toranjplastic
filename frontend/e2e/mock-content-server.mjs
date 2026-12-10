@@ -333,8 +333,11 @@ const ownerSummary = {
 };
 const inquiry = {
   id: "inquiry-1",
+  trackingCode: "TRJ-AB23CD",
   type: "PRODUCT",
   status: "SUBMITTED",
+  categoryId: "category-1",
+  categoryName: "محصولات صنعتی",
   catalogItemName: product.name,
   description: "درخواست آزمون",
   approximateQuantity: "100",
@@ -435,6 +438,13 @@ const customerSentQuotation = {
 
 const routes = new Map([
   ["/api/v1/health", { status: 200, body: { status: "ok" } }],
+  [
+    "/api/v1/public/content/categories",
+    {
+      status: 200,
+      body: [{ id: "category-1", name: "محصولات صنعتی", slug: "industrial" }],
+    },
+  ],
   [
     "/api/v1/public/content/products",
     { status: 200, body: collection([product]) },
@@ -1211,11 +1221,38 @@ createServer((request, response) => {
     // whole description is the counter key, so a test can prove that a failed
     // submission is made exactly once even with parallel workers.
     return readRequestText(request).then((raw) => {
-      const description = (raw.match(/"description"s*:s*"([^"]*)"/) ?? [])[1] ?? "";
+      let parsed = {};
+      try {
+        parsed = raw ? JSON.parse(raw) : {};
+      } catch {
+        parsed = {};
+      }
+      const description =
+        typeof parsed.description === "string" ? parsed.description : "";
       if (description) inquiryAttempts.set(description, (inquiryAttempts.get(description) ?? 0) + 1);
       if (authenticated && csrf && description.includes("FIXTURE_INVALID")) {
         response.writeHead(400, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
         return response.end(JSON.stringify({ message: "Bad request" }));
+      }
+      if (authenticated && csrf && description.includes("FIXTURE_DUPLICATE")) {
+        response.writeHead(409, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        return response.end(
+          JSON.stringify({
+            code: "INQUIRY_DUPLICATE_RECENT",
+            message: "درخواست مشابهی اخیراً ثبت شده است.",
+            existingInquiryId: "inquiry-1",
+            trackingCode: "TRJ-AB23CD",
+          }),
+        );
+      }
+      if (authenticated && csrf && description.includes("FIXTURE_RATE_LIMIT")) {
+        response.writeHead(429, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        return response.end(
+          JSON.stringify({
+            code: "INQUIRY_RATE_LIMITED",
+            message: "تعداد درخواست‌ها بیش از حد مجاز است.",
+          }),
+        );
       }
       if (authenticated && csrf && description.includes("FIXTURE_UNAVAILABLE")) {
         response.writeHead(503, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -1738,16 +1775,21 @@ createServer((request, response) => {
     );
   }
   if (url.pathname === "/api/v1/admin/inquiries" && request.method === "GET") {
+    const requestedCategoryId = url.searchParams.get("categoryId");
+    const filteredItems =
+      requestedCategoryId && requestedCategoryId !== adminInquiry.categoryId
+        ? []
+        : [adminInquiry];
     response.writeHead(200, {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
     });
     return response.end(
       JSON.stringify({
-        items: [adminInquiry],
+        items: filteredItems,
         page: 1,
-        pageSize: 20,
-        total: 1,
+        pageSize: filteredItems.length === 0 ? 20 : 20,
+        total: filteredItems.length,
         pageCount: 1,
       }),
     );

@@ -7,10 +7,13 @@ class OptionalCommonFieldsDto {
   @IsOptional() @IsString() @MaxLength(120) deliveryCity?: string;
   @IsOptional() @IsString() @MaxLength(160) requestedTiming?: string;
   @IsOptional() @IsString() @MaxLength(4000) description?: string;
+  @IsOptional() @IsString() @MaxLength(128) idempotencyKey?: string;
+  @IsOptional() @IsString() @MaxLength(200) website?: string;
 }
 
 export class CreateProductInquiryDto extends OptionalCommonFieldsDto {
   @IsString() @MinLength(1) @MaxLength(191) productId!: string;
+  @IsOptional() @IsString() @MaxLength(191) categoryId?: string;
 }
 
 export class CreateInjectionInquiryDto extends OptionalCommonFieldsDto {
@@ -36,6 +39,8 @@ export class CreateMaterialInquiryDto extends OptionalCommonFieldsDto {
 
 export class CreateContactInquiryDto {
   @IsString() @MinLength(1) @MaxLength(4000) description!: string;
+  @IsOptional() @IsString() @MaxLength(128) idempotencyKey?: string;
+  @IsOptional() @IsString() @MaxLength(200) website?: string;
 }
 
 export class InquiryListQueryDto {

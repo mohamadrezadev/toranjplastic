@@ -25,8 +25,11 @@ export interface InquiryAttachmentItem {
 
 export interface CustomerInquiry {
   id: string;
+  trackingCode: string | null;
   type: InquiryType;
   status: InquiryStatus;
+  categoryId?: string | null;
+  categoryName?: string | null;
   catalogItemName: string | null;
   description: string | null;
   approximateQuantity: string | null;
@@ -56,6 +59,9 @@ export interface CustomerInquiryDetail extends CustomerInquiry {
 
 export interface InquiryCreateInput {
   type: InquiryType;
+  trackingCode?: string;
+  idempotencyKey?: string;
+  categoryId?: string;
   productId?: string;
   injectionServiceId?: string;
   materialId?: string;
@@ -101,9 +107,12 @@ export interface AdminAccountSummary {
 
 export interface AdminInquiryListItem {
   id: string;
+  trackingCode: string | null;
   type: InquiryType;
   status: InquiryStatus;
   version: number;
+  categoryId?: string | null;
+  categoryName?: string | null;
   catalogItemName: string | null;
   createdAt: string;
   updatedAt: string;
@@ -147,6 +156,10 @@ export interface AdminInquiryListQuery {
   pageSize: number;
   type?: InquiryType;
   status?: InquiryStatus;
+  categoryId?: string;
+  productId?: string;
+  materialId?: string;
+  injectionServiceId?: string;
   assignedAdminId?: string;
   unassigned?: boolean;
   from?: Date;

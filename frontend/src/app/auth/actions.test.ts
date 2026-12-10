@@ -56,6 +56,14 @@ describe("registerAction", () => {
     });
   });
 
+  it("preserves safe inquiry next path through registration back to login", async () => {
+    const form = registrationForm();
+    form.set("next", "/inquiry/product?slug=crate-1");
+    await expect(registerAction(form)).rejects.toThrow(
+      "REDIRECT:/auth/login?registered=1&next=%2Finquiry%2Fproduct%3Fslug%3Dcrate-1",
+    );
+  });
+
   it("redirects a failed registration without leaking response details", async () => {
     registerAccountMock.mockResolvedValue(new Response(null, { status: 409 }));
     await expect(registerAction(registrationForm())).rejects.toThrow(

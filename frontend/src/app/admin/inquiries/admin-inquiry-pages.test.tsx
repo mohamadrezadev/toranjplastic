@@ -21,6 +21,11 @@ vi.mock("@/features/admin-inquiries/quotations/api", () => ({
 vi.mock("@/features/admin-inquiries/quotations/actions", () => ({
   saveQuotationDraftAction: vi.fn(), reviseQuotationAction: vi.fn(), sendQuotationAction: vi.fn(),
 }));
+vi.mock("@/lib/public-content", () => ({
+  listPublicCategories: vi.fn().mockResolvedValue([
+    { id: "cat-1", name: "سبد صنعتی", slug: "crates", description: null, image: null, displayOrder: 0, metaTitle: null, metaDescription: null },
+  ]),
+}));
 
 import { getAdminInquiry, getAdminInquirySummary, listAdminAssignees, listAdminInquiries } from "@/features/admin-inquiries/api";
 import { listAdminQuotations } from "@/features/admin-inquiries/quotations/api";
@@ -36,7 +41,7 @@ const renderPage = (ui: ReactNode) => render(ui, { wrapper: PersianAstryx });
 
 const owner = { id: "customer-1", displayName: "مشتری نمونه", mobile: "09121234567", companyName: "شرکت نمونه" };
 const listItem = (over: Partial<AdminInquiryListItem> = {}): AdminInquiryListItem => ({
-  id: "inquiry-abcdefghij1234", type: "PRODUCT", status: "SUBMITTED", version: 0, catalogItemName: "سبد صنعتی نمونه",
+  id: "inquiry-abcdefghij1234", trackingCode: "TRJ-AB23CD", type: "PRODUCT", status: "SUBMITTED", version: 0, categoryId: "cat-1", categoryName: "سبد صنعتی", catalogItemName: "سبد صنعتی نمونه",
   createdAt: "2026-10-10T08:00:00.000Z", updatedAt: "2026-10-10T08:00:00.000Z", ownerSummary: owner, assigneeSummary: null, ...over,
 });
 const detail = (over: Partial<AdminInquiry> = {}): AdminInquiry => ({
@@ -63,22 +68,25 @@ beforeEach(() => {
 describe("admin inquiry inbox (task 8.4)", () => {
   it("shows the real summary, the filters, a table and cards, and page links that keep every filter", async () => {
     vi.mocked(listAdminInquiries).mockResolvedValue({ items: [listItem(), listItem({ id: "inquiry-2zzzzzzzzzzzz", status: "REJECTED", catalogItemName: null })], page: 2, pageSize: 20, total: 45, pageCount: 3 });
-    const { container } = renderPage(await InboxPage({ searchParams: Promise.resolve({ page: "2", q: "سبد", status: "SUBMITTED", assignment: "admin-1" }) }));
+    const { container } = renderPage(await InboxPage({ searchParams: Promise.resolve({ page: "2", q: "سبد", status: "SUBMITTED", categoryId: "cat-1", assignment: "admin-1" }) }));
     expect(screen.getByRole("heading", { level: 1, name: "کارتابل استعلام‌ها" })).toBeInTheDocument();
     const summary = screen.getByRole("group", { name: "خلاصه استعلام‌ها" });
     expect(within(summary).getByText("۱۲")).toBeInTheDocument();
     expect(within(summary).getByText("بدون مسئول")).toBeInTheDocument();
     const filters = screen.getByRole("form", { name: "جست‌وجو و فیلتر" });
     expect(within(filters).getByLabelText("وضعیت")).toHaveValue("SUBMITTED");
+    expect(within(filters).getByLabelText("دسته‌بندی محصول")).toHaveValue("cat-1");
     expect(within(filters).getByLabelText("مسئول")).toHaveValue("admin-1");
     expect(within(filters).getByLabelText(/شناسه، عنوان یا موبایل/)).toHaveValue("سبد");
     const table = screen.getByRole("table", { name: "فهرست استعلام‌ها" });
     expect(within(table).getAllByRole("link", { name: "سبد صنعتی نمونه" })[0]).toHaveAttribute("href", "/admin/inquiries/inquiry-abcdefghij1234");
+    expect(within(table).getAllByText(/TRJ-AB23CD/).length).toBeGreaterThan(0);
     expect(within(table).getAllByText("ردشده").length).toBeGreaterThan(0);
     expect(screen.getByRole("list", { name: "فهرست استعلام‌ها (کارت)" }).querySelectorAll("li")).toHaveLength(2);
     const pages = screen.getByRole("navigation", { name: "صفحه‌بندی فهرست" });
     const previous = within(pages).getByRole("link", { name: "قبلی" }).getAttribute("href") ?? "";
     expect(previous).toContain("assignment=admin-1");
+    expect(previous).toContain("categoryId=cat-1");
     expect(previous).toContain("status=SUBMITTED");
     expect(previous).toContain("page=1");
     expect(await axe(container)).toHaveNoViolations();

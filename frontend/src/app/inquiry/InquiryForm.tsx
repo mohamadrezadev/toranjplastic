@@ -2,40 +2,45 @@
 
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Step, Stepper } from "@astryxdesign/core/Stepper";
-import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { useActionState, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Alert } from "@/components/feedback";
 import { Button, Input, Select, Textarea, type SelectProps } from "@/components/ui";
 import { createInquiryAction, type InquiryFormState } from "./actions";
 import styles from "./Inquiry.module.css";
 
 type Kind = "product" | "injection" | "material" | "contact";
-interface Option { id: string; name: string }
 
-const stepTitles: Record<Kind, string[]> = {
-  product: ["موضوع درخواست", "مقدار و تحویل", "توضیحات تکمیلی"],
-  injection: ["موضوع درخواست", "اطلاعات فنی", "مقدار و تحویل", "توضیحات تکمیلی"],
-  material: ["موضوع درخواست", "مشخصات فنی", "مقدار و تحویل", "توضیحات تکمیلی"],
-  contact: ["شرح درخواست"],
-};
+export interface InquiryOption {
+  id: string;
+  name: string;
+  categoryId?: string | null;
+  categoryName?: string | null;
+}
 
-function FormSection({ step, title, description, active, children }: { step: number; title: string; description?: string; active: boolean; children: ReactNode }) {
-  return <fieldset className={styles.section} data-step-panel={step} hidden={!active}>
-    <legend tabIndex={-1}><span className={styles.legendInner}><span className={styles.sectionIndex} aria-hidden="true">{String(step + 1).padStart(2, "0")}</span><span>{title}</span></span></legend>
-    {description ? <p className={styles.sectionDescription}>{description}</p> : null}
-    <Grid columns={2} gap={4} className={styles.fieldGrid}>{children}</Grid>
-  </fieldset>;
+export interface InquiryCategoryOption {
+  id: string;
+  name: string;
+  slug: string;
 }
 
 /*
- * A native select is uncontrolled, and React resets an uncontrolled field to its
- * default value after a form action finishes, so a failed submission would clear
- * the customer's choice. Holding the value in state keeps it through the failure
- * and through moving between steps (the hidden steps stay mounted).
+ * Holds uncontrolled Select value in React state so validation or server errors
+ * never reset the customer's choice.
  */
 function RememberedSelect({ defaultValue, onChange, ...props }: SelectProps) {
   const [value, setValue] = useState(String(defaultValue ?? ""));
-  return <Select {...props} value={value} onChange={(event) => { setValue(event.currentTarget.value); onChange?.(event); }} />;
+  return (
+    <Select
+      {...props}
+      value={value}
+      onChange={(event) => {
+        setValue(event.currentTarget.value);
+        onChange?.(event);
+      }}
+    />
+  );
 }
 
 const formLabels: Record<Kind, string> = {
@@ -45,116 +50,360 @@ const formLabels: Record<Kind, string> = {
   contact: "فرم تماس عمومی",
 };
 
-export function InquiryForm({ kind, options = [], selectedId }: { kind: Kind; options?: Option[]; selectedId?: string }) {
+const sectionTitles: Record<Kind, { title: string; description: string }> = {
+  product: {
+    title: "مشخصات استعلام محصول",
+    description: "محصول موردنظر و مقدار تقریبی را مشخص کنید؛ اطلاعات تحویل اختیاری است.",
+  },
+  injection: {
+    title: "مشخصات سفارش تزریق پلاستیک",
+    description: "توضیح ساده قطعه کافی است؛ اگر درباره قالب یا ماده مطمئن نیستید گزینه «اطلاع ندارم» را انتخاب کنید.",
+  },
+  material: {
+    title: "مشخصات درخواست مواد اولیه",
+    description: "نوع درخواست، نام ماده و مقدار تقریبی را وارد کنید؛ جزئیات فنی تخصصی اختیاری است.",
+  },
+  contact: {
+    title: "شرح درخواست",
+    description: "موضوع و نیاز خود را کوتاه و روشن بنویسید تا کارشناسان ترنج با شما تماس بگیرند.",
+  },
+};
+
+export interface InquiryFormProps {
+  kind: Kind;
+  options?: InquiryOption[];
+  categories?: InquiryCategoryOption[];
+  selectedId?: string;
+  selectedCategoryId?: string;
+  initialPolymerName?: string;
+  contextLabel?: string;
+  returnTo?: string;
+}
+
+export function InquiryForm({
+  kind,
+  options = [],
+  categories = [],
+  selectedId,
+  selectedCategoryId,
+  initialPolymerName,
+  contextLabel,
+  returnTo,
+}: InquiryFormProps) {
   const [state, action, pending] = useActionState<InquiryFormState, FormData>(createInquiryAction, {});
-  const [currentStep, setCurrentStep] = useState(0);
-  const initialSelectedName = kind === "material" ? (options.find((item) => item.id === selectedId)?.name ?? "") : "";
-  const [polymerName, setPolymerName] = useState(initialSelectedName);
-  const formRef = useRef<HTMLFormElement>(null);
-  const shouldFocusStep = useRef(false);
-  const titles = stepTitles[kind];
-  const finalStep = titles.length - 1;
-  const isLastStep = currentStep === finalStep;
+  const reactId = useId();
+  const [idempotencyKey] = useState(() =>
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `inq-${reactId}-${Date.now()}`,
+  );
+  const initialOption = useMemo(
+    () => options.find((item) => item.id === selectedId),
+    [options, selectedId],
+  );
+  const [categoryId, setCategoryId] = useState(
+    selectedCategoryId ?? initialOption?.categoryId ?? "",
+  );
+  const [productId, setProductId] = useState(selectedId ?? "");
+  const [polymerName, setPolymerName] = useState(
+    kind === "material" ? (initialOption?.name ?? initialPolymerName ?? "") : "",
+  );
+  const submittingRef = useRef(false);
 
-  useEffect(() => {
-    if (!shouldFocusStep.current) return;
-    formRef.current?.querySelector<HTMLElement>(`[data-step-panel="${currentStep}"] legend`)?.focus();
-    shouldFocusStep.current = false;
-  }, [currentStep]);
-
-  const moveTo = (step: number) => {
-    shouldFocusStep.current = true;
-    setCurrentStep(step);
-  };
-
-  const validateCurrentStep = () => {
-    const panel = formRef.current?.querySelector<HTMLFieldSetElement>(`[data-step-panel="${currentStep}"]`);
-    if (!panel) return false;
-    const invalid = Array.from(panel.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea"))
-      .find((control) => !control.checkValidity());
-    if (!invalid) return true;
-    invalid.reportValidity();
-    invalid.focus();
-    return false;
-  };
-
-  const goNext = () => {
-    if (validateCurrentStep() && currentStep < finalStep) moveTo(currentStep + 1);
-  };
+  const filteredProducts = useMemo(() => {
+    if (kind !== "product" || !categoryId) return options;
+    const matches = options.filter((item) => item.categoryId === categoryId);
+    return matches.length > 0 ? matches : options;
+  }, [kind, categoryId, options]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    if (isLastStep) return;
-    event.preventDefault();
-    goNext();
+    if (pending || submittingRef.current) {
+      event.preventDefault();
+      return;
+    }
+    submittingRef.current = true;
   };
 
-  return <form ref={formRef} action={action} onSubmit={handleSubmit} className={styles.form} aria-label={formLabels[kind]}>
-    <input type="hidden" name="kind" value={kind} />
+  useEffect(() => {
+    if (!pending) submittingRef.current = false;
+  }, [pending]);
 
-    <section className={styles.progress} aria-label="پیشرفت فرم درخواست">
-      <div className={styles.progressHeading} role="status" aria-live="polite">
-        <span>مرحله {currentStep + 1} از {titles.length}</span>
-        <strong>{titles[currentStep]}</strong>
+  const primary = sectionTitles[kind];
+  const selectedContextText = contextLabel ?? initialOption?.name;
+
+  return (
+    <form
+      action={action}
+      onSubmit={handleSubmit}
+      className={styles.form}
+      aria-label={formLabels[kind]}
+      aria-busy={pending || undefined}
+    >
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+      <input type="hidden" name="returnTo" value={returnTo ?? `/inquiry/${kind}`} />
+      <div className={styles.hpField} aria-hidden="true">
+        <label htmlFor={`${reactId}-website`}>وب‌سایت</label>
+        <input id={`${reactId}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      {/* A stepper needs at least three steps; the one-step contact form shows only the status line. */}
-      {titles.length > 1 ? (
-        <Stepper activeStep={currentStep} label="مراحل فرم درخواست" horizontalOptions={{ minimumStepWidth: 96, collapsedVariant: "hiddenLabel" }}>
-          {titles.map((title, index) => <Step key={title} step={index} label={title} />)}
-        </Stepper>
+
+      {selectedContextText ? (
+        <Alert variant="info" title={`انتخاب فعلی: ${selectedContextText}`}>
+          در صورت نیاز می‌توانید مورد انتخاب‌شده را در فیلدهای زیر تغییر دهید.
+        </Alert>
       ) : null}
-    </section>
 
-    {kind !== "contact" ? <FormSection step={0} title="موضوع درخواست" active={currentStep === 0} description="نوع درخواست و زمینه اصلی آن را مشخص کنید.">
-      {kind === "product" ? <RememberedSelect label="محصول" name="productId" required defaultValue={selectedId ?? ""}><option value="">انتخاب محصول</option>{options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</RememberedSelect> : null}
-      {kind === "injection" ? <><RememberedSelect label="خدمت مرتبط (اختیاری)" name="injectionServiceId" defaultValue={selectedId ?? ""}><option value="">بدون انتخاب</option>{options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</RememberedSelect><Textarea label="شرح قطعه" name="partDescription" required maxLength={4000} helpText="کاربرد، ابعاد یا ویژگی‌هایی را که برای بررسی اولیه مهم است توضیح دهید." /></> : null}
-      {kind === "material" ? <><RememberedSelect label="ماده مرتبط (اختیاری)" name="materialId" defaultValue={selectedId ?? ""} onChange={(event) => { const nextName = options.find((item) => item.id === event.currentTarget.value)?.name ?? ""; if (nextName) setPolymerName(nextName); }}><option value="">بدون انتخاب</option>{options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</RememberedSelect><RememberedSelect label="نوع درخواست" name="materialRequestKind" required><option value="">انتخاب کنید</option><option value="PRICE_QUOTE">استعلام قیمت</option><option value="SUPPLY_REQUEST">درخواست تأمین</option><option value="AVAILABILITY_REVIEW">بررسی امکان تأمین</option></RememberedSelect><Input label="نام ماده یا نوع پلیمر" name="polymerName" required maxLength={240} value={polymerName} onChange={(event) => setPolymerName(event.currentTarget.value)} /></> : null}
-    </FormSection> : null}
+      <fieldset className={styles.section}>
+        <legend>
+          <span className={styles.legendInner}>
+            <span className={styles.sectionIndex} aria-hidden="true">01</span>
+            <span>{primary.title}</span>
+          </span>
+        </legend>
+        <p className={styles.sectionDescription}>{primary.description}</p>
 
-    {kind === "injection" ? <FormSection step={1} title="اطلاعات فنی" active={currentStep === 1} description="اگر درباره هر مورد مطمئن نیستید، آن را خالی بگذارید.">
-      <Input label="وضعیت قالب" name="moldStatus" helpText="مثلاً قالب موجود است، نیاز به بررسی دارد یا اطلاع ندارم." maxLength={240} />
-      <Input label="ماده در صورت اطلاع" name="materialName" maxLength={240} />
-      <Input label="رنگ در صورت اطلاع" name="color" maxLength={160} />
-    </FormSection> : null}
+        <Grid columns={2} gap={4} className={styles.fieldGrid}>
+          {kind === "product" ? (
+            <>
+              {categories.length > 0 ? (
+                <Select
+                  label="دسته‌بندی محصول (اختیاری)"
+                  name="categoryId"
+                  value={categoryId}
+                  onChange={(event) => {
+                    const nextCat = event.currentTarget.value;
+                    setCategoryId(nextCat);
+                    const currentProduct = options.find((item) => item.id === productId);
+                    if (nextCat && currentProduct && currentProduct.categoryId && currentProduct.categoryId !== nextCat) {
+                      setProductId("");
+                    }
+                  }}
+                >
+                  <option value="">همه دسته‌بندی‌ها</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </Select>
+              ) : null}
+              <Select
+                label="محصول"
+                name="productId"
+                required
+                value={productId}
+                onChange={(event) => {
+                  const nextId = event.currentTarget.value;
+                  setProductId(nextId);
+                  const chosen = options.find((item) => item.id === nextId);
+                  if (chosen?.categoryId) setCategoryId(chosen.categoryId);
+                }}
+              >
+                <option value="">انتخاب محصول</option>
+                {filteredProducts.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </Select>
+              <Input
+                label="تعداد یا مقدار تقریبی (اختیاری)"
+                name="approximateQuantity"
+                placeholder="مثال: ۵۰۰ عدد یا ۱۰ کارتن"
+                maxLength={120}
+              />
+              <Textarea
+                label="توضیحات (اختیاری)"
+                name="description"
+                placeholder="مثال: رنگ موردنظر یا نکات بسته‌بندی"
+                maxLength={4000}
+              />
+            </>
+          ) : null}
 
-    {kind === "material" ? <FormSection step={1} title="مشخصات فنی" active={currentStep === 1} description="مشخصات معلوم را ثبت کنید؛ هیچ مقدار فنی به‌صورت خودکار فرض نمی‌شود.">
-      <Input label="گرید (اختیاری)" name="grade" maxLength={160} />
-      <Input label="برند (اختیاری)" name="brand" maxLength={160} />
-      <RememberedSelect label="نوع ماده در صورت اطلاع" name="materialCondition"><option value="">اطلاع ندارم</option><option value="NEW">نو</option><option value="RECYCLED">بازیافتی</option></RememberedSelect>
-      <Input label="رنگ" name="color" maxLength={160} />
-      <Textarea label="کاربرد" name="application" maxLength={1000} />
-      <Textarea label="مشخصات" name="specifications" maxLength={2000} />
-    </FormSection> : null}
+          {kind === "injection" ? (
+            <>
+              <RememberedSelect
+                label="خدمت مرتبط (اختیاری)"
+                name="injectionServiceId"
+                defaultValue={selectedId ?? ""}
+              >
+                <option value="">بدون انتخاب / مشاوره عمومی</option>
+                {options.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </RememberedSelect>
+              <RememberedSelect
+                label="وضعیت قالب"
+                name="moldStatus"
+                defaultValue=""
+                helpText="اگر مطمئن نیستید گزینه «اطلاع ندارم» را انتخاب کنید."
+              >
+                <option value="">اطلاع ندارم / نیاز به مشاوره</option>
+                <option value="قالب آماده دارم">قالب آماده دارم</option>
+                <option value="نیاز به ساخت قالب دارم">نیاز به ساخت قالب دارم</option>
+                <option value="قالب نیاز به اصلاح دارد">قالب نیاز به اصلاح دارد</option>
+              </RememberedSelect>
+              <Textarea
+                label="شرح قطعه"
+                name="partDescription"
+                required
+                minLength={5}
+                maxLength={4000}
+                placeholder="مثال: قطعه درپوش پلاستیکی با قطر تقریبی ۱۰ سانتی‌متر"
+                helpText="کوتاه توضیح دهید قطعه چیست یا چه کاربردی دارد (حداقل ۵ نویسه)."
+              />
+              <Input
+                label="تیراژ تقریبی (اختیاری)"
+                name="approximateQuantity"
+                placeholder="مثال: ۵٬۰۰۰ عدد"
+                maxLength={120}
+              />
+              <label className={styles.attachmentField}>
+                <span className={styles.attachmentLabel}>پیوست عکس یا نقشه قطعه (اختیاری)</span>
+                <input
+                  type="file"
+                  name="attachment"
+                  accept=".jpg,.jpeg,.png,.webp,.pdf"
+                  className={styles.attachmentInput}
+                />
+                <span className={styles.attachmentHint}>فرمت‌های مجاز: JPG، PNG، WebP یا PDF — حداکثر ۱۰ مگابایت</span>
+              </label>
+            </>
+          ) : null}
 
-    {kind !== "contact" ? <FormSection step={kind === "product" ? 1 : 2} title="مقدار و تحویل" active={currentStep === (kind === "product" ? 1 : 2)} description="مقادیر تقریبی هستند و در این مرحله تعهد قیمت، موجودی یا زمان تحویل ایجاد نمی‌کنند.">
-      <Input label="مقدار تقریبی (اختیاری)" name="approximateQuantity" maxLength={120} />
-      {kind === "material" ? <Input label="واحد مقدار" name="quantityUnit" maxLength={80} /> : null}
-      <Input label="شهر یا محل تحویل" name="deliveryCity" maxLength={120} />
-      <Input label="زمان موردنیاز" name="requestedTiming" helpText="می‌توانید بازه یا توضیح آزاد وارد کنید." maxLength={160} />
-    </FormSection> : null}
+          {kind === "material" ? (
+            <>
+              <RememberedSelect
+                label="ماده مرتبط از کاتالوگ (اختیاری)"
+                name="materialId"
+                defaultValue={selectedId ?? ""}
+                onChange={(event) => {
+                  const nextName = options.find((item) => item.id === event.currentTarget.value)?.name ?? "";
+                  if (nextName) setPolymerName(nextName);
+                }}
+              >
+                <option value="">بدون انتخاب / نام ماده را می‌نویسم</option>
+                {options.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </RememberedSelect>
+              <RememberedSelect label="نوع درخواست" name="materialRequestKind" required defaultValue="">
+                <option value="">انتخاب کنید</option>
+                <option value="PRICE_QUOTE">استعلام قیمت</option>
+                <option value="SUPPLY_REQUEST">درخواست تأمین</option>
+                <option value="AVAILABILITY_REVIEW">بررسی امکان تأمین</option>
+              </RememberedSelect>
+              <Input
+                label="نام ماده یا نوع پلیمر"
+                name="polymerName"
+                required
+                minLength={2}
+                maxLength={240}
+                placeholder="مثال: پلی‌آمید ۶ یا PP"
+                value={polymerName}
+                onChange={(event) => setPolymerName(event.currentTarget.value)}
+              />
+              <Input
+                label="مقدار تقریبی (اختیاری)"
+                name="approximateQuantity"
+                placeholder="مثال: ۵۰۰ کیلوگرم یا ۲ تن"
+                maxLength={120}
+              />
+            </>
+          ) : null}
 
-    <FormSection step={finalStep} active={isLastStep} title={kind === "contact" ? "شرح درخواست" : "توضیحات تکمیلی"} description="هر نکته‌ای که به بررسی دقیق‌تر درخواست کمک می‌کند بنویسید.">
-      <Textarea label={kind === "contact" ? "متن درخواست" : "توضیحات تکمیلی"} name="description" required={kind === "contact"} maxLength={4000} />
-      {kind === "injection" ? (
-        <label className={styles.attachmentField}>
-          <span className={styles.attachmentLabel}>پیوست عکس یا نقشه قطعه (اختیاری)</span>
-          <input
-            type="file"
-            name="attachment"
-            accept=".jpg,.jpeg,.png,.webp,.pdf"
-            className={styles.attachmentInput}
-          />
-          <span className={styles.attachmentHint}>فرمت‌های مجاز: JPG، PNG، WebP یا PDF — حداکثر ۱۰ مگابایت</span>
-        </label>
+          {kind === "contact" ? (
+            <Textarea
+              label="متن درخواست"
+              name="description"
+              required
+              minLength={10}
+              maxLength={4000}
+              placeholder="موضوع و جزئیات درخواست خود را بنویسید (حداقل ۱۰ نویسه)…"
+            />
+          ) : null}
+        </Grid>
+      </fieldset>
+
+      {kind !== "contact" ? (
+        <details className={styles.optionalDetails}>
+          <summary className={styles.optionalSummary}>
+            <span>اطلاعات تکمیلی (اختیاری)</span>
+            <Text as="span" type="supporting" color="secondary">
+              در صورت اطلاع می‌توانید مشخصات فنی یا محل و زمان تحویل را اضافه کنید
+            </Text>
+          </summary>
+          <div className={styles.optionalBody}>
+            <Grid columns={2} gap={4} className={styles.fieldGrid}>
+              {kind === "injection" ? (
+                <>
+                  <Input label="ماده در صورت اطلاع" name="materialName" placeholder="مثال: PP یا ABS یا اطلاع ندارم" maxLength={240} />
+                  <Input label="رنگ در صورت اطلاع" name="color" placeholder="مثال: مشکی یا بی‌رنگ" maxLength={160} />
+                </>
+              ) : null}
+              {kind === "material" ? (
+                <>
+                  <Input label="واحد مقدار" name="quantityUnit" placeholder="مثال: کیلوگرم / کیسه / تن" maxLength={80} />
+                  <Input label="گرید (اختیاری)" name="grade" maxLength={160} />
+                  <Input label="برند (اختیاری)" name="brand" maxLength={160} />
+                  <RememberedSelect label="نوع ماده در صورت اطلاع" name="materialCondition" defaultValue="">
+                    <option value="">اطلاع ندارم</option>
+                    <option value="NEW">نو</option>
+                    <option value="RECYCLED">بازیافتی</option>
+                  </RememberedSelect>
+                  <Input label="رنگ" name="color" maxLength={160} />
+                  <Textarea label="کاربرد" name="application" maxLength={1000} />
+                  <Textarea label="مشخصات فنی" name="specifications" maxLength={2000} />
+                </>
+              ) : null}
+              <Input label="شهر یا محل تحویل" name="deliveryCity" placeholder="مثال: تهران، کرج" maxLength={120} />
+              <Input
+                label="زمان موردنیاز"
+                name="requestedTiming"
+                placeholder="مثال: هفته آینده"
+                helpText="مقادیر تقریبی هستند و تعهد قطعی تحویل ایجاد نمی‌کنند."
+                maxLength={160}
+              />
+              {kind !== "product" ? (
+                <Textarea label="توضیحات تکمیلی" name="description" maxLength={4000} />
+              ) : null}
+            </Grid>
+          </div>
+        </details>
       ) : null}
-    </FormSection>
 
-    {isLastStep && kind !== "injection" ? <Alert variant="info" title="پیوست فایل در حال حاضر برای درخواست‌های خدمات تزریق فعال است." /> : null}
-    <div className={styles.formFooter}>
-      {state.error && isLastStep ? <Alert variant="danger" title={state.error} /> : null}
-      <HStack gap={3} hAlign="end" className={styles.wizardActions}>
-        {currentStep > 0 ? <Button type="button" variant="secondary" onClick={() => moveTo(currentStep - 1)}>مرحله قبل</Button> : null}
-        {!isLastStep ? <Button type="button" onClick={(event) => { event.preventDefault(); goNext(); }}>مرحله بعد</Button> : <Button type="submit" isLoading={pending} disabled={pending} loadingText="در حال ثبت…">ثبت درخواست</Button>}
-      </HStack>
-    </div>
-  </form>;
+      <div className={styles.formFooter}>
+        {state.error ? (
+          <Alert variant="danger" title={state.error}>
+            {state.existingInquiryId ? (
+              <VStack gap={2}>
+                {state.trackingCode ? (
+                  <Text as="span" type="supporting" color="inherit">
+                    کد پیگیری درخواست قبلی: <span dir="ltr">{state.trackingCode}</span>
+                  </Text>
+                ) : null}
+                <Button
+                  href={`/account/inquiries/${state.existingInquiryId}`}
+                  variant="secondary"
+                  className={styles.duplicateAction}
+                >
+                  مشاهده درخواست ثبت‌شده
+                </Button>
+              </VStack>
+            ) : null}
+          </Alert>
+        ) : null}
+        <HStack gap={3} hAlign="end" className={styles.wizardActions}>
+          <Button type="submit" isLoading={pending} disabled={pending} loadingText="در حال ثبت…">
+            ثبت درخواست
+          </Button>
+        </HStack>
+      </div>
+    </form>
+  );
 }

@@ -21,6 +21,8 @@ test("admin inquiry inbox and detail remain RTL, private and responsive", async 
   if (await mobileMenu.isVisible()) await mobileMenu.locator('summary').click();
   await expect(page.locator('a[href="/admin/inquiries"][aria-current="page"]').filter({ visible: true })).toBeVisible();
   await expect(page.getByRole('group', { name: 'خلاصه استعلام‌ها' })).toBeVisible();
+  await expect(page.getByText("TRJ-AB23CD").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByLabel("دسته‌بندی")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 
   await page.goto("/admin/inquiries/inquiry-1");

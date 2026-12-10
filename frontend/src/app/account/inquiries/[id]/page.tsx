@@ -9,7 +9,7 @@ import { CustomerSubmitButton } from "@/components/account/CustomerSubmitButton"
 import { CustomerQuotations } from "@/components/account/CustomerQuotations";
 import { formatInquiryDate, inquiryStatusLabel, inquiryStatusTone, inquiryTypeLabel } from "@/components/account/inquiry-labels";
 import { Alert } from "@/components/feedback";
-import { Button, StatusBadge, Textarea } from "@/components/ui";
+import { Button, DirectionalData, StatusBadge, Textarea } from "@/components/ui";
 import { getInquiry, InquiryApiError } from "@/lib/inquiries";
 import { listCustomerQuotations } from "@/lib/customer-quotations";
 import {
@@ -70,7 +70,16 @@ export default async function InquiryDetailPage({
 
   return (
     <VStack as="section" gap={5} className={styles.page}>
-      {state.created ? <Alert variant="success" title="درخواست شما ثبت شد و در صف بررسی قرار دارد." /> : null}
+      {state.created ? (
+        <Alert
+          variant="success"
+          title={
+            item.trackingCode
+              ? `درخواست شما با کد پیگیری ${item.trackingCode} ثبت شد و تیم ترنج آن را بررسی می‌کند.`
+              : "درخواست شما ثبت شد و تیم ترنج آن را بررسی می‌کند."
+          }
+        />
+      ) : null}
       {state.success === "message" ? <Alert variant="success" title="پیام شما برای کارشناس ثبت شد." /> : null}
       {state.success === "accepted" ? <Alert variant="success" title="پیشنهاد قیمت با موفقیت پذیرفته شد و سفارش در مرحله انجام قرار گرفت." /> : null}
       {state.success === "rejected" ? <Alert variant="success" title="پیشنهاد قیمت رد شد و درخواست برای بررسی و اصلاح به کارشناس بازگردانده شد." /> : null}
@@ -89,7 +98,14 @@ export default async function InquiryDetailPage({
           <VStack gap={2} hAlign="start" className={styles.headerCopy}>
             <Text as="p" type="supporting" weight="bold" className={styles.eyebrow}>جزئیات درخواست / {inquiryTypeLabel[item.type]}</Text>
             <Heading level={1} color="inherit" className={`${styles.title} ${styles.detailTitle}`}>{item.catalogItemName ?? "درخواست مشتری"}</Heading>
-            <Text as="p" type="supporting" color="secondary">ثبت در {formatInquiryDate(item.createdAt)}</Text>
+            <HStack gap={3} wrap="wrap" vAlign="center">
+              <Text as="p" type="supporting" color="secondary">ثبت در {formatInquiryDate(item.createdAt)}</Text>
+              {item.trackingCode ? (
+                <Text as="span" type="supporting" color="secondary">
+                  کد پیگیری: <DirectionalData>{item.trackingCode}</DirectionalData>
+                </Text>
+              ) : null}
+            </HStack>
           </VStack>
           <StatusBadge label={inquiryStatusLabel[item.status]} tone={inquiryStatusTone(item.status)} />
         </HStack>

@@ -5,7 +5,8 @@ export type InquiryStatus = (typeof inquiryStatuses)[number];
 
 export interface AdminAccountSummary { id: string; displayName: string; mobile: string }
 export interface AdminInquiryListItem {
-  id: string; type: InquiryType; status: InquiryStatus; version: number; catalogItemName: string | null;
+  id: string; trackingCode?: string | null; type: InquiryType; status: InquiryStatus; version: number;
+  categoryId?: string | null; categoryName?: string | null; catalogItemName: string | null;
   createdAt: string; updatedAt: string;
   ownerSummary: AdminAccountSummary & { companyName: string | null };
   assigneeSummary: AdminAccountSummary | null;
@@ -28,6 +29,7 @@ export interface AdminInquiry extends AdminInquiryListItem {
   attachments?: Array<{ id: string; originalName: string; mimeType: string; sizeBytes: number; createdAt: string }>;
 }
 export interface AdminInquiryFilters {
-  page?: number; pageSize?: number; type?: string; status?: string; assignedAdminId?: string;
-  unassigned?: boolean; from?: string; to?: string; q?: string;
+  page?: number; pageSize?: number; type?: string; status?: string; categoryId?: string;
+  productId?: string; materialId?: string; injectionServiceId?: string;
+  assignedAdminId?: string; unassigned?: boolean; from?: string; to?: string; q?: string;
 }

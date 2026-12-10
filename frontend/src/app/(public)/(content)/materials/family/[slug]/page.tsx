@@ -82,7 +82,7 @@ export default async function MaterialFamilyPage({ params }: Props) {
             </>
           }
           action={
-            <Button href="/inquiry/material" variant="primary">
+            <Button href={`/inquiry/material?family=${encodeURIComponent(family.slug)}`} variant="primary">
               ثبت استعلام {family.name}
             </Button>
           }

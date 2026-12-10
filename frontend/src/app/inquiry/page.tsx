@@ -7,6 +7,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { InquiryHeader } from "./InquiryHeader";
+import { requireInquiryAccount } from "./require-account";
 import styles from "./Inquiry.module.css";
 
 const choices = [
@@ -23,7 +24,8 @@ const choices = [
  * target, so the accessible name stays the short title and the keyboard stop
  * count stays four.
  */
-export default function InquiryPage() {
+export default async function InquiryPage() {
+  await requireInquiryAccount("/inquiry");
   return (
     <VStack as="section" gap={5} className={styles.page}>
       <InquiryHeader eyebrow="پنل مشتری / درخواست جدید" title="چه نوع درخواستی دارید؟" lead="مسیر مناسب را انتخاب کنید تا فقط اطلاعات مرتبط با نیاز شما نمایش داده شود." />

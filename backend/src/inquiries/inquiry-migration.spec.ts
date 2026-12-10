@@ -63,3 +63,21 @@ describe('inquiry customer messaging migration', () => {
     expect(migration).not.toMatch(/^\s*(DROP|TRUNCATE|DELETE|UPDATE|INSERT)\b/im);
   });
 });
+
+describe('inquiry tracking, idempotency, and category migration', () => {
+  const migration = readFileSync(
+    resolve(process.cwd(), 'prisma/migrations/20261210150000_inquiry_tracking_idempotency_category/migration.sql'),
+    'utf8',
+  );
+
+  it('adds nullable trackingCode, idempotencyKey, and categoryId with indexes and FK', () => {
+    expect(migration).toContain('ADD COLUMN "trackingCode" TEXT');
+    expect(migration).toContain('ADD COLUMN "idempotencyKey" TEXT');
+    expect(migration).toContain('ADD COLUMN "categoryId" TEXT');
+    expect(migration).toContain('CREATE UNIQUE INDEX "Inquiry_trackingCode_key"');
+    expect(migration).toContain('CREATE UNIQUE INDEX "Inquiry_ownerId_idempotencyKey_key"');
+    expect(migration).toContain('CREATE INDEX "Inquiry_categoryId_idx"');
+    expect(migration).toContain('REFERENCES "Category"("id") ON DELETE SET NULL');
+    expect(migration).not.toMatch(/^\s*(DROP|TRUNCATE|DELETE|UPDATE|INSERT)\b/im);
+  });
+});

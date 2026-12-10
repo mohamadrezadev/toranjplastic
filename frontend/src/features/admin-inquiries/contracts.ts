@@ -9,7 +9,7 @@ const isStatus = (value: unknown): value is InquiryStatus => inquiryStatuses.inc
 const isMessage = (value: unknown) => isRecord(value) && isString(value.id) && (value.senderType === "CUSTOMER" || value.senderType === "STAFF") && isString(value.authorDisplayName) && isString(value.text) && isString(value.createdAt);
 
 export function isAdminInquiryListItem(value: unknown): value is AdminInquiryListItem {
-  return isRecord(value) && isString(value.id) && isType(value.type) && isStatus(value.status) && typeof value.version === "number" && isNullableString(value.catalogItemName) && isString(value.createdAt) && isString(value.updatedAt) && isAccount(value.ownerSummary) && isRecord(value.ownerSummary) && isNullableString(value.ownerSummary.companyName) && (value.assigneeSummary === null || isAccount(value.assigneeSummary));
+  return isRecord(value) && isString(value.id) && (value.trackingCode === undefined || isNullableString(value.trackingCode)) && (value.categoryId === undefined || isNullableString(value.categoryId)) && (value.categoryName === undefined || isNullableString(value.categoryName)) && isType(value.type) && isStatus(value.status) && typeof value.version === "number" && isNullableString(value.catalogItemName) && isString(value.createdAt) && isString(value.updatedAt) && isAccount(value.ownerSummary) && isRecord(value.ownerSummary) && isNullableString(value.ownerSummary.companyName) && (value.assigneeSummary === null || isAccount(value.assigneeSummary));
 }
 
 export function isAdminInquiryPage(value: unknown): value is AdminInquiryPage {

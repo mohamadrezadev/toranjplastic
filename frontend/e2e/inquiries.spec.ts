@@ -24,7 +24,12 @@ async function expectVisibleActionsNotToOverlap(page: Page) {
   expect(overlaps).toEqual([]);
 }
 
-test("authenticated customer can submit and view a private product inquiry", async ({ page }, testInfo) => {
+test("unauthenticated customer opening product inquiry preserves next query across login redirect", async ({ page }) => {
+  await page.goto("/inquiry/product?slug=industrial-basket&category=industrial");
+  await expect(page).toHaveURL(/\/auth\/login\?next=%2Finquiry%2Fproduct%3Fslug%3Dindustrial-basket%26category%3Dindustrial$/);
+});
+
+test("authenticated customer can submit and view a private single-page product inquiry", async ({ page }, testInfo) => {
   await page.context().addCookies([
     { name: "toranj_session", value: "customer-presentation", domain: "127.0.0.1", path: "/", httpOnly: true, sameSite: "Lax" },
     { name: "toranj_csrf", value: "fixture-csrf", domain: "127.0.0.1", path: "/", sameSite: "Lax" },
@@ -35,40 +40,48 @@ test("authenticated customer can submit and view a private product inquiry", asy
     await expect(page).toHaveURL(/\/inquiry\/product$/);
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    await expect(page.getByRole("region", { name: "پیشرفت فرم درخواست" }).getByRole("status")).toContainText("مرحله 1 از 3");
-    await expect(page.getByRole("group", { name: /موضوع درخواست/ })).toBeVisible();
-    await expect(page.getByRole("group", { name: /مقدار و تحویل/ })).toBeHidden();
-    await expect(page.getByRole("button", { name: "مرحله بعد" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "ثبت درخواست" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "پیشرفت فرم درخواست" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "مرحله بعد" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "ثبت درخواست" })).toBeVisible();
+    await expect(page.getByLabel("دسته‌بندی محصول (اختیاری)")).toBeVisible();
+    await expect(page.getByLabel("محصول *", { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
     if (testInfo.project.name === "mobile-360" || testInfo.project.name === "mobile-390") {
       const undersizedTargets = await page.locator("a:visible, button:visible, input:visible, select:visible, textarea:visible").evaluateAll((elements) => elements
-        .map((element) => ({ label: element.getAttribute("aria-label") || element.textContent?.trim() || element.tagName, rect: element.getBoundingClientRect() }))
-        .filter(({ rect }) => rect.width < 44 || rect.height < 44)
-        .map(({ label, rect }) => ({ label, width: Math.round(rect.width), height: Math.round(rect.height) })));
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          const boxHeight = element.tagName === "INPUT" && element.parentElement
+            ? Math.max(rect.height, element.parentElement.getBoundingClientRect().height)
+            : rect.height;
+          return {
+            label: element.getAttribute("aria-label") || element.textContent?.trim() || element.tagName,
+            width: rect.width,
+            height: boxHeight,
+          };
+        })
+        .filter(({ width, height }) => width < 44 || height < 44)
+        .map(({ label, width, height }) => ({ label, width: Math.round(width), height: Math.round(height) })));
       expect(undersizedTargets).toEqual([]);
       await expectVisibleActionsNotToOverlap(page);
       await page.screenshot({ path: testInfo.outputPath(`inquiry-form-${theme}.png`), fullPage: false });
       await page.evaluate(() => window.scrollTo(0, 0));
     }
+
+    await page.getByLabel("دسته‌بندی محصول (اختیاری)").selectOption("category-1");
     await page.getByLabel("محصول *", { exact: true }).selectOption("product-1");
-    await page.getByRole("button", { name: "مرحله بعد" }).click();
-    await expect(page.getByRole("region", { name: "پیشرفت فرم درخواست" }).getByRole("status")).toContainText("مرحله 2 از 3");
-    await expect(page.getByRole("group", { name: /موضوع درخواست/ })).toBeHidden();
-    await expect(page.getByRole("group", { name: /مقدار و تحویل/ })).toBeVisible();
-    await page.getByLabel("مقدار تقریبی (اختیاری)").fill("100");
+    await page.getByLabel("تعداد یا مقدار تقریبی (اختیاری)").fill("100");
+    await page.getByLabel("توضیحات (اختیاری)").fill("درخواست آزمون");
+    await page.locator("details").filter({ hasText: "اطلاعات تکمیلی (اختیاری)" }).locator("summary").click();
     await page.getByLabel("شهر یا محل تحویل").fill("تهران");
-    await page.getByRole("button", { name: "مرحله بعد" }).click();
-    await expect(page.getByRole("region", { name: "پیشرفت فرم درخواست" }).getByRole("status")).toContainText("مرحله 3 از 3");
-    await expect(page.getByRole("group", { name: /توضیحات تکمیلی/ })).toBeVisible();
-    await page.getByLabel("توضیحات تکمیلی").fill("درخواست آزمون");
     if (testInfo.project.name === "mobile-360" || testInfo.project.name === "mobile-390") {
       await expectVisibleActionsNotToOverlap(page);
       await page.screenshot({ path: testInfo.outputPath(`inquiry-form-final-${theme}.png`), fullPage: false });
     }
+
     await page.getByRole("button", { name: "ثبت درخواست" }).click();
     await expect(page).toHaveURL(/\/account\/inquiries\/inquiry-1\?created=1$/, { timeout: 15_000 });
-    await expect(page.getByRole("status").filter({ hasText: /\S/ })).toContainText("درخواست شما ثبت شد");
+    await expect(page.getByRole("status", { name: "موفق" })).toContainText(/درخواست شما.*ثبت شد/);
+    await expect(page.getByText("TRJ-AB23CD").first()).toBeVisible();
     await expect(page.getByText("ثبت‌شده", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "اطلاعات ثبت‌شده" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "گفتگو با کارشناس" })).toBeVisible();
@@ -76,7 +89,7 @@ test("authenticated customer can submit and view a private product inquiry", asy
     await page.getByLabel("پیام شما").fill("پاسخ آزمایشی مشتری");
     await page.getByRole("button", { name: "ارسال پیام" }).click();
     await expect(page).toHaveURL(/success=message/);
-    await expect(page.getByRole("status").filter({ hasText: /\S/ })).toContainText("پیام شما برای کارشناس ثبت شد");
+    await expect(page.getByRole("status", { name: "موفق" })).toContainText("پیام شما برای کارشناس ثبت شد");
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
     if (testInfo.project.name === "mobile-360" || testInfo.project.name === "mobile-390") await expectVisibleActionsNotToOverlap(page);
     if (testInfo.project.name === "desktop-1280") {

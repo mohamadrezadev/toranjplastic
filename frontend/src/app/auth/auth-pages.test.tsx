@@ -32,11 +32,12 @@ describe("authentication pages", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("announces a created account politely and keeps the next destination hidden", async () => {
-    const { container } = renderPage(await LoginPage({ searchParams: Promise.resolve({ registered: "1", next: "/account" }) }));
+  it("announces a created account politely and preserves next across login and register links", async () => {
+    const { container } = renderPage(await LoginPage({ searchParams: Promise.resolve({ registered: "1", next: "/inquiry/product?slug=s1" }) }));
     expect(screen.getByRole("status", { name: "موفق" })).toHaveTextContent("حساب شما ساخته شد. اکنون وارد شوید.");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(container.querySelector('input[type="hidden"][name="next"]')).toHaveValue("/account");
+    expect(container.querySelector('input[type="hidden"][name="next"]')).toHaveValue("/inquiry/product?slug=s1");
+    expect(screen.getByRole("link", { name: "ثبت‌نام کنید" })).toHaveAttribute("href", "/auth/register?next=%2Finquiry%2Fproduct%3Fslug%3Ds1");
   });
 
   it("renders registration without a role selector", async () => {
