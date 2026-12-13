@@ -170,7 +170,7 @@ export default function Home() {
               </Text>
               <HStack gap={3} wrap="wrap" className={styles.campaignActions}>
                 <Button href="/products" variant="primary">مشاهده محصولات</Button>
-                <Button href="/inquiry" variant="secondary">ثبت استعلام</Button>
+                <Button href="/inquiry" variant="secondary" rel="nofollow">ثبت استعلام</Button>
               </HStack>
             </VStack>
             <AspectRatio ratio={6 / 5} fit="cover" className={styles.campaignMedia}>
@@ -262,7 +262,7 @@ export default function Home() {
             </ol>
 
             <HStack>
-              <Button href="/inquiry" variant="primary" wrapLabel className={styles.inquiryAction}>
+              <Button href="/inquiry" variant="primary" rel="nofollow" wrapLabel className={styles.inquiryAction}>
                 ورود به فرم استعلام و ثبت مشخصات قطعه <span aria-hidden="true">←</span>
               </Button>
             </HStack>

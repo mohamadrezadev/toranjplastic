@@ -20,12 +20,15 @@ const description = "مواد اولیه پلیمری منتشرشده برای 
 const persianNumber = (value: number) => value.toLocaleString("fa-IR");
 export const instant = false;
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string | string[]; family?: string | string[] }> }) {
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[]; family?: string | string[] }> }) {
   const resolved = await searchParams;
+  const page = parsePageNumber(resolved.page);
   const q = parseSearchQuery(resolved.q);
   const familyParam = Array.isArray(resolved.family) ? resolved.family[0] : resolved.family;
   const activeFamily = familyParam ? getMaterialFamilyBySlug(familyParam.trim()) : undefined;
-  return publicCollectionMetadata("مواد اولیه", description, "/materials", Boolean(q || activeFamily));
+  const noindex = Boolean(q || activeFamily);
+  const canonicalPath = !noindex && page > 1 ? `/materials?page=${page}` : "/materials";
+  return publicCollectionMetadata("مواد اولیه", description, canonicalPath, noindex);
 }
 
 async function listAllPublishedMaterials(q?: string): Promise<PublicMaterial[]> {
@@ -92,7 +95,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
             <LinkProvider component="a">
               <Button href="#material-catalog" variant="primary">مشاهده مواد اولیه</Button>
             </LinkProvider>
-            <Button href="/inquiry/material" variant="secondary">ثبت استعلام مواد اولیه</Button>
+            <Button href="/inquiry/material" variant="secondary" rel="nofollow">ثبت استعلام مواد اولیه</Button>
           </>}
         />
         <Section variant="transparent" padding={0} className={contentStyles.catalogSection}>

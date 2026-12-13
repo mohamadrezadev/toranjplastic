@@ -28,4 +28,15 @@ describe("public content metadata", () => {
 
     expect(metadata.title).toBe("عنوان سئو");
   });
+
+  it("omits canonical when noindex is true to avoid conflicting directives", () => {
+    const metadata = publicContentMetadata({
+      title: "مواد اولیه",
+      path: "/materials",
+      noindex: true,
+    });
+
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(metadata.alternates).toBeUndefined();
+  });
 });

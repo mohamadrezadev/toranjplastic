@@ -25,8 +25,12 @@ const legalLinks: ReadonlyArray<FooterLink> = [
   ["/privacy", "حریم خصوصی"],
 ];
 
+function isNoFollowHref(href: string): boolean {
+  return href.startsWith("/inquiry") || href.startsWith("/account") || href.startsWith("/search");
+}
+
 function FooterLinks({ links }: { links: ReadonlyArray<FooterLink> }) {
-  return <ul className={styles.footerNavList}>{links.map(([href, label]) => <li key={href}><Link href={href} color="primary" type="inherit">{label}</Link></li>)}</ul>;
+  return <ul className={styles.footerNavList}>{links.map(([href, label]) => <li key={href}><Link href={href} color="primary" type="inherit" rel={isNoFollowHref(href) ? "nofollow" : undefined}>{label}</Link></li>)}</ul>;
 }
 
 function ContactLink({ href, children }: { href: string; children: ReactNode }) {

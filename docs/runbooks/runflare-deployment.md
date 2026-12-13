@@ -142,6 +142,7 @@ STRAPI_MEDIA_ORIGIN=https://cms.yourdomain.com
 2. مسیر داکرفایل را برابر `frontend/Dockerfile` قرار دهید.
 3. پورت کانتینر را روی `3000` تنظیم کنید.
 4. آرگومان‌های بیلد (Build Arguments) در صورت نیاز به تزریق در زمان Build:
+   - `NEXT_PUBLIC_SITE_URL=https://toranjplastic.ir` (برای فعال‌سازی ریدایرکت دائمی `301` از `www.` به دامنه اصلی و تولید درست `canonical`/`robots`/`sitemap`)
    - `NEXT_PUBLIC_API_URL=https://api.yourdomain.com/api/v1`
    - `MEDIA_PUBLIC_ORIGIN=https://api.yourdomain.com`
    - `STRAPI_MEDIA_ORIGIN=https://cms.yourdomain.com`

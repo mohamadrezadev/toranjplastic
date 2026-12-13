@@ -108,7 +108,7 @@ export default async function ContactPage() {
           title={page.title}
           summary={page.summary}
           image={page.images[0]}
-          action={<Button href="/inquiry" wrapLabel>ثبت آنلاین استعلام قیمت</Button>}
+          action={<Button href="/inquiry" rel="nofollow" wrapLabel>ثبت آنلاین استعلام قیمت</Button>}
           note="کارشناسان ترنج پلاستیک در ساعات کاری رسمی آماده پاسخگویی به استعلام‌ها و مشاوره‌های مهندسی هستند."
         />
 
@@ -164,7 +164,7 @@ export default async function ContactPage() {
                   برای بررسی دقیق ابعاد فنی پروژه، آپلود مدارک و صدور پیش‌فاکتور مکتوب، سامانه استعلام آنلاین ترنج پلاستیک در دسترس شماست. کارشناسان ما اطلاعات را بررسی کرده و پاسخ رسمی را در کارتابل سازمانی شما بارگذاری می‌کنند.
                 </Text>
                 <HStack gap={3} wrap="wrap">
-                  <Button href="/inquiry" wrapLabel className={styles.calloutAction}>ورود به فرم استعلام و ثبت مشخصات قطعه</Button>
+                  <Button href="/inquiry" rel="nofollow" wrapLabel className={styles.calloutAction}>ورود به فرم استعلام و ثبت مشخصات قطعه</Button>
                 </HStack>
               </VStack>
             </Card>

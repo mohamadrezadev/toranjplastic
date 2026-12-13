@@ -41,11 +41,11 @@ export function Header() {
           endContent={<>
             <span className={styles.desktopOnly}>
               <ThemeToggle />
-              <Button href="/search" variant="secondary" aria-label="جست‌وجو" title="جست‌وجو" className={styles.searchIconLink}>
+              <Button href="/search" variant="secondary" rel="nofollow" aria-label="جست‌وجو" title="جست‌وجو" className={styles.searchIconLink}>
                 <SearchIcon />
               </Button>
-              <ActionLink href={inquiryRoute.path} emphasis="primary">{inquiryRoute.label}</ActionLink>
-              <ActionLink href={accountRoute.path}>{accountRoute.label}</ActionLink>
+              <ActionLink href={inquiryRoute.path} emphasis="primary" rel="nofollow">{inquiryRoute.label}</ActionLink>
+              <ActionLink href={accountRoute.path} rel="nofollow">{accountRoute.label}</ActionLink>
             </span>
             <MobileNavigation />
           </>}

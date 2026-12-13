@@ -13,9 +13,14 @@ import { publicCollectionMetadata } from "@/lib/content-metadata";
 const description = "فهرست محصولات منتشرشده ترنج پلاستیک؛ جزئیات هر محصول بدون نمایش قیمت یا موجودی تأییدنشده.";
 export const instant = false;
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const q = parseSearchQuery((await searchParams).q);
-  return publicCollectionMetadata("محصولات", description, "/products", Boolean(q));
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[]; category?: string | string[] }> }) {
+  const resolved = await searchParams;
+  const page = parsePageNumber(resolved.page);
+  const q = parseSearchQuery(resolved.q);
+  const category = parseSearchQuery(resolved.category);
+  const noindex = Boolean(q || category);
+  const canonicalPath = !noindex && page > 1 ? `/products?page=${page}` : "/products";
+  return publicCollectionMetadata("محصولات", description, canonicalPath, noindex);
 }
 
 /*
@@ -68,7 +73,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             <LinkProvider component="a">
               <Button href="#product-catalog" variant="primary">مشاهده محصولات</Button>
             </LinkProvider>
-            <Button href={category ? `/inquiry/product?category=${encodeURIComponent(category)}` : "/inquiry/product"} variant="secondary">ثبت استعلام محصول</Button>
+            <Button href={category ? `/inquiry/product?category=${encodeURIComponent(category)}` : "/inquiry/product"} variant="secondary" rel="nofollow">ثبت استعلام محصول</Button>
           </>}
         />
         <Section id="product-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>

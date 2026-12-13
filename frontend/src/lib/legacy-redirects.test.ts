@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { LEGACY_PRODUCT_TO_INJECTION_REDIRECTS } from "../../next.config";
+import { buildCanonicalHostRedirects, LEGACY_PRODUCT_TO_INJECTION_REDIRECTS } from "../../next.config";
 
 describe("LEGACY_PRODUCT_TO_INJECTION_REDIRECTS", () => {
   it("maps all 6 moved product slugs to /injection-molding/<slug> with 301 status", () => {
@@ -16,5 +16,26 @@ describe("LEGACY_PRODUCT_TO_INJECTION_REDIRECTS", () => {
       { source: "/products/broom-head-base", destination: "/injection-molding/broom-head-base", statusCode: 301 },
       { source: "/products/pedal-bin", destination: "/injection-molding/pedal-bin", statusCode: 301 },
     ]);
+  });
+});
+
+describe("buildCanonicalHostRedirects", () => {
+  it("emits a 301 redirect from www.<host> to the configured apex origin", () => {
+    expect(buildCanonicalHostRedirects({ NEXT_PUBLIC_SITE_URL: "https://toranjplastic.ir" })).toEqual([
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.toranjplastic.ir" }],
+        destination: "https://toranjplastic.ir/:path*",
+        statusCode: 301,
+      },
+    ]);
+  });
+
+  it("skips local, IP, missing, invalid, and already-www origins", () => {
+    expect(buildCanonicalHostRedirects({})).toEqual([]);
+    expect(buildCanonicalHostRedirects({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000" })).toEqual([]);
+    expect(buildCanonicalHostRedirects({ NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000" })).toEqual([]);
+    expect(buildCanonicalHostRedirects({ NEXT_PUBLIC_SITE_URL: "https://www.toranjplastic.ir" })).toEqual([]);
+    expect(buildCanonicalHostRedirects({ NEXT_PUBLIC_SITE_URL: "not-a-url" })).toEqual([]);
   });
 });

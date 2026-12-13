@@ -12,9 +12,13 @@ import { publicCollectionMetadata } from "@/lib/content-metadata";
 const description = "خدمات تزریق پلاستیک منتشرشده بر پایه اطلاعات فنی تأییدشده؛ جزئیات ظرفیت تنها در صورت انتشار رسمی نمایش داده می‌شود.";
 export const instant = false;
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const q = parseSearchQuery((await searchParams).q);
-  return publicCollectionMetadata("خدمات تزریق پلاستیک", description, "/injection-molding", Boolean(q));
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {
+  const resolved = await searchParams;
+  const page = parsePageNumber(resolved.page);
+  const q = parseSearchQuery(resolved.q);
+  const noindex = Boolean(q);
+  const canonicalPath = !noindex && page > 1 ? `/injection-molding?page=${page}` : "/injection-molding";
+  return publicCollectionMetadata("خدمات تزریق پلاستیک", description, canonicalPath, noindex);
 }
 
 /*
@@ -50,7 +54,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
             <LinkProvider component="a">
               <Button href="#service-catalog" variant="primary">مشاهده خدمات</Button>
             </LinkProvider>
-            <Button href="/inquiry/injection" variant="secondary">ثبت درخواست خدمات تزریق پلاستیک</Button>
+            <Button href="/inquiry/injection" variant="secondary" rel="nofollow">ثبت درخواست خدمات تزریق پلاستیک</Button>
           </>}
         />
         <Section id="service-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>

@@ -301,7 +301,15 @@ export function DetailInquiryCard({
             {trustPoints.map((point) => <ListItem key={point} align="first-line" label={<Text>{point}</Text>} />)}
           </List>
           <HStack gap={3} wrap="wrap">
-            <Button href={actionHref} variant="primary" wrapLabel className={styles.inquiryAction}>{actionLabel}</Button>
+            <Button
+              href={actionHref}
+              variant="primary"
+              wrapLabel
+              rel={actionHref.startsWith("/inquiry") || actionHref.startsWith("/account") ? "nofollow" : undefined}
+              className={styles.inquiryAction}
+            >
+              {actionLabel}
+            </Button>
           </HStack>
         </VStack>
       </Card>

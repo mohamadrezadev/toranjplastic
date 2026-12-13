@@ -87,7 +87,7 @@ export default async function AboutPage() {
           title={page.title}
           summary={page.summary}
           image={page.images[0]}
-          action={<Button href="/inquiry" wrapLabel>ثبت استعلام مستقیم پروژه</Button>}
+          action={<Button href="/inquiry" rel="nofollow" wrapLabel>ثبت استعلام مستقیم پروژه</Button>}
           note="کارخانه و خطوط تولید: تهران، کهریزک."
         />
 
@@ -126,7 +126,7 @@ export default async function AboutPage() {
                   اگر نیاز به تولید قطعه، استعلام تیراژ محصولات آماده یا مشاوره فنی در زمینه خدمات تزریق پلاستیک دارید، کارشناسان ما آماده بررسی مشخصات و صدور پیش‌فاکتور رسمی هستند.
                 </Text>
                 <HStack gap={3} wrap="wrap">
-                  <Button href="/inquiry" wrapLabel className={styles.calloutAction}>ثبت استعلام آنلاین</Button>
+                  <Button href="/inquiry" rel="nofollow" wrapLabel className={styles.calloutAction}>ثبت استعلام آنلاین</Button>
                   <Button href="/contact" variant="secondary" wrapLabel className={styles.calloutAction}>راه‌های تماس با کارخانه</Button>
                 </HStack>
               </VStack>

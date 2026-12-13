@@ -1,0 +1,21 @@
+# Tasks: SEO Crawl Hygiene (Issue #18)
+
+- [x] 1. Add `buildCanonicalHostRedirects` helper and wire it into `redirects()` in `frontend/next.config.ts`.
+- [x] 2. Add `rel?: string` forwarding to `frontend/src/components/navigation/ActionLink.tsx` and confirm `Button.tsx` forwards `rel`.
+- [x] 3. Add `rel="nofollow"` to public links targeting `/inquiry*`, `/account`, and `/search` in:
+  - [x] `frontend/src/components/navigation/Header.tsx`
+  - [x] `frontend/src/components/navigation/MobileNavigation.tsx`
+  - [x] `frontend/src/components/navigation/Footer.tsx`
+  - [x] `frontend/src/components/content/ContentPage.tsx` (`DetailInquiryCard`)
+  - [x] `frontend/src/components/content/ArticleLeadCta.tsx`
+  - [x] `frontend/src/app/(public)/page.tsx`
+  - [x] `frontend/src/app/(public)/(content)/about/page.tsx`
+  - [x] `frontend/src/app/(public)/(content)/contact/page.tsx`
+  - [x] `frontend/src/app/(public)/(content)/products/page.tsx`
+  - [x] `frontend/src/app/(public)/(content)/materials/page.tsx`
+  - [x] `frontend/src/app/(public)/(content)/materials/family/[slug]/page.tsx`
+  - [x] `frontend/src/app/(public)/(content)/injection-molding/page.tsx`
+- [x] 4. Align `publicContentMetadata` in `frontend/src/lib/content-metadata.ts` (omit `alternates.canonical` when `noindex` is `true`) and update `generateMetadata` on `products/page.tsx`, `materials/page.tsx`, and `injection-molding/page.tsx`.
+- [x] 5. Document `NEXT_PUBLIC_SITE_URL` canonical redirect behavior in `docs/runbooks/runflare-deployment.md`.
+- [x] 6. Add/update unit tests covering `buildCanonicalHostRedirects`, `rel="nofollow"`, and catalog filter/pagination metadata.
+- [x] 7. Run `openspec validate`, frontend `vitest`, `eslint`, `typecheck`, `pnpm check:architecture`, and `pnpm --filter frontend build`.

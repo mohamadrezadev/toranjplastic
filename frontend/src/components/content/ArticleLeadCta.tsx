@@ -37,6 +37,7 @@ export function ArticleLeadCta({ slug, placement }: ArticleLeadCtaProps) {
             <Button
               href="/inquiry"
               variant="primary"
+              rel="nofollow"
               wrapLabel
               onClick={() => trackUmamiEvent("article_cta_inquiry_click", { placement, slug })}
             >

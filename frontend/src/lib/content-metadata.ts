@@ -66,7 +66,7 @@ export function publicContentMetadata({
   return {
     title: pageTitle,
     description,
-    alternates: { canonical: path },
+    ...(noindex ? {} : { alternates: { canonical: path } }),
     robots: noindex ? { index: false, follow: true } : { index: true, follow: true },
     openGraph,
     twitter: {

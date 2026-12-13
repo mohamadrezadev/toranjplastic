@@ -96,6 +96,48 @@ const MOVED_PRODUCT_SLUGS = [
   "pedal-bin",
 ] as const;
 
+export type CanonicalHostRedirectRule = {
+  source: string;
+  has: Array<{ type: "host"; value: string }>;
+  destination: string;
+  statusCode: 301;
+};
+
+function isLocalOrIpHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return (
+    lower === "localhost" ||
+    lower === "127.0.0.1" ||
+    lower === "[::1]" ||
+    lower === "::1" ||
+    /^\d+\.\d+\.\d+\.\d+$/.test(lower)
+  );
+}
+
+/** Builds a permanent 301 redirect from www.<apex> to the configured non-local origin. */
+export function buildCanonicalHostRedirects(
+  env: SecurityHeadersEnv = process.env,
+): CanonicalHostRedirectRule[] {
+  const raw = env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!raw) return [];
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return [];
+    const hostname = parsed.hostname.toLowerCase();
+    if (!hostname || hostname.startsWith("www.") || isLocalOrIpHost(hostname)) return [];
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: `www.${hostname}` }],
+        destination: `${parsed.origin}/:path*`,
+        statusCode: 301,
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
 export const LEGACY_PRODUCT_TO_INJECTION_REDIRECTS: LegacyRedirectRule[] = MOVED_PRODUCT_SLUGS.map((slug) => ({
   source: `/products/${slug}`,
   destination: `/injection-molding/${slug}`,
@@ -213,7 +255,10 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return LEGACY_PRODUCT_TO_INJECTION_REDIRECTS;
+    return [
+      ...buildCanonicalHostRedirects(process.env),
+      ...LEGACY_PRODUCT_TO_INJECTION_REDIRECTS,
+    ];
   },
   async headers() {
     return [

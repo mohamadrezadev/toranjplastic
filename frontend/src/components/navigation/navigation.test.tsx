@@ -35,8 +35,11 @@ describe("public navigation", () => {
       expect(within(navigation).getAllByRole("link", { name: route.label }).some((link) => link.getAttribute("href") === route.path)).toBe(true);
     }
     expect(within(navigation).getByRole("link", { name: "جست‌وجو" })).toHaveAttribute("href", "/search");
+    expect(within(navigation).getByRole("link", { name: "جست‌وجو" })).toHaveAttribute("rel", "nofollow");
     expect(within(navigation).getAllByRole("link", { name: "ثبت استعلام" })[0]).toHaveAttribute("href", "/inquiry");
+    expect(within(navigation).getAllByRole("link", { name: "ثبت استعلام" })[0]).toHaveAttribute("rel", "nofollow");
     expect(within(navigation).getAllByRole("link", { name: "حساب من" })[0]).toHaveAttribute("href", "/account");
+    expect(within(navigation).getAllByRole("link", { name: "حساب من" })[0]).toHaveAttribute("rel", "nofollow");
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -55,6 +58,9 @@ describe("public navigation", () => {
     const mobileNavigation = within(dialog).getByRole("navigation", { name: "ناوبری موبایل" });
     expect(within(mobileNavigation).getByRole("link", { name: "محصولات" })).toHaveAttribute("href", "/products");
     expect(within(dialog).getByRole("link", { name: "ثبت استعلام" })).toHaveAttribute("href", "/inquiry");
+    expect(within(dialog).getByRole("link", { name: "ثبت استعلام" })).toHaveAttribute("rel", "nofollow");
+    expect(within(dialog).getByRole("link", { name: "جست‌وجو" })).toHaveAttribute("rel", "nofollow");
+    expect(within(dialog).getByRole("link", { name: "حساب من" })).toHaveAttribute("rel", "nofollow");
 
     // Native top-layer inertness, focus trap and focus return are browser
     // behaviour and are covered by e2e/public-shell.spec.ts.
@@ -92,6 +98,7 @@ describe("public navigation", () => {
     if (!panel) throw new Error("collapsible panel is not linked to its trigger");
     const mobileLinks = within(panel).getByRole("navigation", { name: "محصولات و خدمات فوتر موبایل" });
     expect(within(mobileLinks).getByRole("link", { name: "محصولات کاتالوگ" })).toHaveAttribute("href", "/products");
+    expect(within(mobileLinks).getByRole("link", { name: "سامانه استعلام آنلاین" })).toHaveAttribute("rel", "nofollow");
     expect(screen.getByRole("button", { name: "دسترسی و راهنما" })).toHaveAttribute("aria-expanded", "false");
     expect(await axe(container)).toHaveNoViolations();
   });
