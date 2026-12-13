@@ -387,7 +387,7 @@ export class NotificationService {
     }
 
     try {
-      await this.smsProvider.send({
+      const receipt = await this.smsProvider.send({
         to: recipient,
         template: 'PASSWORD_RESET_OTP',
         tokens: {
@@ -395,6 +395,15 @@ export class NotificationService {
           expiresInMinutes: String(options.expiresInMinutes),
         },
       });
+      if (receipt && !receipt.success) {
+        this.logger.warn(
+          `OTP SMS delivery failed via provider=${receipt.provider} to ${maskPhone(recipient)}: ${sanitizeError(receipt.error ?? 'unknown error')}`,
+        );
+      } else if (receipt) {
+        this.logger.log(
+          `OTP SMS dispatched via provider=${receipt.provider} to ${maskPhone(recipient)} (messageId=${receipt.messageId ?? 'none'})`,
+        );
+      }
     } catch (err: unknown) {
       this.logger.error(`Error sending password reset OTP to ${maskPhone(recipient)}: ${sanitizeError(err)}`);
     }

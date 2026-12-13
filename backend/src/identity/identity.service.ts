@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, Logger, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
 import { randomInt, timingSafeEqual } from 'node:crypto';
 import type { Response } from 'express';
 import { loadEnvironment } from '../config/environment.js';
@@ -27,6 +27,7 @@ const GENERIC_SMS_RESET_RESPONSE = {
 };
 @Injectable()
 export class IdentityService {
+  private readonly logger = new Logger(IdentityService.name);
   private readonly environment = loadEnvironment(process.env);
   private readonly attempts = new Map<string, { count: number; resetAt: number }>();
   private readonly dummyHash = hashPassword('constant-invalid-password');
@@ -40,7 +41,10 @@ export class IdentityService {
   }
 
   assertOrigin(origin: string | undefined): void {
-    if (origin !== this.environment.frontendOrigin) throw new UnauthorizedException('درخواست از مبدأ مجاز ارسال نشده است.');
+    if (origin !== this.environment.frontendOrigin) {
+      this.logger.warn(`Origin check failed: received=${origin ? 'mismatch' : 'missing'}`);
+      throw new UnauthorizedException('درخواست از مبدأ مجاز ارسال نشده است.');
+    }
   }
 
   private rateLimit(route: string, ip: string, mobile: string): void {
@@ -141,6 +145,9 @@ export class IdentityService {
       select: { id: true, role: true, status: true },
     });
     if (existingUser && (existingUser.status !== 'ACTIVE' || existingUser.role !== 'CUSTOMER')) {
+      this.logger.warn(
+        `Login OTP skipped: account is not eligible (role=${existingUser.role}, status=${existingUser.status})`,
+      );
       return generic;
     }
 
@@ -150,6 +157,7 @@ export class IdentityService {
       orderBy: { createdAt: 'desc' },
     });
     if (latest && now.getTime() - latest.createdAt.getTime() < PASSWORD_RESET_OTP_COOLDOWN_MS) {
+      this.logger.warn('Login OTP skipped: cooldown active');
       return generic;
     }
 
@@ -171,11 +179,17 @@ export class IdentityService {
       });
     });
 
-    await (this.notifications?.notifyLoginOtp?.({
+    if (!this.notifications) {
+      this.logger.warn('Login OTP skipped: notifications service is not configured');
+      return generic;
+    }
+
+    this.logger.log(`Login OTP challenge created: dispatching SMS (newAccount=${!existingUser})`);
+    await (this.notifications.notifyLoginOtp?.({
       mobile,
       otpCode,
       expiresInMinutes: PASSWORD_RESET_OTP_TTL_MINUTES,
-    }) ?? this.notifications?.notifyPasswordResetOtp?.({
+    }) ?? this.notifications.notifyPasswordResetOtp?.({
       mobile,
       otpCode,
       expiresInMinutes: PASSWORD_RESET_OTP_TTL_MINUTES,
