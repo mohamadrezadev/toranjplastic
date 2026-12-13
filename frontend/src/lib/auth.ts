@@ -9,6 +9,7 @@ export interface AuthAccount {
   companyName: string | null;
   role: "CUSTOMER" | "ADMIN" | "SALES" | "OPERATOR";
   status: "ACTIVE" | "SUSPENDED" | "DISABLED";
+  profileCompleted?: boolean;
   createdAt: string;
   lastLoginAt: string | null;
   capabilities: Capability[];
@@ -123,6 +124,39 @@ export async function protectedHeaders(mutating = false) {
     cookie: await cookieHeader(),
     ...(mutating ? { origin, "x-csrf-token": jar.get("toranj_csrf")?.value ?? "" } : {}),
   };
+}
+
+export async function requestLoginOtp(mobile: string) {
+  return fetch(`${backend}/auth/otp/request`, {
+    method: "POST",
+    cache: "no-store",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify({ mobile }),
+  });
+}
+
+export async function verifyLoginOtp(payload: { mobile: string; otp: string }) {
+  const response = await fetch(`${backend}/auth/otp/verify`, {
+    method: "POST",
+    cache: "no-store",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify(payload),
+  });
+  if (response.ok) await storeResponseCookies(response);
+  return response;
+}
+
+export async function completeAccountProfile(payload: {
+  displayName: string;
+  companyName?: string;
+  email?: string;
+}) {
+  return fetch(`${backend}/auth/complete-profile`, {
+    method: "POST",
+    cache: "no-store",
+    headers: { "content-type": "application/json", ...(await protectedHeaders(true)) },
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function logoutAccount() {

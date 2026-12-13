@@ -2,12 +2,15 @@
 
 import { redirect } from "next/navigation";
 import {
+  completeAccountProfile,
   loginAccount,
   logoutAccount,
   registerAccount,
+  requestLoginOtp,
   requestSmsPasswordReset,
   resetPasswordWithSms,
   resetPasswordWithToken,
+  verifyLoginOtp,
 } from "@/lib/auth";
 
 const value = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
@@ -55,6 +58,81 @@ export async function registerAction(form: FormData) {
   const response = await registerAccount(payload);
   if (!response.ok) redirect(`/auth/register?error=invalid${safeNext ? `&next=${encodeURIComponent(safeNext)}` : ""}`);
   redirect(`/auth/login?registered=1${safeNext ? `&next=${encodeURIComponent(safeNext)}` : ""}`);
+}
+
+export async function requestLoginOtpAction(form: FormData) {
+  const safeNext = safeCustomerNext(value(form, "next"));
+  const mobile = value(form, "mobile");
+  const nextQuery = safeNext ? `&next=${encodeURIComponent(safeNext)}` : "";
+  if (!mobile) redirect(`/auth/login?mode=otp&error=mobile${nextQuery}`);
+  let response: Response;
+  try {
+    response = await requestLoginOtp(mobile);
+  } catch {
+    redirect(`/auth/login?mode=otp&error=otp_request_failed&mobile=${encodeURIComponent(mobile)}${nextQuery}`);
+  }
+  if (response.status === 429) {
+    redirect(`/auth/login?mode=otp&error=rate_limit&mobile=${encodeURIComponent(mobile)}${nextQuery}`);
+  }
+  if (!response.ok) {
+    redirect(`/auth/login?mode=otp&error=otp_request_failed&mobile=${encodeURIComponent(mobile)}${nextQuery}`);
+  }
+  redirect(`/auth/login?mode=otp&sent=1&mobile=${encodeURIComponent(mobile)}${nextQuery}`);
+}
+
+export async function verifyLoginOtpAction(form: FormData) {
+  const safeNext = safeCustomerNext(value(form, "next"));
+  const mobile = value(form, "mobile");
+  const otp = value(form, "otp");
+  const nextQuery = safeNext ? `&next=${encodeURIComponent(safeNext)}` : "";
+  if (!mobile || !otp) {
+    redirect(`/auth/login?mode=otp&sent=1&mobile=${encodeURIComponent(mobile)}&error=invalid_otp${nextQuery}`);
+  }
+  let response: Response;
+  try {
+    response = await verifyLoginOtp({ mobile, otp });
+  } catch {
+    redirect(`/auth/login?mode=otp&sent=1&mobile=${encodeURIComponent(mobile)}&error=invalid_otp${nextQuery}`);
+  }
+  if (!response.ok) {
+    const code = response.status === 429 ? "rate_limit" : "invalid_otp";
+    redirect(`/auth/login?mode=otp&sent=1&mobile=${encodeURIComponent(mobile)}&error=${code}${nextQuery}`);
+  }
+  const data = (await response.clone().json().catch(() => null)) as {
+    requiresProfileCompletion?: boolean;
+  } | null;
+  if (data?.requiresProfileCompletion) {
+    redirect(`/auth/complete-profile${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`);
+  }
+  redirect(safeNext || "/account");
+}
+
+export async function completeProfileAction(form: FormData) {
+  const safeNext = safeCustomerNext(value(form, "next"));
+  const displayName = value(form, "displayName");
+  const companyName = value(form, "companyName");
+  const email = value(form, "email");
+  const nextQuery = safeNext ? `&next=${encodeURIComponent(safeNext)}` : "";
+  if (displayName.length < 2) {
+    redirect(`/auth/complete-profile?error=name${nextQuery}`);
+  }
+  let response: Response;
+  try {
+    response = await completeAccountProfile({
+      displayName,
+      ...(companyName ? { companyName } : {}),
+      ...(email ? { email } : {}),
+    });
+  } catch {
+    redirect(`/auth/complete-profile?error=failed${nextQuery}`);
+  }
+  if (response.status === 401) {
+    redirect(`/auth/login?mode=otp${nextQuery}`);
+  }
+  if (!response.ok) {
+    redirect(`/auth/complete-profile?error=failed${nextQuery}`);
+  }
+  redirect(safeNext || "/account");
 }
 
 export async function logoutAction() {

@@ -2,6 +2,7 @@ import { Body, Controller, Get, Header, Patch, Post, Req, Res, UseGuards } from 
 import type { Request, Response } from 'express';
 import { AuthGuard } from './auth.guard.js';
 import { PasswordLoginDto } from './dto/login.dto.js';
+import { RequestLoginOtpDto, VerifyLoginOtpDto } from './dto/otp-login.dto.js';
 import { ForgotPasswordSmsDto, ResetPasswordSmsDto, ResetPasswordTokenDto } from './dto/password-reset.dto.js';
 import { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -28,6 +29,28 @@ export class IdentityController {
   login(@Body() input: PasswordLoginDto, @Req() request: Request, @Res({ passthrough: true }) response: Response) {
     this.identity.assertOrigin(request.headers.origin);
     return this.identity.login(input, request.ip ?? 'unknown', request.headers.cookie, response);
+  }
+
+  @Post('otp/request')
+  @Header('Cache-Control', 'no-store')
+  requestLoginOtp(@Body() input: RequestLoginOtpDto, @Req() request: Request) {
+    this.identity.assertOrigin(request.headers.origin);
+    return this.identity.requestLoginOtp(input, request.ip ?? 'unknown');
+  }
+
+  @Post('otp/verify')
+  @Header('Cache-Control', 'no-store')
+  verifyLoginOtp(@Body() input: VerifyLoginOtpDto, @Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    this.identity.assertOrigin(request.headers.origin);
+    return this.identity.verifyLoginOtp(input, request.ip ?? 'unknown', request.headers.cookie, response);
+  }
+
+  @Post('complete-profile')
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(AuthGuard)
+  completeProfile(@Body() input: UpdateProfileDto, @Req() request: AuthenticatedRequest) {
+    this.identity.assertOrigin(request.headers.origin);
+    return this.identity.completeProfile(request, input);
   }
 
   @Get('me')

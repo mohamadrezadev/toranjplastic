@@ -10,6 +10,7 @@ export interface PublicAccount {
   companyName: string | null;
   role: UserRole;
   status: AccountStatus;
+  profileCompleted?: boolean;
   createdAt: Date;
   lastLoginAt: Date | null;
   capabilities: Capability[];

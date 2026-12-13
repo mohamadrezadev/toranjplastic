@@ -3,7 +3,7 @@ import { hashPassword } from './identity.security.js';
 import { IdentityService } from './identity.service.js';
 import type { AuthenticatedRequest } from './identity.types.js';
 
-const user = { id: 'u1', mobile: '+989123456789', displayName: 'Test', email: null, companyName: null, role: 'CUSTOMER' as const, status: 'ACTIVE' as const, version: 0, lastLoginAt: null, createdAt: new Date(), updatedAt: new Date() };
+const user = { id: 'u1', mobile: '+989123456789', displayName: 'Test', email: null, companyName: null, role: 'CUSTOMER' as const, status: 'ACTIVE' as const, profileCompleted: true, version: 0, lastLoginAt: null, createdAt: new Date(), updatedAt: new Date() };
 
 function prismaMock() {
   const mock = {
@@ -405,5 +405,122 @@ describe('IdentityService', () => {
     await expect(service.resetPasswordWithToken({ token: rawToken, newPassword: 'brand-new-password' }, '127.0.0.5'))
       .resolves.toEqual({ ok: true });
     expect(prisma.authSession.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: 'u1', revokedAt: null } }));
+  });
+
+  it('auto-registers a new CUSTOMER via login OTP with profileCompleted=false and hides staff accounts', async () => {
+    const { digestToken } = await import('./identity.security.js');
+    const prisma = prismaMock() as ReturnType<typeof prismaMock> & {
+      loginOtpChallenge: {
+        findFirst: ReturnType<typeof vi.fn>;
+        updateMany: ReturnType<typeof vi.fn>;
+        create: ReturnType<typeof vi.fn>;
+        update: ReturnType<typeof vi.fn>;
+      };
+    };
+    prisma.loginOtpChallenge = {
+      findFirst: vi.fn().mockResolvedValue(null),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      create: vi.fn().mockResolvedValue({}),
+      update: vi.fn().mockResolvedValue({}),
+    };
+    const notifications = { notifyLoginOtp: vi.fn().mockResolvedValue(undefined) };
+    const service = new IdentityService(prisma as never, notifications as never);
+
+    // Staff mobile gets generic ok without sending OTP
+    prisma.user.findUnique.mockResolvedValueOnce({ id: 'admin-1', role: 'ADMIN', status: 'ACTIVE' });
+    const staffRes = await service.requestLoginOtp({ mobile: '09120000009' }, '127.0.0.10');
+    expect(staffRes.ok).toBe(true);
+    expect(notifications.notifyLoginOtp).not.toHaveBeenCalled();
+
+    // New customer gets OTP challenge (hashed, not plaintext)
+    prisma.user.findUnique.mockResolvedValueOnce(null);
+    const reqRes = await service.requestLoginOtp({ mobile: '09351112233' }, '127.0.0.11');
+    expect(reqRes.ok).toBe(true);
+    expect(notifications.notifyLoginOtp).toHaveBeenCalledOnce();
+    const sentOtp = notifications.notifyLoginOtp.mock.calls[0][0].otpCode;
+    expect(sentOtp).toMatch(/^\d{6}$/);
+    const createdChallenge = prisma.loginOtpChallenge.create.mock.calls[0][0].data;
+    expect(createdChallenge.codeHash).not.toContain(sentOtp);
+
+    // Verify creates CUSTOMER with profileCompleted=false and sets cookies
+    prisma.loginOtpChallenge.findFirst.mockResolvedValueOnce({
+      id: 'chg-1',
+      mobile: '+989351112233',
+      codeHash: digestToken(`login-otp:+989351112233:${sentOtp}`),
+      expiresAt: new Date(Date.now() + 60_000),
+      consumedAt: null,
+      attemptCount: 0,
+      maxAttempts: 5,
+    });
+    prisma.user.findUnique.mockResolvedValueOnce(null);
+    prisma.user.create.mockResolvedValueOnce({
+      ...user,
+      id: 'cust-new',
+      mobile: '+989351112233',
+      displayName: 'کاربر ترنج',
+      role: 'CUSTOMER',
+      profileCompleted: false,
+    });
+    const response = { cookie: vi.fn() };
+    const verified = await service.verifyLoginOtp(
+      { mobile: '09351112233', otp: sentOtp },
+      '127.0.0.11',
+      undefined,
+      response as never,
+    );
+    expect(verified.requiresProfileCompletion).toBe(true);
+    expect(verified.account.role).toBe('CUSTOMER');
+    expect(verified.account.profileCompleted).toBe(false);
+    expect(response.cookie).toHaveBeenCalledTimes(2);
+  });
+
+  it('locks login OTP after max wrong attempts and marks profile complete on completeProfile', async () => {
+    const { digestToken } = await import('./identity.security.js');
+    const prisma = prismaMock() as ReturnType<typeof prismaMock> & {
+      loginOtpChallenge: {
+        findFirst: ReturnType<typeof vi.fn>;
+        update: ReturnType<typeof vi.fn>;
+        updateMany: ReturnType<typeof vi.fn>;
+      };
+    };
+    prisma.loginOtpChallenge = {
+      findFirst: vi.fn().mockResolvedValueOnce({
+        id: 'chg-lock',
+        mobile: '+989351112233',
+        codeHash: digestToken('login-otp:+989351112233:123456'),
+        expiresAt: new Date(Date.now() + 60_000),
+        consumedAt: null,
+        attemptCount: 4,
+        maxAttempts: 5,
+      }),
+      update: vi.fn().mockResolvedValue({}),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    };
+    const service = new IdentityService(prisma as never);
+    await expect(
+      service.verifyLoginOtp({ mobile: '09351112233', otp: '000000' }, '127.0.0.12', undefined, { cookie: vi.fn() } as never),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(prisma.loginOtpChallenge.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ attemptCount: 5, consumedAt: expect.any(Date) }),
+      }),
+    );
+
+    const csrfToken = 'csrf-token-val';
+    prisma.user.update.mockResolvedValueOnce({
+      ...user,
+      displayName: 'مهدی رضایی',
+      companyName: 'ترنج',
+      profileCompleted: true,
+    });
+    const completed = await service.completeProfile(
+      {
+        headers: { cookie: `toranj_csrf=${csrfToken}`, 'x-csrf-token': csrfToken },
+        auth: { account: { ...user, role: 'CUSTOMER', status: 'ACTIVE', capabilities: [] }, sessionId: 's1', csrfDigest: digestToken(csrfToken) },
+      } as never,
+      { displayName: 'مهدی رضایی', companyName: 'ترنج' },
+    );
+    expect(completed.profileCompleted).toBe(true);
+    expect(completed.displayName).toBe('مهدی رضایی');
   });
 });

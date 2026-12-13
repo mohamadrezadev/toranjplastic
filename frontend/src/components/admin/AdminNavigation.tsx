@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import type { Capability } from "@/lib/auth";
 import styles from "./AdminPortalShell.module.css";
 
-type NavKey = "overview" | "inquiries" | "categories" | "products" | "media" | "services" | "materials" | "articles" | "pages" | "users" | "staff";
+type NavKey = "overview" | "inquiries" | "notifications" | "categories" | "products" | "media" | "services" | "materials" | "articles" | "pages" | "users" | "staff";
 
 function NavIcon({ kind }: { kind: NavKey }) {
   const common = { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
@@ -15,6 +15,8 @@ function NavIcon({ kind }: { kind: NavKey }) {
       return <svg {...common}><path d="M3 10.5 12 3l9 7.5" /><path d="M5 10v10h14V10" /></svg>;
     case "inquiries":
       return <svg {...common}><path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h10" /></svg>;
+    case "notifications":
+      return <svg {...common}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>;
     case "categories":
       return <svg {...common}><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>;
     case "products":
@@ -39,6 +41,7 @@ function NavIcon({ kind }: { kind: NavKey }) {
 const destinations: ReadonlyArray<{ href: string; label: string; icon: NavKey; capability: Capability; exact?: boolean }> = [
   { href: "/admin", label: "نمای کلی", icon: "overview", exact: true, capability: "MANAGEMENT_ACCESS" },
   { href: "/admin/inquiries", label: "استعلام‌ها", icon: "inquiries", capability: "INQUIRY_OPERATIONS" },
+  { href: "/admin/notifications", label: "اعلان‌ها", icon: "notifications", capability: "INQUIRY_OPERATIONS" },
   { href: "/admin/categories", label: "دسته‌بندی", icon: "categories", capability: "CONTENT_MANAGEMENT" },
   { href: "/admin/products", label: "محصولات", icon: "products", capability: "CONTENT_MANAGEMENT" },
   { href: "/admin/media", label: "رسانه‌ها", icon: "media", capability: "CONTENT_MANAGEMENT" },

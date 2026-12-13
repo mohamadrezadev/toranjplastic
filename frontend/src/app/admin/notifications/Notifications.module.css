@@ -1,0 +1,45 @@
+.section {
+  display: grid;
+  gap: 1rem;
+}
+
+.notificationCard {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  display: grid;
+  gap: .65rem;
+}
+
+.unread {
+  border-inline-start: 4px solid var(--color-brand-action);
+  background: color-mix(in srgb, var(--color-brand-action-soft) 35%, var(--color-surface-card));
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+}
+
+.mobileCards {
+  display: none;
+  gap: .75rem;
+}
+
+.metaText {
+  word-break: break-word;
+}
+
+@media (max-width: 48rem) {
+  .tableWrap {
+    display: none;
+  }
+
+  .mobileCards {
+    display: grid;
+  }
+}

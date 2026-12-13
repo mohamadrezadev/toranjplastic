@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
-import { randomInt } from 'node:crypto';
+import { randomInt, timingSafeEqual } from 'node:crypto';
 import type { Response } from 'express';
 import { loadEnvironment } from '../config/environment.js';
 import type { User } from '../generated/prisma/client.js';
@@ -12,6 +12,7 @@ import type { RegisterDto } from './dto/register.dto.js';
 import type { ChangePasswordDto, UpdateProfileDto } from './dto/profile.dto.js';
 import type { AdminUsersQueryDto, ForgotPasswordSmsDto, ResetPasswordSmsDto, ResetPasswordTokenDto } from './dto/password-reset.dto.js';
 import type { PasswordLoginDto } from './dto/login.dto.js';
+import type { RequestLoginOtpDto, VerifyLoginOtpDto } from './dto/otp-login.dto.js';
 import { capabilitiesForRole } from './capabilities.js';
 
 const SESSION_COOKIE = 'toranj_session';
@@ -35,7 +36,7 @@ export class IdentityService {
   ) {}
 
   toPublic(user: User): PublicAccount {
-    return { id: user.id, mobile: user.mobile, displayName: user.displayName, email: user.email, companyName: user.companyName, role: user.role, status: user.status, createdAt: user.createdAt, lastLoginAt: user.lastLoginAt, capabilities: capabilitiesForRole(user.role) };
+    return { id: user.id, mobile: user.mobile, displayName: user.displayName, email: user.email, companyName: user.companyName, role: user.role, status: user.status, profileCompleted: user.profileCompleted ?? true, createdAt: user.createdAt, lastLoginAt: user.lastLoginAt, capabilities: capabilitiesForRole(user.role) };
   }
 
   assertOrigin(origin: string | undefined): void {
@@ -112,6 +113,210 @@ export class IdentityService {
     const cookie = readCookie(request.headers.cookie, CSRF_COOKIE);
     const header = request.headers['x-csrf-token'];
     if (!cookie || typeof header !== 'string' || cookie !== header || digestToken(cookie) !== request.auth?.csrfDigest) throw new UnauthorizedException('اعتبار درخواست امنیتی تأیید نشد.');
+  }
+
+  private loginOtpDigest(mobile: string, otp: string) {
+    return digestToken(`login-otp:${mobile}:${otp}`);
+  }
+
+  private digestsMatch(a: string, b: string): boolean {
+    const left = Buffer.from(a, 'utf8');
+    const right = Buffer.from(b, 'utf8');
+    if (left.length !== right.length) return false;
+    return timingSafeEqual(left, right);
+  }
+
+  async requestLoginOtp(input: RequestLoginOtpDto, ip: string): Promise<{ ok: true; expiresInMinutes: number; cooldownSeconds: number; message: string }> {
+    const mobile = normalizeIranianMobile(input.mobile);
+    this.rateLimit('login-otp-request', ip, mobile);
+    const generic = {
+      ok: true as const,
+      expiresInMinutes: PASSWORD_RESET_OTP_TTL_MINUTES,
+      cooldownSeconds: Math.round(PASSWORD_RESET_OTP_COOLDOWN_MS / 1000),
+      message: 'اگر امکان ورود پیامکی برای این شماره فعال باشد، کد تأیید ارسال می‌شود.',
+    };
+
+    const existingUser = await this.prisma.user.findUnique({
+      where: { mobile },
+      select: { id: true, role: true, status: true },
+    });
+    if (existingUser && (existingUser.status !== 'ACTIVE' || existingUser.role !== 'CUSTOMER')) {
+      return generic;
+    }
+
+    const now = new Date();
+    const latest = await this.prisma.loginOtpChallenge.findFirst({
+      where: { mobile, consumedAt: null },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (latest && now.getTime() - latest.createdAt.getTime() < PASSWORD_RESET_OTP_COOLDOWN_MS) {
+      return generic;
+    }
+
+    const otpCode = String(randomInt(100_000, 1_000_000));
+    const expiresAt = new Date(now.getTime() + PASSWORD_RESET_OTP_TTL_MINUTES * 60_000);
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.loginOtpChallenge.updateMany({
+        where: { mobile, consumedAt: null },
+        data: { consumedAt: now },
+      });
+      await transaction.loginOtpChallenge.create({
+        data: {
+          mobile,
+          codeHash: this.loginOtpDigest(mobile, otpCode),
+          expiresAt,
+          maxAttempts: PASSWORD_RESET_OTP_MAX_ATTEMPTS,
+          ip: ip.slice(0, 64),
+        },
+      });
+    });
+
+    await (this.notifications?.notifyLoginOtp?.({
+      mobile,
+      otpCode,
+      expiresInMinutes: PASSWORD_RESET_OTP_TTL_MINUTES,
+    }) ?? this.notifications?.notifyPasswordResetOtp?.({
+      mobile,
+      otpCode,
+      expiresInMinutes: PASSWORD_RESET_OTP_TTL_MINUTES,
+    }));
+
+    return generic;
+  }
+
+  async verifyLoginOtp(
+    input: VerifyLoginOtpDto,
+    ip: string,
+    cookieHeader: string | undefined,
+    response: Response,
+  ): Promise<{ account: PublicAccount; requiresProfileCompletion: boolean }> {
+    const invalidError = () =>
+      new BadRequestException({
+        code: 'INVALID_LOGIN_OTP',
+        message: 'کد تأیید یا شماره موبایل معتبر نیست یا منقضی شده است.',
+      });
+
+    let mobile: string;
+    try {
+      mobile = normalizeIranianMobile(input.mobile);
+    } catch {
+      throw invalidError();
+    }
+    this.rateLimit('login-otp-verify', ip, mobile);
+
+    const now = new Date();
+    const challenge = await this.prisma.loginOtpChallenge.findFirst({
+      where: { mobile, consumedAt: null, expiresAt: { gt: now } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!challenge) throw invalidError();
+
+    if (challenge.attemptCount >= challenge.maxAttempts) {
+      await this.prisma.loginOtpChallenge.update({ where: { id: challenge.id }, data: { consumedAt: now } });
+      throw invalidError();
+    }
+
+    const expectedHash = this.loginOtpDigest(mobile, input.otp.trim());
+    if (!this.digestsMatch(expectedHash, challenge.codeHash)) {
+      const nextAttempts = challenge.attemptCount + 1;
+      await this.prisma.loginOtpChallenge.update({
+        where: { id: challenge.id },
+        data: {
+          attemptCount: nextAttempts,
+          ...(nextAttempts >= challenge.maxAttempts ? { consumedAt: now } : {}),
+        },
+      });
+      throw invalidError();
+    }
+
+    const existingUser = await this.prisma.user.findUnique({ where: { mobile } });
+    if (existingUser && (existingUser.status !== 'ACTIVE' || existingUser.role !== 'CUSTOMER')) {
+      await this.prisma.loginOtpChallenge.update({ where: { id: challenge.id }, data: { consumedAt: now } });
+      throw invalidError();
+    }
+
+    const sessionToken = randomToken();
+    const csrfToken = randomToken();
+    const expiresAt = new Date(Date.now() + this.environment.auth.sessionDays * 86_400_000);
+    const oldToken = readCookie(cookieHeader, SESSION_COOKIE);
+
+    const user = await this.prisma.$transaction(async (transaction) => {
+      const consumed = await transaction.loginOtpChallenge.updateMany({
+        where: { id: challenge.id, consumedAt: null, expiresAt: { gt: now } },
+        data: { consumedAt: now },
+      });
+      if (consumed.count !== 1) throw invalidError();
+
+      if (oldToken) {
+        await transaction.authSession.updateMany({
+          where: { tokenDigest: digestToken(oldToken), revokedAt: null },
+          data: { revokedAt: now },
+        });
+      }
+
+      const resolvedUser =
+        existingUser
+          ? await transaction.user.update({ where: { id: existingUser.id }, data: { lastLoginAt: now } })
+          : await transaction.user.create({
+              data: {
+                mobile,
+                displayName: 'کاربر ترنج',
+                role: 'CUSTOMER',
+                status: 'ACTIVE',
+                profileCompleted: false,
+                lastLoginAt: now,
+              },
+            });
+
+      await transaction.authSession.create({
+        data: {
+          userId: resolvedUser.id,
+          tokenDigest: digestToken(sessionToken),
+          csrfDigest: digestToken(csrfToken),
+          expiresAt,
+        },
+      });
+
+      await recordAuditEvent(
+        transaction,
+        existingUser ? 'LOGIN_OTP_SUCCEEDED' : 'REGISTER_OTP_SUCCEEDED',
+        resolvedUser.id,
+        { channel: 'SMS_OTP' },
+      );
+
+      return resolvedUser;
+    });
+
+    this.setCookies(response, sessionToken, csrfToken, expiresAt);
+    const account = this.toPublic(user);
+    return {
+      account,
+      requiresProfileCompletion: account.profileCompleted === false,
+    };
+  }
+
+  async completeProfile(request: AuthenticatedRequest, input: UpdateProfileDto): Promise<PublicAccount> {
+    this.assertCsrf(request);
+    const userId = request.auth!.account.id;
+    const email = input.email?.trim().toLowerCase() || null;
+    const companyName = input.companyName?.trim() || null;
+    const updated = await this.prisma.$transaction(async (transaction) => {
+      const user = await transaction.user.update({
+        where: { id: userId },
+        data: {
+          displayName: input.displayName.trim(),
+          email,
+          companyName,
+          profileCompleted: true,
+        },
+      });
+      await recordAuditEvent(transaction, 'PROFILE_COMPLETED', userId, {
+        hasEmail: Boolean(email),
+        hasCompany: Boolean(companyName),
+      });
+      return user;
+    });
+    return this.toPublic(updated);
   }
 
   async logout(request: AuthenticatedRequest, response: Response) {
