@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { buildCanonicalHostRedirects, LEGACY_PRODUCT_TO_INJECTION_REDIRECTS } from "../../next.config";
+import nextConfig, { buildCanonicalHostRedirects, LEGACY_PRODUCT_TO_INJECTION_REDIRECTS } from "../../next.config";
 
 describe("LEGACY_PRODUCT_TO_INJECTION_REDIRECTS", () => {
   it("maps all 6 moved product slugs to /injection-molding/<slug> with 301 status", () => {
@@ -37,5 +37,14 @@ describe("buildCanonicalHostRedirects", () => {
     expect(buildCanonicalHostRedirects({ NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3000" })).toEqual([]);
     expect(buildCanonicalHostRedirects({ NEXT_PUBLIC_SITE_URL: "https://www.toranjplastic.ir" })).toEqual([]);
     expect(buildCanonicalHostRedirects({ NEXT_PUBLIC_SITE_URL: "not-a-url" })).toEqual([]);
+  });
+});
+
+describe("initial HTML metadata rendering config", () => {
+  it("forces blocking <head> metadata for all user agents via htmlLimitedBots", () => {
+    expect(nextConfig.htmlLimitedBots).toBeInstanceOf(RegExp);
+    expect(nextConfig.htmlLimitedBots?.test("Googlebot/2.1")).toBe(true);
+    expect(nextConfig.htmlLimitedBots?.test("Google-InspectionTool")).toBe(true);
+    expect(nextConfig.htmlLimitedBots?.test("Mozilla/5.0")).toBe(true);
   });
 });

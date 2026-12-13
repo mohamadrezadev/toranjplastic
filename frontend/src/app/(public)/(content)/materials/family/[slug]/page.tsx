@@ -24,6 +24,7 @@ import { MATERIAL_FAMILIES, getMaterialFamilyBySlug } from "@/lib/material-famil
 import { listMaterials, type PublicMaterial } from "@/lib/public-content";
 
 type Props = { params: Promise<{ slug: string }> };
+export const instant = false;
 
 export function generateStaticParams() {
   return MATERIAL_FAMILIES.map((family) => ({ slug: family.slug }));

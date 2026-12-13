@@ -302,7 +302,7 @@ describe("article public pages and draft isolation", () => {
 
     expect(list).toHaveBeenCalledWith({ page: 2 });
     const pagination = screen.getByRole("navigation", { name: "صفحه‌بندی" });
-    expect(within(pagination).getByRole("link", { name: "صفحه قبل" })).toHaveAttribute("href", "/articles?page=1");
+    expect(within(pagination).getByRole("link", { name: "صفحه قبل" })).toHaveAttribute("href", "/articles");
     expect(within(pagination).getByRole("link", { name: "صفحه بعد" })).toHaveAttribute("href", "/articles?page=3");
     expect(screen.queryByRole("navigation", { name: "دسته‌بندی مقالات" })).not.toBeInTheDocument();
   });
@@ -408,7 +408,7 @@ describe("article category pages", () => {
     expect(within(card).getByText("فنی و مهندسی")).toBeInTheDocument();
 
     const pagination = screen.getByRole("navigation", { name: "صفحه‌بندی" });
-    expect(within(pagination).getByRole("link", { name: "صفحه قبل" })).toHaveAttribute("href", "/articles/category/engineering?page=1");
+    expect(within(pagination).getByRole("link", { name: "صفحه قبل" })).toHaveAttribute("href", "/articles/category/engineering");
     expect(within(pagination).getByRole("link", { name: "صفحه بعد" })).toHaveAttribute("href", "/articles/category/engineering?page=3");
     expect(await axe(container)).toHaveNoViolations();
   });

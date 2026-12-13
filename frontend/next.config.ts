@@ -236,6 +236,7 @@ for (const s3Endpoint of s3Endpoints) {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  htmlLimitedBots: /.*/,
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

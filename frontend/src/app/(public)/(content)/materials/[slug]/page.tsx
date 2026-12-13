@@ -37,7 +37,7 @@ export default async function MaterialDetailPage({ params }: Props) {
             {item.grade ? <ContentTag ltr>{item.grade}</ContentTag> : null}
             {item.manufacturer ? <ContentTag>{item.manufacturer}</ContentTag> : null}
           </> : undefined}
-          action={item.inquiryAvailable ? <Button href={inquiryHref} variant="primary">ثبت استعلام ماده</Button> : undefined}
+          action={item.inquiryAvailable ? <Button href={inquiryHref} variant="primary" rel="nofollow">ثبت استعلام ماده</Button> : undefined}
         />
         <VStack gap={0} className={contentStyles.detailContent}>
           <PreservedText body={item.description} />

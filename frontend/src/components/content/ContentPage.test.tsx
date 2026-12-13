@@ -116,8 +116,11 @@ describe("public content presentation", () => {
 
   it("renders keyboard-operable pagination only when needed", () => {
     const { rerender } = renderContent(<Pagination basePath="/products" pageInfo={{ page: 2, pageSize: 12, total: 30, totalPages: 3 }} />);
-    expect(screen.getByRole("link", { name: "صفحه قبل" })).toHaveAttribute("href", "/products?page=1");
+    expect(screen.getByRole("link", { name: "صفحه قبل" })).toHaveAttribute("href", "/products");
     expect(screen.getByRole("link", { name: "صفحه بعد" })).toHaveAttribute("href", "/products?page=3");
+    rerender(<Pagination basePath="/products" query="category=baskets" pageInfo={{ page: 2, pageSize: 12, total: 30, totalPages: 3 }} />);
+    expect(screen.getByRole("link", { name: "صفحه قبل" })).toHaveAttribute("href", "/products?category=baskets");
+    expect(screen.getByRole("link", { name: "صفحه بعد" })).toHaveAttribute("href", "/products?category=baskets&page=3");
     rerender(<Pagination basePath="/products" pageInfo={{ page: 1, pageSize: 12, total: 1, totalPages: 1 }} />);
     expect(screen.queryByRole("navigation", { name: "صفحه‌بندی" })).not.toBeInTheDocument();
     rerender(<Pagination basePath="/products" pageInfo={{ page: 1, pageSize: 12, total: 30, totalPages: 3 }} />);

@@ -190,12 +190,18 @@ const persianNumber = (value: number) => value.toLocaleString("fa-IR");
  */
 export function Pagination({ pageInfo, basePath, query = "" }: { pageInfo: PageInfo; basePath: string; query?: string }) {
   if (pageInfo.totalPages <= 1) return null;
-  const suffix = query ? `&${query.replace(/^&/, "")}` : "";
+  const pageHref = (targetPage: number): string => {
+    const params = new URLSearchParams(query.replace(/^[?&]/, ""));
+    params.delete("page");
+    if (targetPage > 1) params.set("page", String(targetPage));
+    const qs = params.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
   return (
     <HStack as="nav" aria-label="صفحه‌بندی" gap={3} justify="center" align="center" wrap="wrap" className={styles.pagination}>
-      {pageInfo.page > 1 ? <Button variant="secondary" href={`${basePath}?page=${pageInfo.page - 1}${suffix}`} rel="prev">صفحه قبل</Button> : null}
+      {pageInfo.page > 1 ? <Button variant="secondary" href={pageHref(pageInfo.page - 1)} rel="prev">صفحه قبل</Button> : null}
       <Text size="sm" color="secondary">صفحه {persianNumber(pageInfo.page)} از {persianNumber(pageInfo.totalPages)}</Text>
-      {pageInfo.page < pageInfo.totalPages ? <Button variant="secondary" href={`${basePath}?page=${pageInfo.page + 1}${suffix}`} rel="next">صفحه بعد</Button> : null}
+      {pageInfo.page < pageInfo.totalPages ? <Button variant="secondary" href={pageHref(pageInfo.page + 1)} rel="next">صفحه بعد</Button> : null}
     </HStack>
   );
 }

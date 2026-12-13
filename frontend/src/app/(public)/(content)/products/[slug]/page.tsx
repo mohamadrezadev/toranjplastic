@@ -37,7 +37,7 @@ export default async function ProductDetailPage({ params }: Props) {
             {product.category ? <ContentTag>{product.category.name}</ContentTag> : null}
             {product.featured ? <ContentTag>محصول منتخب</ContentTag> : null}
           </> : undefined}
-          action={<Button href={inquiryHref} variant="primary">ثبت استعلام محصول</Button>}
+          action={<Button href={inquiryHref} variant="primary" rel="nofollow">ثبت استعلام محصول</Button>}
           note="ثبت استعلام به معنی تأیید قیمت یا موجودی نیست."
         />
         <VStack gap={0} className={contentStyles.detailContent}>

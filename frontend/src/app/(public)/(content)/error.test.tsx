@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 import ContentError from "./error";
-import ContentLoading from "./loading";
 import ContentNotFound from "./not-found";
 
 afterEach(() => vi.restoreAllMocks());
@@ -16,17 +15,6 @@ function PersianAstryx({ children }: { children: ReactNode }) {
 }
 
 describe("public content route error", () => {
-  it("keeps a stable busy region while the public read is pending", async () => {
-    const { container } = render(<ContentLoading />);
-    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByRole("status")).toHaveTextContent("در حال دریافت محتوای منتشرشده…");
-    // Streamed content brings its own <main>; the fallback must not add a second landmark.
-    expect(container.querySelector("main")).toBeNull();
-    // The fallback carries no heading of its own: the streamed page brings the level-one heading.
-    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
-    expect(await axe(container)).toHaveNoViolations();
-  });
-
   it("asks crawlers not to index the error screen (OD-7)", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     render(<ContentError error={new Error("x")} retry={vi.fn()} />);

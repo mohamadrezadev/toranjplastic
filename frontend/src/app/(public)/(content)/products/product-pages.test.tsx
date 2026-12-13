@@ -95,7 +95,7 @@ describe("products collection route", () => {
     expect(listProducts).toHaveBeenCalledWith(2, undefined, undefined);
     expect(container.querySelector('[data-layout="pair"]')).not.toBeNull();
     const pagination = screen.getByRole("navigation", { name: "صفحه‌بندی" });
-    expect(within(pagination).getByRole("link", { name: "صفحه قبل" })).toHaveAttribute("href", "/products?page=1");
+    expect(within(pagination).getByRole("link", { name: "صفحه قبل" })).toHaveAttribute("href", "/products");
     expect(within(pagination).getByRole("link", { name: "صفحه بعد" })).toHaveAttribute("href", "/products?page=3");
     expect(within(pagination).getByText("صفحه ۲ از ۳")).toBeInTheDocument();
   });
