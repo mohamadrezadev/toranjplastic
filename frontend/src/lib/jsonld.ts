@@ -15,7 +15,7 @@ export function organizationJsonLd() {
     alternateName: "صنایع پلاستیک ترنج",
     url: absoluteUrl("/"),
     email: "info@toranjplastic.com",
-    logo: absoluteUrl("/branding/toranj-symbol-dots.svg"),
+    logo: absoluteUrl("/icon-192.png"),
     description: "تولید محصولات کاتالوگ اختصاصی، خدمات تزریق کارمزدی در کهریزک (با قالب مشتری) و تأمین مواد اولیه پلیمری.",
     address: {
       "@type": "PostalAddress",
@@ -90,7 +90,9 @@ export function articleJsonLd(article: StrapiArticle) {
       url: absoluteUrl("/"),
       logo: {
         "@type": "ImageObject",
-        url: absoluteUrl("/branding/toranj-symbol-dots.svg"),
+        url: absoluteUrl("/icon-192.png"),
+        width: 192,
+        height: 192,
       },
     },
   };

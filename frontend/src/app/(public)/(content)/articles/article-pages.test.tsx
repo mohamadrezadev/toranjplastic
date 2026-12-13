@@ -183,7 +183,7 @@ describe("article public pages and draft isolation", () => {
         "@type": "Organization",
         name: "ترنج پلاستیک",
         url: expect.any(String),
-        logo: { "@type": "ImageObject", url: expect.stringMatching(/\/branding\/toranj-symbol-dots\.svg$/) },
+        logo: { "@type": "ImageObject", url: expect.stringMatching(/\/icon-192\.png$/), width: 192, height: 192 },
       },
     });
     expect(JSON.parse(scripts[1].textContent || "{}")["@type"]).toBe("BreadcrumbList");
