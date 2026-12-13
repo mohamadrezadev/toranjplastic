@@ -14,9 +14,13 @@ The backend SHALL allow customers to request a 6-digit SMS OTP (`POST /api/v1/au
 - **WHEN** an existing active `CUSTOMER` account with `profileCompleted: true` verifies a valid OTP
 - **THEN** the backend SHALL issue a session cookie and return `requiresProfileCompletion: false`
 
-#### Scenario: Staff and inactive accounts cannot bypass password login via OTP
-- **WHEN** an OTP request or verification targets an `ADMIN`, `SALES`, `OPERATOR`, `SUSPENDED`, or `DISABLED` account
-- **THEN** `/auth/otp/request` SHALL return a generic success response without leaking account role/status and MUST NOT send an OTP, and `/auth/otp/verify` SHALL reject with a generic error
+#### Scenario: Active staff accounts may sign in with OTP
+- **WHEN** an OTP request or verification targets an active `ADMIN`, `SALES`, or `OPERATOR` account
+- **THEN** `/auth/otp/request` SHALL send an OTP challenge using the configured provider, and `/auth/otp/verify` SHALL issue a session cookie preserving the account's existing role
+
+#### Scenario: Inactive accounts cannot sign in via OTP
+- **WHEN** an OTP request or verification targets a `SUSPENDED` or `DISABLED` account
+- **THEN** `/auth/otp/request` SHALL return a generic success response without leaking account status and MUST NOT send an OTP, and `/auth/otp/verify` SHALL reject with a generic error
 
 ### Requirement: Required short profile completion (Option A)
 Authenticated customers with `profileCompleted: false` SHALL complete their `displayName` (and optional `companyName`/`email`) via `/auth/complete-profile` (`POST /api/v1/auth/complete-profile`) before proceeding to inquiry submission.

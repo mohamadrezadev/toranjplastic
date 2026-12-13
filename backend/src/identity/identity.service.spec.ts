@@ -426,11 +426,18 @@ describe('IdentityService', () => {
     const notifications = { notifyLoginOtp: vi.fn().mockResolvedValue(undefined) };
     const service = new IdentityService(prisma as never, notifications as never);
 
-    // Staff mobile gets generic ok without sending OTP
+    // Inactive accounts get generic ok without sending OTP
+    prisma.user.findUnique.mockResolvedValueOnce({ id: 'susp-1', role: 'CUSTOMER', status: 'SUSPENDED' });
+    const inactiveRes = await service.requestLoginOtp({ mobile: '09120000008' }, '127.0.0.10');
+    expect(inactiveRes.ok).toBe(true);
+    expect(notifications.notifyLoginOtp).not.toHaveBeenCalled();
+
+    // Active staff accounts may receive login OTP
     prisma.user.findUnique.mockResolvedValueOnce({ id: 'admin-1', role: 'ADMIN', status: 'ACTIVE' });
     const staffRes = await service.requestLoginOtp({ mobile: '09120000009' }, '127.0.0.10');
     expect(staffRes.ok).toBe(true);
-    expect(notifications.notifyLoginOtp).not.toHaveBeenCalled();
+    expect(notifications.notifyLoginOtp).toHaveBeenCalledOnce();
+    notifications.notifyLoginOtp.mockClear();
 
     // New customer gets OTP challenge (hashed, not plaintext)
     prisma.user.findUnique.mockResolvedValueOnce(null);

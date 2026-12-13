@@ -144,9 +144,9 @@ export class IdentityService {
       where: { mobile },
       select: { id: true, role: true, status: true },
     });
-    if (existingUser && (existingUser.status !== 'ACTIVE' || existingUser.role !== 'CUSTOMER')) {
+    if (existingUser && existingUser.status !== 'ACTIVE') {
       this.logger.warn(
-        `Login OTP skipped: account is not eligible (role=${existingUser.role}, status=${existingUser.status})`,
+        `Login OTP skipped: account is not active (role=${existingUser.role}, status=${existingUser.status})`,
       );
       return generic;
     }
@@ -244,7 +244,7 @@ export class IdentityService {
     }
 
     const existingUser = await this.prisma.user.findUnique({ where: { mobile } });
-    if (existingUser && (existingUser.status !== 'ACTIVE' || existingUser.role !== 'CUSTOMER')) {
+    if (existingUser && existingUser.status !== 'ACTIVE') {
       await this.prisma.loginOtpChallenge.update({ where: { id: challenge.id }, data: { consumedAt: now } });
       throw invalidError();
     }
