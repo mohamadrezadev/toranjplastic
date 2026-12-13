@@ -1,5 +1,5 @@
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { axe } from "jest-axe";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +7,7 @@ import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 import { PublicContentError, getMaterial, listMaterials, type PageResult, type PublicMaterial } from "@/lib/public-content";
 import MaterialFamilyPage, { generateMetadata as generateFamilyMetadata } from "./family/[slug]/page";
 import MaterialDetailPage, { generateMetadata } from "./[slug]/page";
-import MaterialsPage from "./page";
+import MaterialsPage, { generateMetadata as generateMaterialsMetadata } from "./page";
 
 vi.mock("@/lib/public-content", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/public-content")>();
@@ -57,26 +57,45 @@ describe("materials collection route", () => {
 
     expect(container.querySelectorAll("main")).toHaveLength(1);
     // OD-2: the same dual-action hero as /products, with no decorative stamp.
-    const hero = screen.getByRole("heading", { level: 1, name: "مواد اولیه" }).closest("section") as HTMLElement;
+    const hero = screen.getByRole("heading", { level: 1, name: "تأمین مواد اولیه پلیمری و گرانول تزریقی" }).closest("section") as HTMLElement;
     expect(within(hero).getByRole("link", { name: "مشاهده مواد اولیه" })).toHaveAttribute("href", "#material-catalog");
-    expect(within(hero).getByRole("link", { name: "ثبت استعلام مواد اولیه" })).toHaveAttribute("href", "/inquiry/material");
+    const inquiryLink = within(hero).getByRole("link", { name: "ثبت استعلام مواد اولیه" });
+    expect(inquiryLink).toHaveAttribute("href", "/inquiry/material");
+    expect(inquiryLink).toHaveAttribute("rel", "nofollow");
     expect(within(hero).getByRole("img", { name: "معرفی تأمین مواد اولیه ترنج پلاستیک" })).toHaveAttribute("width", "1122");
     expect(hero.textContent).not.toContain("PRODUCT CATALOG");
     expect(container.querySelector("#material-catalog")).not.toBeNull();
-    expect(screen.getByRole("heading", { level: 1, name: "مواد اولیه" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "تأمین مواد اولیه پلیمری و گرانول تزریقی" })).toBeInTheDocument();
     expect(container.querySelector('[data-layout="single"]')).not.toBeNull();
     const card = screen.getByRole("article");
     expect(within(card).getByRole("link", { name: /مشاهده جزئیات/ })).toHaveAttribute("href", "/materials/pp-homopolymer");
     expect(within(card).getByText("پلی‌پروپیلن")).toBeInTheDocument();
     expect(within(card).getByText("PP-H012")).toHaveAttribute("dir", "ltr");
+
+    const meta = await generateMaterialsMetadata({ searchParams: Promise.resolve({}) });
+    expect(meta.title).toBe("تأمین مواد اولیه پلیمری و گرانول تزریقی");
+    expect(meta.description).toContain("گرانول تزریقی");
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("emits PII-free Umami events safely on the primary material inquiry CTA", async () => {
+    vi.mocked(listMaterials).mockResolvedValue(collection([material]));
+    const track = vi.fn();
+    window.umami = { track };
+    renderPage(await listPage());
+    fireEvent.click(screen.getByRole("link", { name: "ثبت استعلام مواد اولیه" }));
+    expect(track).toHaveBeenCalledWith("catalog_cta_inquiry_click", {
+      page: "materials",
+      placement: "hero",
+    });
+    delete window.umami;
   });
 
   it("shows the honest empty state without sample materials", async () => {
     vi.mocked(listMaterials).mockResolvedValue(collection([]));
     const { container } = renderPage(await listPage());
 
-    expect(screen.getByRole("heading", { level: 1, name: "مواد اولیه" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "تأمین مواد اولیه پلیمری و گرانول تزریقی" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "ماده منتشرشده‌ای وجود ندارد" })).toBeInTheDocument();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "صفحه‌بندی" })).not.toBeInTheDocument();

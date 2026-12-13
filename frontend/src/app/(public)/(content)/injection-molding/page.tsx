@@ -1,15 +1,21 @@
+import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
+import { Heading } from "@astryxdesign/core/Heading";
 import { LinkProvider } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Section } from "@astryxdesign/core/Section";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
-import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
+import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
+import { INJECTION_CAPABILITIES, INJECTION_HUB_FAQ } from "@/lib/injection-molding-landing";
+import { faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { getOptionalManagedPage, listServices, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
-const description = "خدمات تزریق پلاستیک منتشرشده بر پایه اطلاعات فنی تأییدشده؛ جزئیات ظرفیت تنها در صورت انتشار رسمی نمایش داده می‌شود.";
+const pageTitle = "خدمات تزریق پلاستیک اجرتی و کارمزدی";
+const description = "خدمات تزریق پلاستیک اجرتی و کارمزدی با قالب مشتری در کهریزک (دستگاه‌های ۸۰ تا ۴۵۰ تن، وزن قطعه ۵ تا ۱۵۰۰ گرم)؛ امکان تأمین مواد اولیه و صدور پیش‌فاکتور رسمی پس از بررسی فنی.";
 export const instant = false;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {
@@ -18,16 +24,15 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const q = parseSearchQuery(resolved.q);
   const noindex = Boolean(q);
   const canonicalPath = !noindex && page > 1 ? `/injection-molding?page=${page}` : "/injection-molding";
-  return publicCollectionMetadata("خدمات تزریق پلاستیک", description, canonicalPath, noindex);
+  return publicCollectionMetadata(pageTitle, description, canonicalPath, noindex);
 }
 
 /*
  * Injection-service collection (OpenSpec change rebuild-ui-with-astryx,
- * task 5.3). Astryx VStack carries the page frame and Center the honest empty
- * state. The landing is the same structured hero as /products (owner decision
- * OD-2): the approved artwork, an in-page action to the catalog (a native
- * anchor, see /products) and the existing inquiry route, without a decorative
- * stamp. No capacity or pricing is shown unless the API publishes it.
+ * task 5.3; extended by optimize-seo-landing-pages). Astryx VStack carries
+ * the page frame and Center the honest empty state. Only verified contract
+ * molding capabilities (Kahrizak, 80-450 ton, 5-1500 g, customer mold, no
+ * mold-making) are shown; no unverified prices or lead times are invented.
  */
 export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {
   const resolvedParams = await searchParams;
@@ -40,23 +45,50 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
   const bannerImage = bannerPage?.images[0];
   return (
     <main className={contentStyles.main}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd([...INJECTION_HUB_FAQ])) }}
+      />
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "تزریق پلاستیک" }]} />
       <VStack as="section" gap={0} className={`${contentStyles.section} content-container`}>
         <CatalogLandingHero
           eyebrow="خدمات صنعتی"
-          title={bannerPage?.title ?? "خدمات تزریق پلاستیک"}
-          description={bannerPage?.summary ?? "خدمات تزریق پلاستیک منتشرشده را مرور کنید، جزئیات فنی تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست بررسی ثبت کنید."}
+          title={bannerPage?.title ?? pageTitle}
+          description={bannerPage?.summary ?? "تزریق پلاستیک کارمزدی با قالب مشتری در کهریزک با دستگاه‌های ۸۰ تا ۴۵۰ تن؛ تولید با مواد ارسالی شما یا تأمین مواد توسط ترنج و صدور پیش‌فاکتور رسمی."}
           imageSrc={bannerImage?.url ?? "/branding/banners/injection-services.webp"}
           mobileImageSrc={bannerImage?.url}
-          imageAlt={bannerImage?.alt ?? "معرفی خدمات تزریق پلاستیک ترنج"}
+          imageAlt={bannerImage?.alt ?? "معرفی خدمات تزریق پلاستیک اجرتی و کارمزدی ترنج"}
           stamp={null}
           actions={<>
             <LinkProvider component="a">
               <Button href="#service-catalog" variant="primary">مشاهده خدمات</Button>
             </LinkProvider>
-            <Button href="/inquiry/injection" variant="secondary" rel="nofollow">ثبت درخواست خدمات تزریق پلاستیک</Button>
+            <TrackedCatalogButton
+              href="/inquiry/injection"
+              variant="secondary"
+              rel="nofollow"
+              eventName="catalog_cta_inquiry_click"
+              page="injection-molding"
+              placement="hero"
+            >
+              ثبت درخواست خدمات تزریق پلاستیک
+            </TrackedCatalogButton>
           </>}
         />
+        <Section variant="transparent" padding={0} className={contentStyles.catalogSection}>
+          <Card elevation="low">
+            <VStack gap={3} hAlign="start">
+              <Heading level={2} color="inherit">
+                توان کارخانه و مدل همکاری تزریق اجرتی
+              </Heading>
+              <List listStyle="disc" density="compact" edge="flush">
+                {INJECTION_CAPABILITIES.map((item) => (
+                  <ListItem key={item} align="first-line" label={item} />
+                ))}
+              </List>
+            </VStack>
+          </Card>
+        </Section>
         <Section id="service-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <CatalogSectionHeading eyebrow="کاتالوگ منتشرشده" title="خدمات تزریق پلاستیک" description={description} />
           <PublicSearchBar action="/injection-molding" defaultValue={q} placeholder="جست‌وجو در خدمات…" />
@@ -75,6 +107,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
           </Center>
         )}
         </Section>
+        <ArticleFaq items={[...INJECTION_HUB_FAQ]} />
       </VStack>
     </main>
   );

@@ -10,13 +10,14 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
-import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
+import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
 import { MATERIAL_FAMILIES, MATERIAL_HUB_FAQ, MATERIAL_HUB_HOW_TO_INQUIRE, findMaterialFamilyByLabel, getMaterialFamilyBySlug } from "@/lib/material-families";
 import { getOptionalManagedPage, listMaterials, parsePageNumber, parseSearchQuery, type PublicMaterial } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
-const description = "مواد اولیه پلیمری منتشرشده برای بررسی و استعلام؛ حضور در فهرست به معنی تضمین موجودی، قیمت یا زمان تحویل نیست.";
+const pageTitle = "تأمین مواد اولیه پلیمری و گرانول تزریقی";
+const description = "تأمین مواد اولیه پلیمری و گرانول تزریقی برای بررسی و استعلام؛ حضور در فهرست به معنی تضمین موجودی، قیمت یا زمان تحویل نیست.";
 const persianNumber = (value: number) => value.toLocaleString("fa-IR");
 export const instant = false;
 
@@ -28,7 +29,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const activeFamily = familyParam ? getMaterialFamilyBySlug(familyParam.trim()) : undefined;
   const noindex = Boolean(q || activeFamily);
   const canonicalPath = !noindex && page > 1 ? `/materials?page=${page}` : "/materials";
-  return publicCollectionMetadata("مواد اولیه", description, canonicalPath, noindex);
+  return publicCollectionMetadata(pageTitle, description, canonicalPath, noindex);
 }
 
 async function listAllPublishedMaterials(q?: string): Promise<PublicMaterial[]> {
@@ -85,8 +86,8 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
       <VStack as="section" gap={0} className={`${contentStyles.section} content-container`}>
         <CatalogLandingHero
           eyebrow="تأمین مواد"
-          title={bannerPage?.title ?? "مواد اولیه"}
-          description={bannerPage?.summary ?? "مواد اولیه پلیمری منتشرشده را مرور کنید، مشخصات تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست استعلام ثبت کنید."}
+          title={bannerPage?.title ?? pageTitle}
+          description={bannerPage?.summary ?? "مواد اولیه پلیمری و گرانول تزریقی منتشرشده را مرور کنید، خانواده‌ها و زیرگریدهای قابل بررسی را ببینید و برای استعلام درخواست ثبت کنید."}
           imageSrc={bannerImage?.url ?? "/branding/banners/materials.webp"}
           mobileImageSrc={bannerImage?.url}
           imageAlt={bannerImage?.alt ?? "معرفی تأمین مواد اولیه ترنج پلاستیک"}
@@ -95,7 +96,16 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
             <LinkProvider component="a">
               <Button href="#material-catalog" variant="primary">مشاهده مواد اولیه</Button>
             </LinkProvider>
-            <Button href="/inquiry/material" variant="secondary" rel="nofollow">ثبت استعلام مواد اولیه</Button>
+            <TrackedCatalogButton
+              href="/inquiry/material"
+              variant="secondary"
+              rel="nofollow"
+              eventName="catalog_cta_inquiry_click"
+              page="materials"
+              placement="hero"
+            >
+              ثبت استعلام مواد اولیه
+            </TrackedCatalogButton>
           </>}
         />
         <Section variant="transparent" padding={0} className={contentStyles.catalogSection}>

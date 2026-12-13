@@ -1,12 +1,12 @@
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { axe } from "jest-axe";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 import { PublicContentError, getService, listServices, type PageResult, type PublicInjectionService } from "@/lib/public-content";
 import ServiceDetailPage, { generateMetadata } from "./[slug]/page";
-import ServicesPage from "./page";
+import ServicesPage, { generateMetadata as generateServicesMetadata } from "./page";
 
 vi.mock("@/lib/public-content", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/public-content")>();
@@ -48,20 +48,52 @@ beforeEach(() => {
 });
 
 describe("injection-service collection route", () => {
-  it("shows the landing hero and the honest empty state for an empty catalog", async () => {
+  it("shows the landing hero, capabilities, FAQ JSON-LD, and the honest empty state for an empty catalog", async () => {
     vi.mocked(listServices).mockResolvedValue(collection([]));
     const { container } = renderPage(await listPage());
 
     expect(container.querySelectorAll("main")).toHaveLength(1);
     // OD-2: the same dual-action hero as /products, with no decorative stamp.
-    const hero = screen.getByRole("heading", { level: 1, name: "خدمات تزریق پلاستیک" }).closest("section") as HTMLElement;
+    const hero = screen.getByRole("heading", { level: 1, name: "خدمات تزریق پلاستیک اجرتی و کارمزدی" }).closest("section") as HTMLElement;
     expect(within(hero).getByRole("link", { name: "مشاهده خدمات" })).toHaveAttribute("href", "#service-catalog");
-    expect(within(hero).getByRole("link", { name: "ثبت درخواست خدمات تزریق پلاستیک" })).toHaveAttribute("href", "/inquiry/injection");
+    const inquiryLink = within(hero).getByRole("link", { name: "ثبت درخواست خدمات تزریق پلاستیک" });
+    expect(inquiryLink).toHaveAttribute("href", "/inquiry/injection");
+    expect(inquiryLink).toHaveAttribute("rel", "nofollow");
     expect(hero.textContent).not.toContain("PRODUCT CATALOG");
+    expect(screen.getByRole("heading", { level: 2, name: "توان کارخانه و مدل همکاری تزریق اجرتی" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "خدمت منتشرشده‌ای وجود ندارد" })).toBeInTheDocument();
     expect(screen.getByText("اطلاعات خدمات پس از بررسی فنی و انتشار رسمی در این بخش قرار می‌گیرد.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();
+    const jsonLd = container.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}";
+    const parsed = JSON.parse(jsonLd) as { "@type"?: string; mainEntity?: unknown[] };
+    expect(parsed["@type"]).toBe("FAQPage");
+    expect(parsed.mainEntity).toHaveLength(5);
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
+
+    const meta = await generateServicesMetadata({ searchParams: Promise.resolve({}) });
+    expect(meta.title).toBe("خدمات تزریق پلاستیک اجرتی و کارمزدی");
+    expect(meta.description).toContain("کهریزک");
+    expect(meta.description).toContain("۸۰ تا ۴۵۰ تن");
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("emits PII-free Umami events safely on the primary inquiry CTA", async () => {
+    vi.mocked(listServices).mockResolvedValue(collection([]));
+    const track = vi.fn();
+    window.umami = { track };
+    renderPage(await listPage());
+    const inquiryLink = screen.getByRole("link", { name: "ثبت درخواست خدمات تزریق پلاستیک" });
+    fireEvent.click(inquiryLink);
+    expect(track).toHaveBeenCalledWith("catalog_cta_inquiry_click", {
+      page: "injection-molding",
+      placement: "hero",
+    });
+
+    track.mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(() => fireEvent.click(inquiryLink)).not.toThrow();
+    delete window.umami;
   });
 
   it("links each published service card to its stable detail slug", async () => {
