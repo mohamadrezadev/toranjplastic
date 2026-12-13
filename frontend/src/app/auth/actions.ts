@@ -60,6 +60,16 @@ export async function registerAction(form: FormData) {
   redirect(`/auth/login?registered=1${safeNext ? `&next=${encodeURIComponent(safeNext)}` : ""}`);
 }
 
+function logOtpActionFailure(action: string, detail: { status?: number; error?: unknown }) {
+  if (typeof detail.status === "number") {
+    console.error(`[auth:${action}] backend responded with HTTP ${detail.status}`);
+    return;
+  }
+  const err = detail.error as { name?: string; cause?: { code?: string } } | undefined;
+  const code = err?.cause?.code ?? err?.name ?? "unknown";
+  console.error(`[auth:${action}] backend request failed (${code})`);
+}
+
 export async function requestLoginOtpAction(form: FormData) {
   const safeNext = safeCustomerNext(value(form, "next"));
   const mobile = value(form, "mobile");
@@ -68,13 +78,16 @@ export async function requestLoginOtpAction(form: FormData) {
   let response: Response;
   try {
     response = await requestLoginOtp(mobile);
-  } catch {
+  } catch (error) {
+    logOtpActionFailure("otp_request", { error });
     redirect(`/auth/login?mode=otp&error=otp_request_failed&mobile=${encodeURIComponent(mobile)}${nextQuery}`);
   }
   if (response.status === 429) {
+    logOtpActionFailure("otp_request", { status: response.status });
     redirect(`/auth/login?mode=otp&error=rate_limit&mobile=${encodeURIComponent(mobile)}${nextQuery}`);
   }
   if (!response.ok) {
+    logOtpActionFailure("otp_request", { status: response.status });
     redirect(`/auth/login?mode=otp&error=otp_request_failed&mobile=${encodeURIComponent(mobile)}${nextQuery}`);
   }
   redirect(`/auth/login?mode=otp&sent=1&mobile=${encodeURIComponent(mobile)}${nextQuery}`);
@@ -91,10 +104,12 @@ export async function verifyLoginOtpAction(form: FormData) {
   let response: Response;
   try {
     response = await verifyLoginOtp({ mobile, otp });
-  } catch {
+  } catch (error) {
+    logOtpActionFailure("otp_verify", { error });
     redirect(`/auth/login?mode=otp&sent=1&mobile=${encodeURIComponent(mobile)}&error=invalid_otp${nextQuery}`);
   }
   if (!response.ok) {
+    logOtpActionFailure("otp_verify", { status: response.status });
     const code = response.status === 429 ? "rate_limit" : "invalid_otp";
     redirect(`/auth/login?mode=otp&sent=1&mobile=${encodeURIComponent(mobile)}&error=${code}${nextQuery}`);
   }
