@@ -96,4 +96,32 @@ describe('KavenegarSmsProvider & SMS helpers', () => {
       error: 'اعتبار کافی نیست',
     });
   });
+
+  it('keeps default template names when config.templates passes undefined values', async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ return: { status: 200 }, entries: [{ messageid: 99 }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    const provider = new KavenegarSmsProvider({
+      apiKey: 'secret-key',
+      templates: {
+        QUOTATION_ISSUED_CUSTOMER: undefined,
+      },
+    });
+    const receipt = await provider.send({
+      to: '09121234567',
+      template: 'QUOTATION_ISSUED_CUSTOMER',
+      tokens: { quotationNumber: 'Q-1001', inquiryId: 'TRJ-1001' },
+    });
+
+    expect(receipt.success).toBe(true);
+    const [, init] = fetchMock.mock.calls[0];
+    const body = new URLSearchParams(String(init.body));
+    expect(body.get('template')).toBe('toranj-quotation-customer');
+    expect(body.get('token')).toBe('Q-1001');
+    expect(body.get('token2')).toBe('TRJ-1001');
+  });
 });

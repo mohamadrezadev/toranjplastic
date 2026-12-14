@@ -43,9 +43,12 @@ export class KavenegarSmsProvider implements SmsProvider {
   constructor(private readonly config: KavenegarConfig) {
     this.baseUrl = (config.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');
     this.timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const configuredTemplates = Object.fromEntries(
+      Object.entries(config.templates ?? {}).filter(([, value]) => typeof value === 'string' && value.trim().length > 0),
+    ) as Partial<Record<SmsTemplateKind, string>>;
     this.templates = {
       ...DEFAULT_KAVENEGAR_TEMPLATES,
-      ...config.templates,
+      ...configuredTemplates,
     };
   }
 
