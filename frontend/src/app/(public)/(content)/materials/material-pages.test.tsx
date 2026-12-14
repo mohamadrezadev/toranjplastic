@@ -75,6 +75,11 @@ describe("materials collection route", () => {
     const meta = await generateMaterialsMetadata({ searchParams: Promise.resolve({}) });
     expect(meta.title).toBe("تأمین مواد اولیه پلیمری و گرانول تزریقی");
     expect(meta.description).toContain("گرانول تزریقی");
+    const scripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
+      JSON.parse(node.textContent ?? "{}") as { "@type"?: string; mainEntity?: unknown[]; itemListElement?: unknown[] },
+    );
+    expect(scripts.find((s) => s["@type"] === "BreadcrumbList")?.itemListElement).toHaveLength(2);
+    expect(scripts.find((s) => s["@type"] === "FAQPage")?.mainEntity?.length).toBeGreaterThan(0);
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -123,6 +128,10 @@ describe("material detail route", () => {
     const breadcrumb = screen.getByRole("navigation", { name: "مسیر صفحه" });
     expect(within(breadcrumb).getByRole("link", { name: "مواد اولیه" })).toHaveAttribute("href", "/materials");
     expect(within(breadcrumb).getByText("پلی‌پروپیلن هموپلیمر")).toHaveAttribute("aria-current", "page");
+    const detailScripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
+      JSON.parse(node.textContent ?? "{}") as { "@type"?: string; itemListElement?: unknown[] },
+    );
+    expect(detailScripts.find((s) => s["@type"] === "BreadcrumbList")?.itemListElement).toHaveLength(3);
     expect(await axe(container)).toHaveNoViolations();
     unmount();
 
@@ -167,8 +176,11 @@ describe("material family pillar route", () => {
       "/materials/polypropylene-pp-general-purpose",
     );
     expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();
-    const jsonLd = container.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}";
-    expect(JSON.parse(jsonLd)["@type"]).toBe("FAQPage");
+    const familyScripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
+      JSON.parse(node.textContent ?? "{}") as { "@type"?: string; itemListElement?: unknown[] },
+    );
+    expect(familyScripts.find((s) => s["@type"] === "BreadcrumbList")?.itemListElement).toHaveLength(3);
+    expect(familyScripts.find((s) => s["@type"] === "FAQPage")).toBeDefined();
 
     const meta = await generateFamilyMetadata({ params: Promise.resolve({ slug: "polypropylene" }) });
     expect(meta.alternates?.canonical).toBe("/materials/family/polypropylene");

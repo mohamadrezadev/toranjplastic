@@ -1,5 +1,5 @@
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { axe } from "jest-axe";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +7,7 @@ import { contentStyles } from "@/components/content";
 import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 import { PublicContentError, getProduct, listProducts, type PageResult, type PublicProduct } from "@/lib/public-content";
 import ProductDetailPage, { generateMetadata } from "./[slug]/page";
-import ProductsPage from "./page";
+import ProductsPage, { generateMetadata as generateProductsMetadata } from "./page";
 
 vi.mock("@/lib/public-content", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/public-content")>();
@@ -58,11 +58,24 @@ describe("products collection route", () => {
     expect(container.querySelectorAll("main")).toHaveLength(1);
     const hero = container.querySelector('section[aria-labelledby="catalog-landing-title"]');
     expect(hero).not.toBeNull();
-    expect(within(hero as HTMLElement).getByRole("heading", { level: 1, name: "محصولات را دقیق‌تر ببینید." })).toBeInTheDocument();
+    expect(within(hero as HTMLElement).getByRole("heading", { level: 1, name: "فروش عمده محصولات پلاستیکی مستقیم از کارخانه" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "محصولات پلاستیکی ترنج در فضای آشپزخانه" })).toHaveAttribute("src", "/branding/banners/products.webp");
     // Both landing actions are Astryx Buttons rendered as links.
     expect(screen.getByRole("link", { name: "مشاهده محصولات" })).toHaveAttribute("href", "#product-catalog");
-    expect(screen.getByRole("link", { name: "ثبت استعلام محصول" })).toHaveAttribute("href", "/inquiry/product");
+    const inquiryLink = screen.getByRole("link", { name: "ثبت استعلام محصول" });
+    expect(inquiryLink).toHaveAttribute("href", "/inquiry/product");
+    expect(inquiryLink).toHaveAttribute("rel", "nofollow");
+    expect(screen.getByRole("heading", { level: 2, name: "سفارش عمده مستقیم از کارخانه" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();
+    const jsonLdScripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
+      JSON.parse(node.textContent ?? "{}") as { "@type"?: string; mainEntity?: unknown[]; itemListElement?: unknown[] },
+    );
+    expect(jsonLdScripts.find((s) => s["@type"] === "BreadcrumbList")?.itemListElement).toHaveLength(2);
+    expect(jsonLdScripts.find((s) => s["@type"] === "FAQPage")?.mainEntity).toHaveLength(5);
+
+    const meta = await generateProductsMetadata({ searchParams: Promise.resolve({}) });
+    expect(meta.title).toBe("فروش عمده محصولات پلاستیکی مستقیم از کارخانه");
+    expect(meta.description).toContain("فروش عمده");
 
     const catalog = container.querySelector("#product-catalog");
     expect(catalog).not.toBeNull();
@@ -106,11 +119,24 @@ describe("products collection route", () => {
     expect(listProducts).toHaveBeenCalledWith(1, undefined, undefined);
   });
 
+  it("emits PII-free Umami events safely on the primary product inquiry CTA", async () => {
+    vi.mocked(listProducts).mockResolvedValue(collection([product]));
+    const track = vi.fn();
+    window.umami = { track };
+    renderPage(await listPage());
+    fireEvent.click(screen.getByRole("link", { name: "ثبت استعلام محصول" }));
+    expect(track).toHaveBeenCalledWith("catalog_cta_inquiry_click", {
+      page: "products",
+      placement: "hero",
+    });
+    delete window.umami;
+  });
+
   it("shows the honest empty state inside the preserved landing hierarchy", async () => {
     vi.mocked(listProducts).mockResolvedValue(collection([]));
     const { container } = renderPage(await listPage());
 
-    expect(screen.getByRole("heading", { level: 1, name: "محصولات را دقیق‌تر ببینید." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "فروش عمده محصولات پلاستیکی مستقیم از کارخانه" })).toBeInTheDocument();
     const catalog = container.querySelector("#product-catalog") as HTMLElement;
     expect(within(catalog).getByRole("heading", { level: 2, name: "محصولات" })).toBeInTheDocument();
     expect(within(catalog).getByRole("heading", { level: 2, name: "محصول منتشرشده‌ای وجود ندارد" })).toBeInTheDocument();
@@ -133,11 +159,15 @@ describe("product detail route", () => {
 
     expect(getProduct).toHaveBeenCalledWith("industrial-basket");
     expect(container.querySelectorAll("main")).toHaveLength(1);
-    const scripts = container.querySelectorAll('script[type="application/ld+json"]');
-    expect(scripts).toHaveLength(1);
-    const jsonLd = JSON.parse(scripts[0].textContent ?? "{}");
-    expect(jsonLd).toMatchObject({ "@type": "Product", name: "سبد صنعتی نمونه", category: "محصولات صنعتی" });
-    expect(jsonLd).not.toHaveProperty("offers");
+    const scripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
+      JSON.parse(node.textContent ?? "{}") as Record<string, unknown>,
+    );
+    expect(scripts).toHaveLength(2);
+    const productSchema = scripts.find((s) => s["@type"] === "Product");
+    expect(productSchema).toMatchObject({ "@type": "Product", name: "سبد صنعتی نمونه", category: "محصولات صنعتی" });
+    expect(productSchema).not.toHaveProperty("offers");
+    const breadcrumbSchema = scripts.find((s) => s["@type"] === "BreadcrumbList") as { itemListElement?: unknown[] } | undefined;
+    expect(breadcrumbSchema?.itemListElement).toHaveLength(3);
 
     const breadcrumb = screen.getByRole("navigation", { name: "مسیر صفحه" });
     expect(within(breadcrumb).getByRole("link", { name: "محصولات" })).toHaveAttribute("href", "/products");

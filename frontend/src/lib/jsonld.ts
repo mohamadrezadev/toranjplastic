@@ -1,4 +1,4 @@
-import type { PublicManagedPage } from "./public-content";
+import type { PublicInjectionService, PublicManagedPage } from "./public-content";
 import type { StrapiArticle, StrapiFaqItem } from "./strapi";
 import { absoluteUrl, siteName } from "./site";
 
@@ -9,7 +9,7 @@ export function serializeJsonLd(value: unknown) {
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "LocalBusiness"],
     "@id": `${absoluteUrl("/")}#organization`,
     name: siteName,
     alternateName: "صنایع پلاستیک ترنج",
@@ -22,7 +22,7 @@ export function organizationJsonLd() {
       addressLocality: "کهریزک",
       addressRegion: "تهران",
       addressCountry: "IR",
-      streetAddress: "تهران، کهریزک",
+      streetAddress: "تهران، کهریزک، احمدآباد، خیابان باغ، خیابان جهان‌آرا، خیابان سرو، کوچه اقاقیا، پلاک ۲۲",
     },
     contactPoint: [
       {
@@ -47,6 +47,20 @@ export function organizationJsonLd() {
         availableLanguage: ["Persian", "fa"],
       },
     ],
+  };
+}
+
+export function serviceJsonLd(service: PublicInjectionService) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: service.name,
+    description: service.summary || service.metaDescription || undefined,
+    url: absoluteUrl(`/injection-molding/${service.slug}`),
+    ...(service.images.length ? { image: service.images.map((image) => absoluteUrl(image.url)) } : {}),
+    serviceType: "خدمات تزریق پلاستیک اجرتی و کارمزدی",
+    areaServed: "IR",
+    provider: organizationJsonLd(),
   };
 }
 

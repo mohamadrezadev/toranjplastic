@@ -18,7 +18,7 @@ export type CatalogCtaEventName =
   | "catalog_cta_phone_click"
   | "catalog_cta_whatsapp_click";
 
-export type CatalogCtaPage = "injection-molding" | "materials";
+export type CatalogCtaPage = "injection-molding" | "materials" | "products";
 
 /**
  * Sends a privacy-conscious Umami event without any PII.

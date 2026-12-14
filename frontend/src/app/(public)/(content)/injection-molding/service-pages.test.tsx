@@ -64,10 +64,11 @@ describe("injection-service collection route", () => {
     expect(screen.getByRole("heading", { level: 2, name: "خدمت منتشرشده‌ای وجود ندارد" })).toBeInTheDocument();
     expect(screen.getByText("اطلاعات خدمات پس از بررسی فنی و انتشار رسمی در این بخش قرار می‌گیرد.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();
-    const jsonLd = container.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}";
-    const parsed = JSON.parse(jsonLd) as { "@type"?: string; mainEntity?: unknown[] };
-    expect(parsed["@type"]).toBe("FAQPage");
-    expect(parsed.mainEntity).toHaveLength(5);
+    const scripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
+      JSON.parse(node.textContent ?? "{}") as { "@type"?: string; mainEntity?: unknown[]; itemListElement?: unknown[] },
+    );
+    expect(scripts.find((s) => s["@type"] === "BreadcrumbList")?.itemListElement).toHaveLength(2);
+    expect(scripts.find((s) => s["@type"] === "FAQPage")?.mainEntity).toHaveLength(5);
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
 
     const meta = await generateServicesMetadata({ searchParams: Promise.resolve({}) });
@@ -119,6 +120,13 @@ describe("injection-service detail route", () => {
     expect(screen.getByRole("link", { name: "ثبت استعلام تزریق با قالب مشتری" })).toHaveAttribute("href", "/inquiry/injection?slug=industrial-parts");
     const breadcrumb = screen.getByRole("navigation", { name: "مسیر صفحه" });
     expect(within(breadcrumb).getByRole("link", { name: "تزریق پلاستیک" })).toHaveAttribute("href", "/injection-molding");
+    const detailScripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
+      JSON.parse(node.textContent ?? "{}") as Record<string, unknown>,
+    );
+    expect((detailScripts.find((s) => s["@type"] === "BreadcrumbList") as { itemListElement?: unknown[] } | undefined)?.itemListElement).toHaveLength(3);
+    const serviceSchema = detailScripts.find((s) => s["@type"] === "Service");
+    expect(serviceSchema).toMatchObject({ "@type": "Service", name: "تزریق قطعات صنعتی", areaServed: "IR" });
+    expect(serviceSchema).not.toHaveProperty("offers");
     expect(await axe(container)).toHaveNoViolations();
     unmount();
 

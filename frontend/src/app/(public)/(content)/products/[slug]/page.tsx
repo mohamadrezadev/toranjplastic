@@ -6,6 +6,7 @@ import { ContentTag, DetailHero, DetailInquiryCard, ImageGallery, PreservedText,
 import { Button } from "@/components/ui";
 import { getProduct, isNotFoundError } from "@/lib/public-content";
 import { publicContentMetadata } from "@/lib/content-metadata";
+import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { productJsonLd, serializeJsonLd } from "@/lib/product-jsonld";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -24,6 +25,18 @@ export default async function ProductDetailPage({ params }: Props) {
   return (
     <main className={contentStyles.main}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(productJsonLd(product)) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            breadcrumbJsonLd([
+              { name: "خانه", path: "/" },
+              { name: "محصولات", path: "/products" },
+              { name: product.name, path: `/products/${product.slug}` },
+            ]),
+          ),
+        }}
+      />
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "محصولات", href: "/products" }, { label: product.name }]} />
       <VStack as="article" gap={0} className={`${contentStyles.section} content-container`}>
         <DetailHero

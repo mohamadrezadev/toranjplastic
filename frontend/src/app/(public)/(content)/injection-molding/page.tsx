@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/feedback";
 import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
 import { INJECTION_CAPABILITIES, INJECTION_HUB_FAQ } from "@/lib/injection-molding-landing";
-import { faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
+import { breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { getOptionalManagedPage, listServices, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
@@ -45,6 +45,12 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
   const bannerImage = bannerPage?.images[0];
   return (
     <main className={contentStyles.main}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd([{ name: "خانه", path: "/" }, { name: "تزریق پلاستیک", path: "/injection-molding" }])),
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd([...INJECTION_HUB_FAQ])) }}

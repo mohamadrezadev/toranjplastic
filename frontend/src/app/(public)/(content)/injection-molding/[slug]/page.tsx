@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/navigation";
 import { DetailHero, DetailInquiryCard, ImageGallery, PreservedText, Specifications, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
+import { breadcrumbJsonLd, serializeJsonLd, serviceJsonLd } from "@/lib/jsonld";
 import { getService, isNotFoundError } from "@/lib/public-content";
 import { publicContentMetadata } from "@/lib/content-metadata";
 
@@ -35,6 +36,22 @@ export default async function ServiceDetailPage({ params }: Props) {
   const inquiryHref = `/inquiry/injection?slug=${encodeURIComponent(item.slug)}`;
   return (
     <main className={contentStyles.main}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            breadcrumbJsonLd([
+              { name: "خانه", path: "/" },
+              { name: "تزریق پلاستیک", path: "/injection-molding" },
+              { name: item.name, path: `/injection-molding/${item.slug}` },
+            ]),
+          ),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceJsonLd(item)) }}
+      />
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "تزریق پلاستیک", href: "/injection-molding" }, { label: item.name }]} />
       <VStack as="article" gap={0} className={`${contentStyles.section} content-container`}>
         <DetailHero

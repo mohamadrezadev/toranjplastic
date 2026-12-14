@@ -1,16 +1,22 @@
+import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
+import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { LinkProvider } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Section } from "@astryxdesign/core/Section";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
-import { CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
+import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
+import { breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
+import { PRODUCTS_HUB_FAQ, PRODUCTS_WHOLESALE_HIGHLIGHTS } from "@/lib/products-landing";
 import { getOptionalManagedPage, listProducts, listPublicCategories, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
-const description = "فهرست محصولات منتشرشده ترنج پلاستیک؛ جزئیات هر محصول بدون نمایش قیمت یا موجودی تأییدنشده.";
+const pageTitle = "فروش عمده محصولات پلاستیکی مستقیم از کارخانه";
+const description = "فروش عمده محصولات پلاستیکی و لوازم آشپزخانه مستقیم از کارخانه ترنج پلاستیک؛ ویژه بنکداران، پخش‌کننده‌ها و فروشگاه‌ها با ثبت استعلام و صدور پیش‌فاکتور رسمی، بدون نمایش قیمت یا موجودی تأییدنشده.";
 export const instant = false;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[]; category?: string | string[] }> }) {
@@ -20,7 +26,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const category = parseSearchQuery(resolved.category);
   const noindex = Boolean(q || category);
   const canonicalPath = !noindex && page > 1 ? `/products?page=${page}` : "/products";
-  return publicCollectionMetadata("محصولات", description, canonicalPath, noindex);
+  return publicCollectionMetadata(pageTitle, description, canonicalPath, noindex);
 }
 
 /*
@@ -59,12 +65,22 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   };
   return (
     <main className={contentStyles.main}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd([{ name: "خانه", path: "/" }, { name: "محصولات", path: "/products" }])),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd([...PRODUCTS_HUB_FAQ])) }}
+      />
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "محصولات" }]} />
       <VStack gap={0} className={`${contentStyles.section} content-container`}>
         <CatalogLandingHero
           eyebrow="محصولات ترنج پلاستیک"
-          title={bannerPage?.title ?? "محصولات را دقیق‌تر ببینید."}
-          description={bannerPage?.summary ?? "محصولات منتشرشده را مرور کنید، جزئیات تأییدشده هر مورد را بخوانید و در صورت نیاز درخواست استعلام ثبت کنید."}
+          title={bannerPage?.title ?? pageTitle}
+          description={bannerPage?.summary ?? "محصولات پلاستیکی و لوازم آشپزخانه تولیدی ترنج را برای سفارش عمده مستقیم از کارخانه مرور کنید و درخواست استعلام خود را ثبت نمایید."}
           imageSrc={bannerImage?.url ?? "/branding/banners/products.webp"}
           mobileImageSrc={bannerImage?.url}
           imageAlt={bannerImage?.alt ?? "محصولات پلاستیکی ترنج در فضای آشپزخانه"}
@@ -73,9 +89,32 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             <LinkProvider component="a">
               <Button href="#product-catalog" variant="primary">مشاهده محصولات</Button>
             </LinkProvider>
-            <Button href={category ? `/inquiry/product?category=${encodeURIComponent(category)}` : "/inquiry/product"} variant="secondary" rel="nofollow">ثبت استعلام محصول</Button>
+            <TrackedCatalogButton
+              href={category ? `/inquiry/product?category=${encodeURIComponent(category)}` : "/inquiry/product"}
+              variant="secondary"
+              rel="nofollow"
+              eventName="catalog_cta_inquiry_click"
+              page="products"
+              placement="hero"
+            >
+              ثبت استعلام محصول
+            </TrackedCatalogButton>
           </>}
         />
+        <Section variant="transparent" padding={0} className={contentStyles.catalogSection}>
+          <Card elevation="low">
+            <VStack gap={3} hAlign="start">
+              <Heading level={2} color="inherit">
+                سفارش عمده مستقیم از کارخانه
+              </Heading>
+              <List listStyle="disc" density="compact" edge="flush">
+                {PRODUCTS_WHOLESALE_HIGHLIGHTS.map((item) => (
+                  <ListItem key={item} align="first-line" label={item} />
+                ))}
+              </List>
+            </VStack>
+          </Card>
+        </Section>
         <Section id="product-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <CatalogSectionHeading eyebrow="کاتالوگ منتشرشده" title="محصولات" description={description} />
           <PublicSearchBar action="/products" defaultValue={q} placeholder="جست‌وجو در محصولات…" />
@@ -118,6 +157,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             </Center>
           )}
         </Section>
+        <ArticleFaq items={[...PRODUCTS_HUB_FAQ]} />
       </VStack>
     </main>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aboutPageJsonLd, articleJsonLd, breadcrumbJsonLd, contactPageJsonLd, faqPageJsonLd, organizationJsonLd, serializeJsonLd } from "./jsonld";
-import type { PublicManagedPage } from "./public-content";
+import { aboutPageJsonLd, articleJsonLd, breadcrumbJsonLd, contactPageJsonLd, faqPageJsonLd, organizationJsonLd, serializeJsonLd, serviceJsonLd } from "./jsonld";
+import type { PublicInjectionService, PublicManagedPage } from "./public-content";
 import type { StrapiArticle } from "./strapi";
 
 describe("JSON-LD institutional and organization schemas", () => {
@@ -16,18 +16,44 @@ describe("JSON-LD institutional and organization schemas", () => {
     metaDescription: "توضیحات متای درباره ما",
   };
 
-  it("builds a valid Schema.org Organization", () => {
+  it("builds a valid Schema.org Organization and LocalBusiness with verified Kahrizak address", () => {
     const org = organizationJsonLd();
     expect(org["@context"]).toBe("https://schema.org");
-    expect(org["@type"]).toBe("Organization");
+    expect(org["@type"]).toEqual(["Organization", "LocalBusiness"]);
     expect(org.name).toBe("ترنج پلاستیک");
     expect(org.email).toBe("info@toranjplastic.com");
     expect("sameAs" in org).toBe(false);
+    expect("hasMap" in org).toBe(false);
     expect(org.address.addressLocality).toBe("کهریزک");
+    expect(org.address.streetAddress).toBe("تهران، کهریزک، احمدآباد، خیابان باغ، خیابان جهان‌آرا، خیابان سرو، کوچه اقاقیا، پلاک ۲۲");
     expect(org.contactPoint).toHaveLength(3);
     expect(org.contactPoint[0].telephone).toBe("+98-9132075925");
     expect(org.contactPoint[1].telephone).toBe("+98-9122009515");
     expect(org.contactPoint[2].telephone).toBe("+98-9104500086");
+  });
+
+  it("builds a Service schema linked to the organization without unverified offers", () => {
+    const sampleService: PublicInjectionService = {
+      id: "srv-1",
+      name: "تزریق قطعات صنعتی",
+      slug: "industrial-parts",
+      summary: "تزریق کارمزدی با قالب مشتری در کهریزک",
+      description: "توضیحات خدمت",
+      images: [{ url: "/catalog/service.webp", alt: "خدمت تزریق", width: 1200, height: 800 }],
+      specifications: [],
+      ctaLabel: null,
+      ctaHref: null,
+      publishedAt: "2026-10-15T00:00:00.000Z",
+      metaTitle: null,
+      metaDescription: null,
+    };
+    const schema = serviceJsonLd(sampleService);
+    expect(schema["@type"]).toBe("Service");
+    expect(schema.name).toBe(sampleService.name);
+    expect(schema.url).toContain("/injection-molding/industrial-parts");
+    expect(schema.areaServed).toBe("IR");
+    expect(schema.provider["@type"]).toEqual(["Organization", "LocalBusiness"]);
+    expect("offers" in schema).toBe(false);
   });
 
   it("builds Article and BreadcrumbList schemas with dateModified and technical team author", () => {
@@ -76,7 +102,7 @@ describe("JSON-LD institutional and organization schemas", () => {
     expect(about["@type"]).toBe("AboutPage");
     expect(about.name).toBe(samplePage.title);
     expect(about.url).toContain("/about");
-    expect(about.mainEntity["@type"]).toBe("Organization");
+    expect(about.mainEntity["@type"]).toEqual(["Organization", "LocalBusiness"]);
   });
 
   it("builds a ContactPage schema with operating hours and contact points", () => {

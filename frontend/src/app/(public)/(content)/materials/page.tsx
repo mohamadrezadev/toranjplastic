@@ -12,6 +12,7 @@ import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
 import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
+import { breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { MATERIAL_FAMILIES, MATERIAL_HUB_FAQ, MATERIAL_HUB_HOW_TO_INQUIRE, findMaterialFamilyByLabel, getMaterialFamilyBySlug } from "@/lib/material-families";
 import { getOptionalManagedPage, listMaterials, parsePageNumber, parseSearchQuery, type PublicMaterial } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
@@ -82,6 +83,16 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
   const bannerImage = bannerPage?.images[0];
   return (
     <main className={contentStyles.main}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd([{ name: "خانه", path: "/" }, { name: "مواد اولیه", path: "/materials" }])),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd([...MATERIAL_HUB_FAQ])) }}
+      />
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "مواد اولیه" }]} />
       <VStack as="section" gap={0} className={`${contentStyles.section} content-container`}>
         <CatalogLandingHero

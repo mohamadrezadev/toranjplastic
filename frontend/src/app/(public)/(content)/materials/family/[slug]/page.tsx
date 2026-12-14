@@ -19,7 +19,7 @@ import {
 } from "@/components/content";
 import { Button } from "@/components/ui";
 import { publicContentMetadata } from "@/lib/content-metadata";
-import { faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
+import { breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { MATERIAL_FAMILIES, getMaterialFamilyBySlug } from "@/lib/material-families";
 import { listMaterials, type PublicMaterial } from "@/lib/public-content";
 
@@ -59,6 +59,18 @@ export default async function MaterialFamilyPage({ params }: Props) {
 
   return (
     <main className={contentStyles.main}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            breadcrumbJsonLd([
+              { name: "خانه", path: "/" },
+              { name: "مواد اولیه", path: "/materials" },
+              { name: family.name, path: `/materials/family/${family.slug}` },
+            ]),
+          ),
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqPageJsonLd(family.faq)) }}

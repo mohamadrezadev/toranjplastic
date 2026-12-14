@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/navigation";
 import { ContentTag, DetailHero, DetailInquiryCard, ImageGallery, PreservedText, Specifications, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
+import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { getMaterial, isNotFoundError } from "@/lib/public-content";
 import { publicContentMetadata } from "@/lib/content-metadata";
 
@@ -24,6 +25,18 @@ export default async function MaterialDetailPage({ params }: Props) {
   const inquiryHref = `/inquiry/material?slug=${encodeURIComponent(item.slug)}`;
   return (
     <main className={contentStyles.main}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            breadcrumbJsonLd([
+              { name: "خانه", path: "/" },
+              { name: "مواد اولیه", path: "/materials" },
+              { name: item.name, path: `/materials/${item.slug}` },
+            ]),
+          ),
+        }}
+      />
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "مواد اولیه", href: "/materials" }, { label: item.name }]} />
       <VStack as="article" gap={0} className={`${contentStyles.section} content-container`}>
         <DetailHero
