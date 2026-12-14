@@ -33,6 +33,12 @@ export function buildSecurityHeaders(env: SecurityHeadersEnv = process.env): Sec
   const isHttpsSite = siteOrigin.startsWith("https://");
 
   const umamiOrigin = extractOrigin(env.NEXT_PUBLIC_UMAMI_SCRIPT_URL);
+  const umamiConnectOrigins =
+    umamiOrigin === "https://cloud.umami.is"
+      ? [umamiOrigin, "https://api-gateway.umami.dev", "https://api-gateway-eu.umami.dev", "https://gateway.umami.is"]
+      : umamiOrigin
+        ? [umamiOrigin]
+        : [];
   const apiOrigins = collectOrigins([env.NEXT_PUBLIC_API_URL]);
   const mediaOrigins = collectOrigins([
     env.MEDIA_PUBLIC_ORIGIN,
@@ -53,7 +59,7 @@ export function buildSecurityHeaders(env: SecurityHeadersEnv = process.env): Sec
   const connectSrc = [
     "'self'",
     ...apiOrigins,
-    ...(umamiOrigin ? [umamiOrigin] : []),
+    ...umamiConnectOrigins,
   ];
 
   const cspDirectives = [

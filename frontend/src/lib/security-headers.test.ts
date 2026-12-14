@@ -54,6 +54,23 @@ describe("buildSecurityHeaders", () => {
     expect(csp).toContain("connect-src 'self' http://localhost:3001");
   });
 
+  it("allows Umami Cloud ingestion gateways in connect-src when cloud.umami.is is configured", () => {
+    const headers = headerMap(
+      buildSecurityHeaders({
+        NODE_ENV: "production",
+        NEXT_PUBLIC_SITE_URL: "https://toranjplastic.ir",
+        NEXT_PUBLIC_API_URL: "https://api.toranjplastic.ir/api/v1",
+        NEXT_PUBLIC_UMAMI_SCRIPT_URL: "https://cloud.umami.is/script.js",
+      }),
+    );
+
+    const csp = headers["Content-Security-Policy"];
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' https://cloud.umami.is");
+    expect(csp).toContain(
+      "connect-src 'self' https://api.toranjplastic.ir https://cloud.umami.is https://api-gateway.umami.dev https://api-gateway-eu.umami.dev https://gateway.umami.is",
+    );
+  });
+
   it("keeps next.config.ts self-contained with no ./src imports so Docker runner boots cleanly", () => {
     const nextConfigSource = readFileSync(join(process.cwd(), "next.config.ts"), "utf8");
     expect(nextConfigSource).not.toMatch(/from\s+["']\.\.?\/src\//);
