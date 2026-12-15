@@ -163,7 +163,7 @@ async function request<T>(path: string, parser: Parser<T>): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${apiBaseUrl}/public/content/${path}`, {
-      cache: "no-store",
+      next: { revalidate: 60, tags: ["public-content"] },
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(publicContentTimeoutMs),
     });

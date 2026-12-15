@@ -87,6 +87,41 @@ export function buildSecurityHeaders(env: SecurityHeadersEnv = process.env): Sec
   ];
 }
 
+export const PUBLIC_CACHE_CONTROL = "public, s-maxage=60, stale-while-revalidate=300";
+
+export const PUBLIC_CACHEABLE_ROUTE_SOURCES = [
+  "/",
+  "/products",
+  "/products/:slug*",
+  "/injection-molding",
+  "/injection-molding/:slug*",
+  "/materials",
+  "/materials/:path*",
+  "/articles",
+  "/articles/:path*",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+] as const;
+
+export type PublicCacheHeaderRule = {
+  source: string;
+  headers: SecurityHeaderEntry[];
+};
+
+/**
+ * Emits bounded public Cache-Control headers strictly for explicitly enumerated
+ * public content routes. Private routes (/account, /admin, /auth, /inquiry, /api, /search)
+ * are never included and preserve their no-store / noindex protections.
+ */
+export function buildPublicCacheHeaders(): PublicCacheHeaderRule[] {
+  return PUBLIC_CACHEABLE_ROUTE_SOURCES.map((source) => ({
+    source,
+    headers: [{ key: "Cache-Control", value: PUBLIC_CACHE_CONTROL }],
+  }));
+}
+
 export type LegacyRedirectRule = {
   source: string;
   destination: string;
@@ -273,6 +308,7 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: buildSecurityHeaders(process.env),
       },
+      ...buildPublicCacheHeaders(),
     ];
   },
   experimental: {

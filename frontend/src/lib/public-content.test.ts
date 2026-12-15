@@ -18,7 +18,11 @@ describe("public content client", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [product], pageInfo: { page: 2, pageSize: 12, total: 13, totalPages: 2 } }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     await expect(listProducts(2)).resolves.toMatchObject({ items: [{ slug: "industrial-basket" }] });
-    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("products?page=2&pageSize=12"), expect.objectContaining({ cache: "no-store" }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("products?page=2&pageSize=12"),
+      expect.objectContaining({ next: { revalidate: 60, tags: ["public-content"] } }),
+    );
+    expect(fetchMock.mock.calls[0]?.[1]).not.toHaveProperty("cache", "no-store");
   });
 
   it("accepts an honest empty collection", async () => {

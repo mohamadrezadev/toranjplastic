@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildSecurityHeaders } from "../../next.config";
+import { buildPublicCacheHeaders, buildSecurityHeaders, PUBLIC_CACHE_CONTROL } from "../../next.config";
 
 function headerMap(entries: Array<{ key: string; value: string }>): Record<string, string> {
   return Object.fromEntries(entries.map((entry) => [entry.key, entry.value]));
@@ -74,5 +74,65 @@ describe("buildSecurityHeaders", () => {
   it("keeps next.config.ts self-contained with no ./src imports so Docker runner boots cleanly", () => {
     const nextConfigSource = readFileSync(join(process.cwd(), "next.config.ts"), "utf8");
     expect(nextConfigSource).not.toMatch(/from\s+["']\.\.?\/src\//);
+  });
+});
+
+function matchesNextSource(source: string, path: string): boolean {
+  if (source === path) return true;
+  if (source.endsWith("/:slug*") || source.endsWith("/:path*")) {
+    const prefix = source.slice(0, source.lastIndexOf("/"));
+    return path === prefix || path.startsWith(`${prefix}/`);
+  }
+  return false;
+}
+
+describe("buildPublicCacheHeaders", () => {
+  it("applies bounded public Cache-Control to allowlisted public content routes", () => {
+    const rules = buildPublicCacheHeaders();
+    const publicPaths = [
+      "/",
+      "/products",
+      "/products/industrial-basket",
+      "/injection-molding",
+      "/injection-molding/custom-mold",
+      "/materials",
+      "/materials/family/polypropylene",
+      "/materials/pp-homopolymer",
+      "/articles",
+      "/articles/pp-selection",
+      "/about",
+      "/contact",
+      "/privacy",
+      "/terms",
+    ];
+
+    for (const path of publicPaths) {
+      const matched = rules.find((rule) => matchesNextSource(rule.source, path));
+      expect(matched, path).toBeDefined();
+      expect(matched?.headers).toEqual([{ key: "Cache-Control", value: PUBLIC_CACHE_CONTROL }]);
+    }
+  });
+
+  it("never applies public Cache-Control to private, auth, inquiry, search, or API routes", () => {
+    const rules = buildPublicCacheHeaders();
+    const privatePaths = [
+      "/account",
+      "/account/inquiries",
+      "/account/profile",
+      "/admin",
+      "/admin/products",
+      "/auth/login",
+      "/auth/register",
+      "/inquiry",
+      "/inquiry/product",
+      "/api/revalidate",
+      "/api/account/inquiries/1/attachments/2",
+      "/search",
+    ];
+
+    for (const path of privatePaths) {
+      const matched = rules.find((rule) => matchesNextSource(rule.source, path));
+      expect(matched, path).toBeUndefined();
+    }
   });
 });

@@ -330,7 +330,7 @@ describe("Public Home Page", () => {
 
     const script = container.querySelector('script[type="application/ld+json"]');
     const graph = JSON.parse(script?.textContent ?? "{}")["@graph"] as Array<Record<string, unknown>>;
-    expect(graph.map((node) => node["@type"])).toEqual(["Organization", "WebSite"]);
+    expect(graph.map((node) => node["@type"])).toEqual([["Organization", "LocalBusiness"], "WebSite"]);
     expect(graph[1]).toMatchObject({ name: "ترنج پلاستیک", inLanguage: "fa-IR" });
     expect(metadata).toMatchObject({ alternates: { canonical: "/" }, robots: { index: true, follow: true } });
   });

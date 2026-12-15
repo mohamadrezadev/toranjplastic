@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import NextLink from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { connection } from "next/server";
+import { cacheLife, cacheTag } from "next/cache";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -79,21 +79,26 @@ const inquirySteps = [
   },
 ] as const;
 
-export async function LatestArticlesSection() {
+async function getHomeLatestArticles(): Promise<StrapiArticle[]> {
+  "use cache";
   try {
-    await connection();
+    cacheLife({ revalidate: 300 });
+    cacheTag("strapi-articles");
   } catch {
-    // Allows execution outside a Next.js request scope (e.g., during unit tests)
+    // Allows execution outside a Next.js cache scope (e.g., during unit tests)
   }
-  let latestArticles: StrapiArticle[] = [];
 
   try {
     const result = await listStrapiArticles({ pageSize: 3 });
-    latestArticles = result.items;
+    return result.items;
   } catch {
     // Graceful degradation when CMS is offline or during cold start
-    latestArticles = [];
+    return [];
   }
+}
+
+export async function LatestArticlesSection() {
+  const latestArticles = await getHomeLatestArticles();
 
   if (latestArticles.length === 0) {
     return null;
