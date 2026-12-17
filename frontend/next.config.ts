@@ -185,6 +185,14 @@ export const LEGACY_PRODUCT_TO_INJECTION_REDIRECTS: LegacyRedirectRule[] = MOVED
   statusCode: 301,
 }));
 
+export const LEGACY_ARTICLE_REDIRECTS: LegacyRedirectRule[] = [
+  {
+    source: "/articles/plastic-injection-material-selection-guide",
+    destination: "/articles/polymer-grade-mfi-guide",
+    statusCode: 301,
+  },
+];
+
 const DEFAULT_MEDIA_MAX_UPLOAD_BYTES = 10_485_760;
 const MULTIPART_OVERHEAD_BYTES = 1_048_576;
 
@@ -300,6 +308,7 @@ const nextConfig: NextConfig = {
     return [
       ...buildCanonicalHostRedirects(process.env),
       ...LEGACY_PRODUCT_TO_INJECTION_REDIRECTS,
+      ...LEGACY_ARTICLE_REDIRECTS,
     ];
   },
   async headers() {

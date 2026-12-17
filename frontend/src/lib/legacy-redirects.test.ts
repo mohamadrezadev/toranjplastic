@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import nextConfig, { buildCanonicalHostRedirects, LEGACY_PRODUCT_TO_INJECTION_REDIRECTS } from "../../next.config";
+import nextConfig, { buildCanonicalHostRedirects, LEGACY_ARTICLE_REDIRECTS, LEGACY_PRODUCT_TO_INJECTION_REDIRECTS } from "../../next.config";
 
 describe("LEGACY_PRODUCT_TO_INJECTION_REDIRECTS", () => {
   it("maps all 6 moved product slugs to /injection-molding/<slug> with 301 status", () => {
@@ -15,6 +15,18 @@ describe("LEGACY_PRODUCT_TO_INJECTION_REDIRECTS", () => {
       { source: "/products/broom-bushing", destination: "/injection-molding/broom-bushing", statusCode: 301 },
       { source: "/products/broom-head-base", destination: "/injection-molding/broom-head-base", statusCode: 301 },
       { source: "/products/pedal-bin", destination: "/injection-molding/pedal-bin", statusCode: 301 },
+    ]);
+  });
+});
+
+describe("LEGACY_ARTICLE_REDIRECTS", () => {
+  it("permanently redirects the removed seed article slug to polymer-grade-mfi-guide", () => {
+    expect(LEGACY_ARTICLE_REDIRECTS).toEqual([
+      {
+        source: "/articles/plastic-injection-material-selection-guide",
+        destination: "/articles/polymer-grade-mfi-guide",
+        statusCode: 301,
+      },
     ]);
   });
 });
