@@ -1,5 +1,27 @@
 .desktopTable {
   display: block;
+  min-width: 0;
+  --container-padding-inline-start: 0px;
+  --container-padding-inline-end: 0px;
+  --container-padding-block-start: 0px;
+  --container-padding-block-end: 0px;
+}
+
+.desktopTable table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.desktopTable th,
+.desktopTable td {
+  max-width: none;
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.nowrapText {
+  white-space: nowrap;
 }
 
 .cards {

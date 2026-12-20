@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { axe } from "jest-axe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminNotificationsPage from "./page";
@@ -83,6 +83,49 @@ describe("AdminNotificationsPage", () => {
     );
     expect(screen.getAllByText("0912***456").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByRole("button", { name: "تلاش مجدد" }).length).toBeGreaterThanOrEqual(1);
+    const table = screen.getByRole("table", { name: "تاریخچه ارسال پیامک" });
+    const colWidths = Array.from(table.querySelectorAll("colgroup col")).map((col) => (col as HTMLElement).style.width);
+    expect(colWidths).toEqual(["23%", "14%", "12%", "10%", "7%", "19%", "15%"]);
+    expect(within(table).getByText("0912***456")).toHaveClass("ltr-data");
+    expect(within(table).getByText("kavenegar")).toHaveClass("ltr-data");
+    const mobileCards = screen.getByRole("list", { name: "فهرست اعلان‌ها" });
+    expect(mobileCards).toBeInTheDocument();
+    expect(within(mobileCards).getAllByRole("listitem")).toHaveLength(1);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("isolates unknown delivery.template keys in DirectionalData across table and mobile cards", async () => {
+    listAdminNotificationsMock.mockResolvedValueOnce({
+      unreadCount: 0,
+      notifications: [],
+      deliveries: [
+        {
+          id: "del-unknown",
+          inquiryId: null,
+          channel: "SMS",
+          template: "CUSTOM_SMS_TEMPLATE",
+          recipientMasked: "0912***789",
+          provider: "kavenegar",
+          providerMessageId: null,
+          status: "SENT",
+          attemptCount: 1,
+          lastError: null,
+          lastAttemptAt: "2026-12-13T06:00:01.000Z",
+          sentAt: "2026-12-13T06:00:01.000Z",
+          createdAt: "2026-12-13T06:00:00.000Z",
+        },
+      ],
+    });
+
+    const { container } = render(await AdminNotificationsPage({ searchParams: Promise.resolve({}) }));
+    const table = screen.getByRole("table", { name: "تاریخچه ارسال پیامک" });
+    const tableTemplate = within(table).getByText("CUSTOM_SMS_TEMPLATE");
+    expect(tableTemplate).toHaveAttribute("dir", "ltr");
+    expect(tableTemplate).toHaveClass("ltr-data");
+    const mobileCards = screen.getByRole("list", { name: "فهرست اعلان‌ها" });
+    const cardTemplate = within(mobileCards).getByText("CUSTOM_SMS_TEMPLATE");
+    expect(cardTemplate).toHaveAttribute("dir", "ltr");
+    expect(cardTemplate).toHaveClass("ltr-data");
     expect(await axe(container)).toHaveNoViolations();
   });
 });

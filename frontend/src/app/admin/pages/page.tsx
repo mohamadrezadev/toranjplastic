@@ -27,6 +27,7 @@ export default async function AdminManagedPagesPage({ searchParams }: { searchPa
       createLabel="صفحه جدید"
       emptyTitle="هیچ صفحه‌ای با این فیلتر یافت نشد."
       headers={["عنوان", "اسلاگ", "وضعیت", "به‌روزرسانی", "عملیات"]}
+      columnWidths={["32%", "23%", "16%", "15%", "14%"]}
       filters={<>
         <AdminSearchFilter value={q} />
         <AdminStatusFilter value={status} />

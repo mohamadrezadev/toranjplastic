@@ -73,8 +73,8 @@ const managedUsers = new Map([
     {
       id: "version-conflict",
       mobile: "+989120000002",
-      displayName: "کاربر دارای تداخل",
-      email: null,
+      displayName: "کاربر دارای تداخل نسخه با نام کامل طولانی",
+      email: "procurement.engineering.department@industrial-polymer-manufacturing.example.com",
       companyName: null,
       role: "CUSTOMER",
       status: "ACTIVE",
@@ -489,27 +489,82 @@ const routes = new Map([
 
 routes.set("/api/v1/admin/content/categories", {
   status: 200,
-  body: collection([adminCategory]),
+  body: collection([
+    adminCategory,
+    {
+      ...adminCategory,
+      id: "admin-category-2",
+      name: "قطعات پلاستیکی صنعتی سنگین و ظروف نگهداری چندمنظوره کارخانه‌ای",
+      slug: "heavy-industrial-plastic-parts-and-factory-storage-containers",
+      status: "PUBLISHED",
+    },
+  ]),
 });
 routes.set("/api/v1/admin/content/products", {
   status: 200,
-  body: collection([adminProduct]),
+  body: collection([
+    adminProduct,
+    {
+      ...adminProduct,
+      id: "admin-product-2",
+      name: "سبد صنعتی پلاستیکی سنگین‌کار دهانه باز با لبه‌های تقویت‌شده برای سردخانه",
+      slug: "heavy-duty-reinforced-industrial-cold-storage-plastic-crate",
+      featured: true,
+      status: "PUBLISHED",
+    },
+  ]),
 });
 routes.set("/api/v1/admin/content/services", {
   status: 200,
-  body: collection([adminService]),
+  body: collection([
+    adminService,
+    {
+      ...adminService,
+      id: "admin-service-2",
+      name: "تزریق پلاستیک کارمزدی قطعات مهندسی دقیق با دستگاه‌های ۸۰ تا ۴۵۰ تن",
+      slug: "contract-precision-plastic-injection-molding-80-450-ton",
+      status: "PUBLISHED",
+    },
+  ]),
 });
 routes.set("/api/v1/admin/content/materials", {
   status: 200,
-  body: collection([adminMaterial]),
+  body: collection([
+    adminMaterial,
+    {
+      ...adminMaterial,
+      id: "admin-material-2",
+      name: "پلی‌پروپیلن کوپلیمر الیاف‌دار مقاوم به ضربه صنعتی (گرید ویژه تزریق سنگین)",
+      slug: "polypropylene-impact-copolymer-gf30-heavy-injection-grade",
+      status: "PUBLISHED",
+    },
+  ]),
 });
 routes.set("/api/v1/admin/content/articles", {
   status: 200,
-  body: collection([adminArticle]),
+  body: collection([
+    adminArticle,
+    {
+      ...adminArticle,
+      id: "admin-article-2",
+      title: "راهنمای جامع انتخاب پلیمرهای مهندسی مقاوم در برابر ضربه و حرارت در خطوط تولید",
+      slug: "comprehensive-engineering-polymers-impact-heat-resistance-guide",
+      status: "PUBLISHED",
+    },
+  ]),
 });
 routes.set("/api/v1/admin/content/pages", {
   status: 200,
-  body: collection([adminPage]),
+  body: collection([
+    adminPage,
+    {
+      ...adminPage,
+      id: "admin-page-2",
+      title: "شرایط و ضوابط همکاری فنی و قالب‌گیری تزریق پلاستیک سفارشی در کهریزک",
+      slug: "technical-cooperation-terms-custom-injection-molding-kahrizak",
+      status: "PUBLISHED",
+    },
+  ]),
 });
 routes.set("/api/v1/admin/content/categories/admin-category-1", {
   status: 200,
@@ -557,7 +612,7 @@ const adminMediaAsset = {
 const adminMediaInUse = {
   ...adminMediaAsset,
   id: "admin-media-2",
-  defaultAlt: "تصویر در حال استفاده",
+  defaultAlt: "عکاسی صنعتی قطعات پلاستیک تزریقی با جزئیات ابعادی در حال استفاده در کاتالوگ محصولات",
   referenceCount: 2,
 };
 
@@ -1717,16 +1772,27 @@ createServer((request, response) => {
     });
   }
   if (url.pathname === "/api/v1/admin/staff" && request.method === "GET") {
+    const staffItems = [
+      staffRecord,
+      {
+        ...staffRecord,
+        id: "staff-2",
+        mobile: "+989123334455",
+        displayName: "اپراتور ارشد مدیریت محتوا و مستندات فنی کاتالوگ",
+        role: "OPERATOR",
+        status: "DISABLED",
+      },
+    ];
     response.writeHead(200, {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
     });
     return response.end(
       JSON.stringify({
-        items: [staffRecord],
+        items: staffItems,
         page: 1,
         pageSize: 20,
-        total: 1,
+        total: staffItems.length,
         pageCount: 1,
       }),
     );
@@ -1795,10 +1861,26 @@ createServer((request, response) => {
   }
   if (url.pathname === "/api/v1/admin/inquiries" && request.method === "GET") {
     const requestedCategoryId = url.searchParams.get("categoryId");
+    const longAdminInquiry = {
+      ...adminInquiry,
+      id: "inquiry-2",
+      trackingCode: "TRJ-XY89ZW",
+      type: "INJECTION_SERVICE",
+      status: "QUOTED",
+      categoryName: "خدمات تزریق کارمزدی و قالب‌سازی قطعات صنعتی",
+      catalogItemName: "سفارش تولید قطعه درب ترموستات و بدنه پلیمری با تیراژ بالا و بسته‌بندی کارخانه‌ای",
+      ownerSummary: {
+        ...ownerSummary,
+        displayName: "مهندس ایمان تقی‌زاده (صنایع قطعه‌سازی تهران)",
+        mobile: "+989011219873",
+      },
+      assigneeSummary: adminSummary,
+    };
+    const allAdminInquiries = [adminInquiry, longAdminInquiry];
     const filteredItems =
       requestedCategoryId && requestedCategoryId !== adminInquiry.categoryId
         ? []
-        : [adminInquiry];
+        : allAdminInquiries;
     response.writeHead(200, {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
@@ -1810,6 +1892,73 @@ createServer((request, response) => {
         pageSize: filteredItems.length === 0 ? 20 : 20,
         total: filteredItems.length,
         pageCount: 1,
+      }),
+    );
+  }
+  if (
+    url.pathname === "/api/v1/admin/notifications" &&
+    request.method === "GET"
+  ) {
+    if (!managementActor?.capabilities.includes("INQUIRY_OPERATIONS")) {
+      response.writeHead(managementActor ? 403 : 401, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      return response.end(
+        JSON.stringify({ code: managementActor ? "FORBIDDEN" : "UNAUTHORIZED" }),
+      );
+    }
+    response.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    });
+    return response.end(
+      JSON.stringify({
+        unreadCount: 1,
+        notifications: [
+          {
+            id: "notif-1",
+            inquiryId: "inquiry-1",
+            kind: "INQUIRY_CREATED",
+            title: "استعلام جدید (TRJ-AB23CD)",
+            body: "درخواست سبد صنعتی نمونه توسط مشتری آزمون ثبت شد.",
+            href: "/admin/inquiries/inquiry-1",
+            readAt: null,
+            createdAt: publishedAt,
+          },
+        ],
+        deliveries: [
+          {
+            id: "del-1",
+            inquiryId: "inquiry-1",
+            channel: "SMS",
+            template: "INQUIRY_CREATED_CUSTOMER",
+            recipientMasked: "0912***456",
+            provider: "kavenegar",
+            providerMessageId: null,
+            status: "FAILED",
+            attemptCount: 2,
+            lastError: "خطای موقت در ارتباط با سرویس‌دهنده ارسال پیامک سریع (کد ۴۱۲)",
+            lastAttemptAt: publishedAt,
+            sentAt: null,
+            createdAt: publishedAt,
+          },
+          {
+            id: "del-2",
+            inquiryId: "inquiry-1",
+            channel: "SMS",
+            template: "INQUIRY_CREATED_ADMIN",
+            recipientMasked: "0912***789",
+            provider: "kavenegar",
+            providerMessageId: "msg-991",
+            status: "SENT",
+            attemptCount: 1,
+            lastError: null,
+            lastAttemptAt: publishedAt,
+            sentAt: publishedAt,
+            createdAt: publishedAt,
+          },
+        ],
       }),
     );
   }

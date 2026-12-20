@@ -91,7 +91,13 @@ describe("Admin user management pages", () => {
     );
 
     expect(screen.getByRole("heading", { level: 1, name: "مدیریت کاربران" })).toBeInTheDocument();
-    expect(screen.getByRole("table", { name: "فهرست کاربران ثبت‌نام‌شده" })).toBeInTheDocument();
+    const table = screen.getByRole("table", { name: "فهرست کاربران ثبت‌نام‌شده" });
+    expect(table).toBeInTheDocument();
+    const colWidths = Array.from(table.querySelectorAll("colgroup col")).map((col) => (col as HTMLElement).style.width);
+    expect(colWidths).toEqual(["16%", "15%", "18%", "13%", "10%", "13%", "15%"]);
+    const mobileEl = within(table).getByText("+989121234567");
+    expect(mobileEl).toHaveAttribute("dir", "ltr");
+    expect(mobileEl).toHaveClass("ltr-data");
     expect(screen.getByRole("list", { name: "فهرست کاربران (کارت)" })).toBeInTheDocument();
     expect(screen.getAllByText("مشتری نمونه").length).toBeGreaterThanOrEqual(2);
     expect(listManagedUsersMock).toHaveBeenCalledWith({

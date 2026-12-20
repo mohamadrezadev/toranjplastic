@@ -29,6 +29,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       createLabel="محصول جدید"
       emptyTitle="هیچ محصولی با این فیلتر یافت نشد."
       headers={["نام", "اسلاگ", "ویژه", "وضعیت", "به‌روزرسانی", "عملیات"]}
+      columnWidths={["26%", "21%", "9%", "15%", "15%", "14%"]}
       filters={<>
         <AdminSearchFilter value={q} />
         <AdminStatusFilter value={status} />

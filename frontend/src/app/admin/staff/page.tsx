@@ -9,7 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { redirect } from "next/navigation";
 import { AdminPage, AdminPagination, AdminRowLink } from "@/components/admin/AdminContent";
 import { Alert, EmptyState } from "@/components/feedback";
-import { Button, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
+import { Button, DirectionalData, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
 import { listAdminUsers, listStaff, UserResetLinkPanel, type StaffRole, type StaffStatus } from "@/features/admin-staff";
 import { getAdminAccess, hasCapability } from "@/lib/auth";
 import styles from "./Staff.module.css";
@@ -107,7 +107,15 @@ export default async function StaffPage({
       ) : (
         <>
           <div className={styles.desktopTable}>
-            <Table aria-label="فهرست کاربران سازمانی" dividers="rows" hasHover>
+            <Table aria-label="فهرست کاربران سازمانی" dividers="rows" density="compact" hasHover>
+              <colgroup>
+                <col style={{ width: "24%" }} />
+                <col style={{ width: "18%" }} />
+                <col style={{ width: "16%" }} />
+                <col style={{ width: "13%" }} />
+                <col style={{ width: "14%" }} />
+                <col style={{ width: "15%" }} />
+              </colgroup>
               <TableHeader>
                 <TableRow>
                   <TableHeaderCell>نام</TableHeaderCell>
@@ -125,13 +133,13 @@ export default async function StaffPage({
                       <AdminRowLink href={`/admin/staff/${item.id}`}>{item.displayName}</AdminRowLink>
                     </TableCell>
                     <TableCell>
-                      <span dir="ltr">{item.mobile}</span>
+                      <DirectionalData className={styles.nowrapText}>{item.mobile}</DirectionalData>
                     </TableCell>
                     <TableCell>{roleLabel[item.role]}</TableCell>
                     <TableCell>
                       <StatusBadge label={statusLabel[item.status]} tone={statusTone[item.status]} />
                     </TableCell>
-                    <TableCell>{new Date(item.updatedAt).toLocaleDateString("fa-IR")}</TableCell>
+                    <TableCell><DirectionalData className={styles.nowrapText}>{new Date(item.updatedAt).toLocaleDateString("fa-IR")}</DirectionalData></TableCell>
                     <TableCell>
                       <Button href={`/admin/staff/${item.id}`} variant="secondary">مشاهده</Button>
                     </TableCell>
@@ -150,8 +158,8 @@ export default async function StaffPage({
                     <StatusBadge label={statusLabel[item.status]} tone={statusTone[item.status]} />
                   </HStack>
                   <VStack gap={1}>
-                    <Text as="span" type="supporting" color="secondary" dir="ltr">
-                      {item.mobile}
+                    <Text as="span" type="supporting" color="secondary">
+                      <DirectionalData>{item.mobile}</DirectionalData>
                     </Text>
                     <Text as="span" type="supporting" color="secondary">
                       {roleLabel[item.role]} · ویرایش: {new Date(item.updatedAt).toLocaleDateString("fa-IR")}

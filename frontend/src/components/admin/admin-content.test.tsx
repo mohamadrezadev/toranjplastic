@@ -48,6 +48,30 @@ describe("admin content patterns (task 8.2)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("renders proportional colgroup widths and DirectionalData slugs when columnWidths are provided", () => {
+    const widths = ["26%", "21%", "9%", "15%", "15%", "14%"] as const;
+    renderUi(
+      <AdminListPage
+        title="محصولات"
+        total={1}
+        emptyTitle="خالی"
+        headers={["نام", "اسلاگ", "ویژه", "وضعیت", "به‌روزرسانی", "عملیات"]}
+        columnWidths={widths}
+        rows={[row("a")]}
+      />,
+    );
+    const table = screen.getByRole("table", { name: "محصولات" });
+    const cols = Array.from(table.querySelectorAll("colgroup col")).map((col) => (col as HTMLElement).style.width);
+    expect(cols).toEqual([...widths]);
+    const slugEl = within(table).getByText("product-a");
+    expect(slugEl).toHaveAttribute("dir", "ltr");
+    expect(slugEl).toHaveClass("ltr-data");
+    const expectedDate = new Date("2026-10-10T08:00:00.000Z").toLocaleDateString("fa-IR");
+    const dateEl = within(table).getByText(expectedDate);
+    expect(dateEl).toHaveAttribute("dir", "ltr");
+    expect(dateEl).toHaveClass("ltr-data");
+  });
+
   it("shows the empty state instead of a table, and no page links for a single page", () => {
     renderUi(
       <AdminListPage

@@ -7,7 +7,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { redirect } from "next/navigation";
 import { AdminPage } from "@/components/admin/AdminContent";
 import { Alert, EmptyState } from "@/components/feedback";
-import { Button, StatusBadge, type StatusBadgeTone } from "@/components/ui";
+import { Button, DirectionalData, StatusBadge, type StatusBadgeTone } from "@/components/ui";
 import {
   listAdminNotifications,
   markAllNotificationsReadAction,
@@ -164,7 +164,16 @@ export default async function AdminNotificationsPage({
           ) : (
             <>
               <div className={styles.tableWrap}>
-                <Table aria-label="تاریخچه ارسال پیامک">
+                <Table aria-label="تاریخچه ارسال پیامک" dividers="rows" density="compact" hasHover>
+                  <colgroup>
+                    <col style={{ width: "23%" }} />
+                    <col style={{ width: "14%" }} />
+                    <col style={{ width: "12%" }} />
+                    <col style={{ width: "10%" }} />
+                    <col style={{ width: "7%" }} />
+                    <col style={{ width: "19%" }} />
+                    <col style={{ width: "15%" }} />
+                  </colgroup>
                   <TableHeader>
                     <TableRow>
                       <TableHeaderCell>قالب</TableHeaderCell>
@@ -180,8 +189,8 @@ export default async function AdminNotificationsPage({
                     {data.deliveries.map((delivery) => (
                       <TableRow key={delivery.id}>
                         <TableCell>
-                          <VStack gap={1}>
-                            <Text as="span">{templateLabel[delivery.template] ?? delivery.template}</Text>
+                          <VStack gap={1} className={styles.cellStack}>
+                            <Text as="span">{templateLabel[delivery.template] ?? <DirectionalData>{delivery.template}</DirectionalData>}</Text>
                             {delivery.lastError ? (
                               <Text as="span" type="supporting" color="secondary" className={styles.metaText}>
                                 {delivery.lastError}
@@ -190,10 +199,10 @@ export default async function AdminNotificationsPage({
                           </VStack>
                         </TableCell>
                         <TableCell>
-                          <span dir="ltr">{delivery.recipientMasked}</span>
+                          <DirectionalData className={styles.nowrapText}>{delivery.recipientMasked}</DirectionalData>
                         </TableCell>
                         <TableCell>
-                          <span dir="ltr">{delivery.provider}</span>
+                          <DirectionalData className={styles.wrapText}>{delivery.provider}</DirectionalData>
                         </TableCell>
                         <TableCell>
                           <StatusBadge
@@ -206,7 +215,7 @@ export default async function AdminNotificationsPage({
                         <TableCell>
                           {delivery.status === "FAILED" ? (
                             <form action={retryDeliveryAction.bind(null, delivery.id)}>
-                              <Button type="submit" variant="secondary">
+                              <Button type="submit" variant="secondary" wrapLabel>
                                 تلاش مجدد
                               </Button>
                             </form>
@@ -224,13 +233,13 @@ export default async function AdminNotificationsPage({
                 </Table>
               </div>
 
-              <div className={styles.mobileCards}>
+              <div className={styles.mobileCards} role="list" aria-label="فهرست اعلان‌ها">
                 {data.deliveries.map((delivery) => (
-                  <Card key={delivery.id} variant="muted">
+                  <Card key={delivery.id} variant="muted" role="listitem">
                     <VStack gap={2} padding={4}>
                       <HStack gap={2} hAlign="between" wrap="wrap">
                         <Text as="span" weight="bold">
-                          {templateLabel[delivery.template] ?? delivery.template}
+                          {templateLabel[delivery.template] ?? <DirectionalData>{delivery.template}</DirectionalData>}
                         </Text>
                         <StatusBadge
                           label={deliveryStatusLabel[delivery.status]}
@@ -238,8 +247,8 @@ export default async function AdminNotificationsPage({
                         />
                       </HStack>
                       <Text as="span" type="supporting" color="secondary">
-                        گیرنده: <span dir="ltr">{delivery.recipientMasked}</span> — سرویس:{" "}
-                        <span dir="ltr">{delivery.provider}</span>
+                        گیرنده: <DirectionalData>{delivery.recipientMasked}</DirectionalData> — سرویس:{" "}
+                        <DirectionalData>{delivery.provider}</DirectionalData>
                       </Text>
                       <Text as="span" type="supporting" color="secondary">
                         تعداد تلاش: {delivery.attemptCount.toLocaleString("fa-IR")} —{" "}

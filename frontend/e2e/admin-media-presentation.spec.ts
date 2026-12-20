@@ -37,7 +37,8 @@ for (const theme of themes) {
     const table = page.getByRole("table", { name: "کتابخانه رسانه" });
     await expect(table.getByRole("row")).toHaveCount(3);
     await expect(table.getByRole("button", { name: "حذف" })).toHaveCount(1);
-    await expect(table.getByText("در حال استفاده؛ قابل حذف نیست")).toBeVisible();
+    await expect(table.getByText("در حال استفاده", { exact: true })).toBeVisible();
+    await expect(table.locator('[title="در حال استفاده؛ قابل حذف نیست"]')).toBeVisible();
     await expectNoHorizontalOverflow(page, `media library (${theme})`);
     expect(await seriousAxeViolations(page), `media library axe (${theme})`).toEqual([]);
     expect(problems()).toEqual([]);
@@ -47,7 +48,7 @@ for (const theme of themes) {
 test("results of upload, delete and a blocked delete are announced once as alerts", async ({ page }) => {
   await signIn(page);
   await openThemed(page, "/admin/media", "light");
-  await page.getByLabel("فایل JPEG، PNG یا WebP").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: png });
+  await page.getByLabel("انتخاب فایل (JPEG، PNG یا WebP)").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: png });
   await page.getByLabel("متن جایگزین پیش‌فرض").fill("تصویر آزمایشی");
   await page.getByRole("button", { name: "بارگذاری" }).click();
   await expect(page).toHaveURL(/uploaded=1/);
@@ -66,7 +67,7 @@ test("results of upload, delete and a blocked delete are announced once as alert
 test("a failed upload shows the stable message from the backend code and nothing more", async ({ page }) => {
   await signIn(page, { media_fail: "large" });
   await openThemed(page, "/admin/media", "light");
-  await page.getByLabel("فایل JPEG، PNG یا WebP").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: png });
+  await page.getByLabel("انتخاب فایل (JPEG، PNG یا WebP)").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: png });
   await page.getByLabel("متن جایگزین پیش‌فرض").fill("تصویر آزمایشی");
   await page.getByRole("button", { name: "بارگذاری" }).click();
   await expect(page).toHaveURL(/error=MEDIA_UPLOAD_TOO_LARGE/);

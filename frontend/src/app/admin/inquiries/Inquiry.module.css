@@ -1,7 +1,36 @@
 /* Inquiry screens (task 8.4). Astryx supplies the layout, cards, tables and fields; this file keeps the wide/narrow switch and the detail grid. */
 .rowLink { font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
 .filterActions > * { min-width: 0; }
-.desktopTable { min-width: 0; }
+.desktopTable {
+  min-width: 0;
+  --container-padding-inline-start: 0px;
+  --container-padding-inline-end: 0px;
+  --container-padding-block-start: 0px;
+  --container-padding-block-end: 0px;
+}
+.desktopTable table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+.desktopTable th,
+.desktopTable td {
+  max-width: none;
+  min-width: 0;
+  vertical-align: middle;
+}
+.cellStack {
+  width: 100%;
+  min-width: 0;
+}
+.subline {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.nowrapText {
+  white-space: nowrap;
+}
 .mobileCards { margin: 0; padding: 0; list-style: none; display: none; gap: .75rem; }
 .detailGrid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(15.5rem, .75fr); gap: 1rem; align-items: start; }
 .detailGrid > * { min-width: 0; }

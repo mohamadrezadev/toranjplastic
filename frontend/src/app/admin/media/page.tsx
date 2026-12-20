@@ -4,7 +4,7 @@ import { TableCell, TableRow } from '@astryxdesign/core/Table';
 import { AdminListPage } from '@/components/admin/AdminContent';
 import { AdminSubmitButton } from '@/components/admin/AdminSubmitButton';
 import { Alert } from '@/components/feedback';
-import { Input, Select, StatusBadge, type StatusBadgeTone } from '@/components/ui';
+import { DirectionalData, Input, Select, StatusBadge, type StatusBadgeTone } from '@/components/ui';
 import { deleteMediaAction, listMedia, uploadMediaAction, type MediaAssetStatus } from '@/features/admin-media';
 import { MediaLibraryUploadForm } from './MediaLibraryUploadForm';
 import styles from './MediaLibrary.module.css';
@@ -110,6 +110,7 @@ export default async function AdminMediaPage({ searchParams }: {
         </Select>
       </>}
       headers={['پیش‌نمایش', 'متن جایگزین', 'وضعیت', 'ابعاد', 'استفاده', 'عملیات']}
+      columnWidths={['14%', '24%', '18%', '15%', '11%', '18%']}
       rows={result.items.map((asset) => (
         <TableRow key={asset.id}>
           <TableCell>
@@ -130,9 +131,9 @@ export default async function AdminMediaPage({ searchParams }: {
               '—'
             )}
           </TableCell>
-          <TableCell>{asset.defaultAlt ?? '—'}</TableCell>
+          <TableCell><span className={styles.tableAlt}>{asset.defaultAlt ?? '—'}</span></TableCell>
           <TableCell><StatusBadge label={statusLabels[asset.status]} tone={statusTones[asset.status]} /></TableCell>
-          <TableCell><span dir="ltr">{asset.sourceWidth && asset.sourceHeight ? `${asset.sourceWidth} × ${asset.sourceHeight}` : '—'}</span></TableCell>
+          <TableCell><DirectionalData>{asset.sourceWidth && asset.sourceHeight ? `${asset.sourceWidth} × ${asset.sourceHeight}` : '—'}</DirectionalData></TableCell>
           <TableCell>{asset.referenceCount.toLocaleString('fa-IR')} مورد</TableCell>
           <TableCell>
             {asset.referenceCount > 0 ? (

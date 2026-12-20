@@ -74,8 +74,10 @@ export async function horizontalOverflow(page: Page) {
       for (let ancestor = element.parentElement; ancestor && !pageLevel(ancestor); ancestor = ancestor.parentElement) {
         if (getComputedStyle(ancestor).overflowX === "visible") continue;
         const bounds = ancestor.getBoundingClientRect();
-        contained = bounds.right <= viewport + 1 && bounds.left >= -1;
-        break;
+        if (bounds.right <= viewport + 1 && bounds.left >= -1) {
+          contained = true;
+          break;
+        }
       }
       if (!contained) offenders.push(`${element.tagName.toLowerCase()} "${(element.textContent ?? "").trim().slice(0, 24)}" [${Math.round(rect.left)}, ${Math.round(rect.right)}]`);
     }

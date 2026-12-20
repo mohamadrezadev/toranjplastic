@@ -8,7 +8,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { ReactNode } from "react";
 import { Alert, EmptyState } from "@/components/feedback";
-import { Button, Input, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
+import { Button, DirectionalData, Input, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
 import styles from "./AdminContent.module.css";
 
 /*
@@ -57,10 +57,10 @@ export function AdminContentRow({ href, name, slug, status, updatedAt, featured 
   return (
     <TableRow>
       <TableCell><AdminRowLink href={href}>{name}</AdminRowLink></TableCell>
-      <TableCell><span dir="ltr">{slug}</span></TableCell>
+      <TableCell><DirectionalData className={styles.slugData}>{slug}</DirectionalData></TableCell>
       {featured === undefined ? null : <TableCell>{featured ? "بله" : "خیر"}</TableCell>}
       <TableCell><ContentStatusBadge status={status} /></TableCell>
-      <TableCell>{new Date(updatedAt).toLocaleDateString("fa-IR")}</TableCell>
+      <TableCell><DirectionalData>{new Date(updatedAt).toLocaleDateString("fa-IR")}</DirectionalData></TableCell>
       <TableCell><Button href={href} variant="secondary">ویرایش</Button></TableCell>
     </TableRow>
   );
@@ -73,7 +73,7 @@ export function AdminContentRow({ href, name, slug, status, updatedAt, featured 
  * the state.
  */
 export function AdminListPage({
-  title, total, countLabel = "رکورد", createHref, createLabel, notice, intro, filters, headers, rows, emptyTitle, pagination, before,
+  title, total, countLabel = "رکورد", createHref, createLabel, notice, intro, filters, headers, columnWidths, rows, emptyTitle, pagination, before,
 }: {
   title: string;
   total: number;
@@ -87,6 +87,7 @@ export function AdminListPage({
   intro?: ReactNode;
   filters?: ReactNode;
   headers: string[];
+  columnWidths?: readonly string[];
   rows: ReactNode[];
   emptyTitle: string;
   pagination?: { basePath: string; page: number; totalPages: number; query: string; pageParam?: string };
@@ -109,6 +110,13 @@ export function AdminListPage({
         ) : (
           <div className={styles.tableWrap}>
             <Table aria-label={title} dividers="rows" hasHover>
+              {columnWidths && columnWidths.length > 0 ? (
+                <colgroup>
+                  {columnWidths.map((width, index) => (
+                    <col key={index} style={{ width }} />
+                  ))}
+                </colgroup>
+              ) : null}
               <TableHeader>
                 <TableRow>{headers.map((header) => <TableHeaderCell key={header}>{header}</TableHeaderCell>)}</TableRow>
               </TableHeader>

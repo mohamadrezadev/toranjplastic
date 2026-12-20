@@ -79,6 +79,14 @@ describe("admin inquiry inbox (task 8.4)", () => {
     expect(within(filters).getByLabelText("مسئول")).toHaveValue("admin-1");
     expect(within(filters).getByLabelText(/شناسه، عنوان یا موبایل/)).toHaveValue("سبد");
     const table = screen.getByRole("table", { name: "فهرست استعلام‌ها" });
+    const colWidths = Array.from(table.querySelectorAll("colgroup col")).map((col) => (col as HTMLElement).style.width);
+    expect(colWidths).toEqual(["28%", "20%", "11%", "17%", "13%", "11%"]);
+    const trackingEl = within(table).getAllByText("TRJ-AB23CD")[0];
+    expect(trackingEl).toHaveAttribute("dir", "ltr");
+    expect(trackingEl).toHaveClass("ltr-data");
+    const mobileEl = within(table).getAllByText("09121234567")[0];
+    expect(mobileEl).toHaveAttribute("dir", "ltr");
+    expect(mobileEl).toHaveClass("ltr-data");
     expect(within(table).getAllByRole("link", { name: "سبد صنعتی نمونه" })[0]).toHaveAttribute("href", "/admin/inquiries/inquiry-abcdefghij1234");
     expect(within(table).getAllByText(/TRJ-AB23CD/).length).toBeGreaterThan(0);
     expect(within(table).getAllByText("ردشده").length).toBeGreaterThan(0);

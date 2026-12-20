@@ -43,7 +43,7 @@ for (const resource of resources) {
       await expect(page.getByRole("form", { name: "فیلتر فهرست" })).toBeVisible();
       await expect(page.getByRole("link", { name: resource.create, exact: true })).toHaveAttribute("href", `/admin/${resource.key}/new`);
       await expect(page.locator("main").getByRole("table", { name: resource.list })).toBeVisible();
-      await expect(page.locator(`main a[href="/admin/${resource.key}/${resource.id}"]`)).toBeVisible();
+      await expect(page.locator(`main a[href="/admin/${resource.key}/${resource.id}"]`).first()).toBeVisible();
       await expectCleanScreen(page, `${resource.key} list (${theme})`);
 
       await openThemed(page, `/admin/${resource.key}/new`, theme);

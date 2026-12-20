@@ -8,7 +8,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { AdminHeader, AdminPagination, AdminSection, AdminStat } from "@/components/admin/AdminContent";
 import { EmptyState } from "@/components/feedback";
-import { Button, Input, JalaliDateInput, Select, StatusBadge } from "@/components/ui";
+import { Button, DirectionalData, Input, JalaliDateInput, Select, StatusBadge } from "@/components/ui";
 import { inquiryStatusTone } from "@/components/account/inquiry-labels";
 import { getAdminInquirySummary, inquiryStatusLabels, inquiryStatuses, inquiryTypeLabels, inquiryTypes, listAdminAssignees, listAdminInquiries } from "@/features/admin-inquiries";
 import { listPublicCategories } from "@/lib/public-content";
@@ -104,7 +104,15 @@ export default async function AdminInquiriesPage({ searchParams }: { searchParam
         ) : (
           <>
             <div className={styles.desktopTable}>
-              <Table aria-label="فهرست استعلام‌ها" dividers="rows" hasHover>
+              <Table aria-label="فهرست استعلام‌ها" dividers="rows" density="compact" hasHover>
+                <colgroup>
+                  <col style={{ width: "28%" }} />
+                  <col style={{ width: "20%" }} />
+                  <col style={{ width: "11%" }} />
+                  <col style={{ width: "17%" }} />
+                  <col style={{ width: "13%" }} />
+                  <col style={{ width: "11%" }} />
+                </colgroup>
                 <TableHeader>
                   <TableRow>
                     {["درخواست", "مشتری", "نوع", "وضعیت", "مسئول", "تاریخ"].map((header) => <TableHeaderCell key={header}>{header}</TableHeaderCell>)}
@@ -114,24 +122,26 @@ export default async function AdminInquiriesPage({ searchParams }: { searchParam
                   {result.items.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell>
-                        <VStack gap={0.5} hAlign="start">
+                        <VStack gap={0.5} hAlign="start" className={styles.cellStack}>
                           <Link href={`/admin/inquiries/${item.id}`} className={styles.rowLink}>{item.catalogItemName ?? "درخواست مشتری"}</Link>
-                          <Text as="span" type="supporting" color="secondary" dir="ltr">
-                            {item.trackingCode ?? item.id.slice(-10)}
+                          <Text as="span" type="supporting" color="secondary" className={styles.subline}>
+                            <DirectionalData>{item.trackingCode ?? item.id.slice(-10)}</DirectionalData>
                             {item.categoryName ? ` · ${item.categoryName}` : ""}
                           </Text>
                         </VStack>
                       </TableCell>
                       <TableCell>
-                        <VStack gap={0.5} hAlign="start">
+                        <VStack gap={0.5} hAlign="start" className={styles.cellStack}>
                           <Text as="span">{item.ownerSummary.displayName}</Text>
-                          <Text as="span" type="supporting" color="secondary" dir="ltr">{item.ownerSummary.mobile}</Text>
+                          <Text as="span" type="supporting" color="secondary" className={styles.nowrapText}>
+                            <DirectionalData>{item.ownerSummary.mobile}</DirectionalData>
+                          </Text>
                         </VStack>
                       </TableCell>
                       <TableCell>{inquiryTypeLabels[item.type]}</TableCell>
                       <TableCell><StatusBadge label={inquiryStatusLabels[item.status]} tone={inquiryStatusTone(item.status)} /></TableCell>
                       <TableCell>{item.assigneeSummary?.displayName ?? "بدون مسئول"}</TableCell>
-                      <TableCell>{day(item.createdAt)}</TableCell>
+                      <TableCell><DirectionalData className={styles.nowrapText}>{day(item.createdAt)}</DirectionalData></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -152,7 +162,9 @@ export default async function AdminInquiriesPage({ searchParams }: { searchParam
                         <Text as="span" type="supporting" color="secondary">{inquiryTypeLabels[item.type]}{item.categoryName ? ` · ${item.categoryName}` : ""}</Text>
                       </HStack>
                       <HStack gap={2} hAlign="between" wrap="wrap">
-                        <Text as="span" type="supporting" color="secondary" dir="ltr">{item.trackingCode ?? item.id.slice(-10)}</Text>
+                        <Text as="span" type="supporting" color="secondary">
+                          <DirectionalData>{item.trackingCode ?? item.id.slice(-10)}</DirectionalData>
+                        </Text>
                         <Text as="span" type="supporting" color="secondary">{item.assigneeSummary?.displayName ?? "بدون مسئول"} · <time dateTime={item.createdAt}>{day(item.createdAt)}</time></Text>
                       </HStack>
                     </VStack>

@@ -12,7 +12,7 @@ test.describe('Admin Media Management E2E', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.getByRole('heading', { name: 'کتابخانه رسانه' })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('تصویر نمونه محصول')).toBeVisible();
+    await expect(page.getByRole('table', { name: 'کتابخانه رسانه' }).getByText('تصویر نمونه محصول')).toBeVisible();
 
     // Verify no horizontal overflow
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);

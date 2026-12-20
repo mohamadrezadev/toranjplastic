@@ -96,7 +96,7 @@ Existing customer list/detail contracts SHALL remain backward-compatible and SHA
 - **THEN** the response SHALL show the current approved status and safe timeline while every staff-only field remains absent
 
 ### Requirement: Admin inquiry frontend states
-The frontend SHALL provide `/admin/inquiries` and `/admin/inquiries/[id]` in Persian RTL with URL-based filters, a desktop table, mobile cards, assignment controls, allowed-status controls, staff-only notes, timelines, readable detail grid proportions at desktop widths (including `1056px` and `1280px`), and explicit loading, empty, error, conflict, success, disabled, and focus states. Private pages SHALL be `noindex` and all server reads SHALL be uncached (`no-store`).
+The frontend SHALL provide `/admin/inquiries` and `/admin/inquiries/[id]` in Persian RTL with URL-based filters, a proportional-width desktop table (wider request and customer columns, compact type, status, assignee, and date columns, and `DirectionalData` for tracking code and mobile), mobile cards, assignment controls, allowed-status controls, staff-only notes, timelines, readable detail grid proportions at desktop widths (including `1056px` and `1280px`), and explicit loading, empty, error, conflict, success, disabled, and focus states. Private pages SHALL be `noindex` and all server reads SHALL be uncached (`no-store`).
 
 #### Scenario: Version conflict occurs in the detail UI
 - **WHEN** a mutation returns `INQUIRY_VERSION_CONFLICT`
@@ -104,7 +104,7 @@ The frontend SHALL provide `/admin/inquiries` and `/admin/inquiries/[id]` in Per
 
 #### Scenario: Required viewports and themes are verified
 - **WHEN** inbox and detail screens are tested at 360, 390, 768, and 1280 pixels (as well as 1056px desktop layout) in light and dark themes
-- **THEN** controls, timelines, filters, tables/cards, quotation cards, feedback, keyboard navigation, and focus SHALL remain usable without unintended horizontal overflow or cramped sidebar squeezing
+- **THEN** controls, timelines, filters, proportional desktop table/mobile cards, quotation cards, feedback, keyboard navigation, and focus SHALL remain usable without forced equal-width column crushing, container overflow, or cramped sidebar squeezing
 
 ### Requirement: Safe migration and verifiable atomicity
 The schema change SHALL be additive and default-safe for existing inquiries, SHALL preserve existing status history, and SHALL include reviewed indexes plus rollback/backup documentation. Status, assignment, note, history, and audit atomicity MUST be proven with unit/e2e tests and a disposable PostgreSQL database whose name contains `test`.

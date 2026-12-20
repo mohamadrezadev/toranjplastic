@@ -9,7 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { redirect } from "next/navigation";
 import { AdminPage, AdminPagination, AdminRowLink } from "@/components/admin/AdminContent";
 import { Alert, EmptyState } from "@/components/feedback";
-import { Button, Input, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
+import { Button, DirectionalData, Input, Select, StatusBadge, type StatusBadgeTone } from "@/components/ui";
 import {
   listManagedUsers,
   type ManagedUserRole,
@@ -133,7 +133,16 @@ export default async function AdminUsersPage({
       ) : (
         <>
           <div className={styles.desktopTable}>
-            <Table aria-label="فهرست کاربران ثبت‌نام‌شده" dividers="rows" hasHover>
+            <Table aria-label="فهرست کاربران ثبت‌نام‌شده" dividers="rows" density="compact" hasHover>
+              <colgroup>
+                <col style={{ width: "16%" }} />
+                <col style={{ width: "15%" }} />
+                <col style={{ width: "18%" }} />
+                <col style={{ width: "13%" }} />
+                <col style={{ width: "10%" }} />
+                <col style={{ width: "13%" }} />
+                <col style={{ width: "15%" }} />
+              </colgroup>
               <TableHeader>
                 <TableRow>
                   <TableHeaderCell>نام</TableHeaderCell>
@@ -152,12 +161,16 @@ export default async function AdminUsersPage({
                       <AdminRowLink href={`/admin/users/${item.id}`}>{item.displayName}</AdminRowLink>
                     </TableCell>
                     <TableCell>
-                      <span dir="ltr">{item.mobile}</span>
+                      <DirectionalData className={styles.nowrapText}>{item.mobile}</DirectionalData>
                     </TableCell>
                     <TableCell>
-                      {item.companyName || item.email ? (
+                      {item.companyName ? (
+                        <Text as="span" type="supporting" color="secondary" className={styles.wrapText}>
+                          {item.companyName}
+                        </Text>
+                      ) : item.email ? (
                         <Text as="span" type="supporting" color="secondary">
-                          {item.companyName ?? item.email}
+                          <DirectionalData className={styles.wrapText}>{item.email}</DirectionalData>
                         </Text>
                       ) : (
                         "—"
@@ -169,9 +182,9 @@ export default async function AdminUsersPage({
                     <TableCell>
                       <StatusBadge label={statusLabel[item.status]} tone={statusTone[item.status]} />
                     </TableCell>
-                    <TableCell>{new Date(item.updatedAt).toLocaleDateString("fa-IR")}</TableCell>
+                    <TableCell><DirectionalData className={styles.nowrapText}>{new Date(item.updatedAt).toLocaleDateString("fa-IR")}</DirectionalData></TableCell>
                     <TableCell>
-                      <Button href={`/admin/users/${item.id}`} variant="secondary">
+                      <Button href={`/admin/users/${item.id}`} variant="secondary" wrapLabel>
                         مدیریت نقش
                       </Button>
                     </TableCell>
@@ -193,12 +206,16 @@ export default async function AdminUsersPage({
                     </HStack>
                   </HStack>
                   <VStack gap={1}>
-                    <Text as="span" type="supporting" color="secondary" dir="ltr">
-                      {item.mobile}
+                    <Text as="span" type="supporting" color="secondary">
+                      <DirectionalData>{item.mobile}</DirectionalData>
                     </Text>
-                    {item.companyName || item.email ? (
+                    {item.companyName ? (
+                      <Text as="span" type="supporting" color="secondary" className={styles.wrapText}>
+                        {item.companyName}
+                      </Text>
+                    ) : item.email ? (
                       <Text as="span" type="supporting" color="secondary">
-                        {item.companyName ?? item.email}
+                        <DirectionalData className={styles.wrapText}>{item.email}</DirectionalData>
                       </Text>
                     ) : null}
                   </VStack>
