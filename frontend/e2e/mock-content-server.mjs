@@ -442,7 +442,10 @@ const routes = new Map([
     "/api/v1/public/content/categories",
     {
       status: 200,
-      body: [{ id: "category-1", name: "محصولات صنعتی", slug: "industrial" }],
+      body: [
+        { id: "category-1", name: "محصولات صنعتی", slug: "industrial" },
+        { id: "category-empty", name: "دسته بدون محصول", slug: "empty-category" },
+      ],
     },
   ],
   [
@@ -1282,13 +1285,26 @@ createServer((request, response) => {
     request.method === "GET"
   ) {
     const quotationMode = cookieValue(request, "quotation_mode");
-    let currentInquiry = inquiry;
-    if (quotationMode === "sent" || quotationMode === "quoted" || quotationMode === "expired") {
-      currentInquiry = { ...inquiry, status: "QUOTED", version: 1 };
+    const inquiryMode = cookieValue(request, "inquiry_mode");
+    let currentInquiry =
+      inquiryMode === "full"
+        ? {
+            ...inquiry,
+            quantityUnit: "عدد",
+            color: "شفاف",
+            application: "فروشگاه / عمده",
+            specifications: "کارتن مادر استاندارد",
+            moldStatus: "قالب آماده دارم",
+            materialRequestKind: "PRICE_QUOTE",
+            materialCondition: "NEW",
+          }
+        : inquiry;
+    if (quotationMode === "sent" || quotationMode === "sent-long" || quotationMode === "quoted" || quotationMode === "expired") {
+      currentInquiry = { ...currentInquiry, status: "QUOTED", version: 1 };
     } else if (quotationMode === "accepted") {
-      currentInquiry = { ...inquiry, status: "ACCEPTED", version: 2 };
+      currentInquiry = { ...currentInquiry, status: "ACCEPTED", version: 2 };
     } else if (quotationMode === "rejected") {
-      currentInquiry = { ...inquiry, status: "UNDER_REVIEW", version: 2 };
+      currentInquiry = { ...currentInquiry, status: "UNDER_REVIEW", version: 2 };
     }
     response.writeHead(200, {
       "Content-Type": "application/json; charset=utf-8",
@@ -1301,7 +1317,10 @@ createServer((request, response) => {
     request.method === "GET"
   ) {
     const mode = cookieValue(request, "quotation_mode");
-    let current = customerSentQuotation;
+    let current =
+      mode === "sent-long"
+        ? { ...customerSentQuotation, quotationNumber: "TP-CMXUSM1FI001G0JV83ICTNHID" }
+        : customerSentQuotation;
     if (mode === "expired") {
       current = { ...customerSentQuotation, validUntil: "2020-01-01T00:00:00.000Z", isExpired: true };
     } else if (mode === "accepted") {
@@ -1820,24 +1839,46 @@ createServer((request, response) => {
     url.pathname === "/api/v1/admin/inquiries/inquiry-1" &&
     request.method === "GET"
   ) {
+    const inquiryMode = cookieValue(request, "inquiry_mode");
+    const currentAdminInquiry =
+      inquiryMode === "full"
+        ? {
+            ...adminInquiry,
+            quantityUnit: "عدد",
+            color: "شفاف",
+            application: "فروشگاه / عمده",
+            specifications: "کارتن مادر استاندارد",
+            moldStatus: "قالب آماده دارم",
+            materialRequestKind: "PRICE_QUOTE",
+            materialCondition: "NEW",
+          }
+        : adminInquiry;
     response.writeHead(200, {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
     });
-    return response.end(JSON.stringify(adminInquiry));
+    return response.end(JSON.stringify(currentAdminInquiry));
   }
   if (
     url.pathname === "/api/v1/admin/inquiries/inquiry-1/quotations" &&
     request.method === "GET"
   ) {
-    const sentMode = cookieValue(request, "quotation_mode") === "sent";
+    const mode = cookieValue(request, "quotation_mode");
+    let current = adminDraftQuotation;
+    if (mode === "sent") {
+      current = adminSentQuotation;
+    } else if (mode === "sent-long") {
+      current = { ...adminSentQuotation, quotationNumber: "TP-CMXUSM1FI001G0JV83ICTNHID" };
+    } else if (mode === "accepted") {
+      current = { ...adminSentQuotation, status: "ACCEPTED", respondedAt: publishedAt };
+    } else if (mode === "rejected") {
+      current = { ...adminSentQuotation, status: "REJECTED", respondedAt: publishedAt, rejectionReason: "نیاز به اصلاح" };
+    }
     response.writeHead(200, {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store, private",
     });
-    return response.end(
-      JSON.stringify([sentMode ? adminSentQuotation : adminDraftQuotation]),
-    );
+    return response.end(JSON.stringify([current]));
   }
   if (
     url.pathname ===

@@ -28,5 +28,16 @@ export function inquiryStatusTone(status: string): StatusBadgeTone {
   return "info";
 }
 
+export const materialRequestKindLabel: Record<string, string> = {
+  PRICE_QUOTE: "استعلام قیمت",
+  SUPPLY_REQUEST: "درخواست تأمین",
+  AVAILABILITY_REVIEW: "بررسی امکان تأمین",
+};
+
+export const materialConditionLabel: Record<string, string> = {
+  NEW: "نو",
+  RECYCLED: "بازیافتی",
+};
+
 export const formatInquiryDate = (value: string) => new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 export const formatInquiryDay = (value: string) => new Intl.DateTimeFormat("fa-IR").format(new Date(value));

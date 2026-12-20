@@ -34,9 +34,13 @@ const quotation = {
 };
 
 describe("CustomerQuotations", () => {
-  it("renders the sent snapshot and authenticated PDF destination without commerce claims", () => {
+  it("renders the sent snapshot with unit price and authenticated PDF destination without commerce claims", () => {
     render(<CustomerQuotations inquiryId="i1" quotations={[quotation]} />);
-    expect(screen.getByText("قطعه نمونه — 2 عدد")).toBeInTheDocument();
+    expect(screen.getByText("قطعه نمونه")).toBeInTheDocument();
+    expect(screen.getByText("2 عدد")).toBeInTheDocument();
+    expect(screen.getByText("بهای واحد")).toBeInTheDocument();
+    expect(screen.getByText("۱٬۰۰۰ ریال")).toBeInTheDocument();
+    expect(screen.getAllByText("۲٬۰۰۰ ریال").length).toBeGreaterThanOrEqual(2);
     expect(
       screen.getByRole("link", { name: "دریافت PDF خصوصی این نسخه" }),
     ).toHaveAttribute(

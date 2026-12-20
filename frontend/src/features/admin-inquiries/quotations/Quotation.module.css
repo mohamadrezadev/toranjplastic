@@ -1,7 +1,50 @@
 /* Staff quotation block (task 8.4). Astryx supplies cards, fields, badges and layout; this file keeps only Toranj spacing. */
 .versionMain, .editorCopy { min-width: 0; }
+.versionCard { min-width: 0; }
+.versionHeader { width: 100%; min-width: 0; }
+.versionMeta { min-width: 0; }
+.quotationNumber { overflow-wrap: anywhere; word-break: break-word; }
+.detailsBox { border: var(--border-width) solid var(--color-border-default); border-radius: var(--radius-md); background: var(--color-surface-card); overflow: hidden; }
+.detailsSummary {
+  min-block-size: var(--control-min-height);
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-brand-primary);
+  list-style: none;
+}
+.detailsSummary::-webkit-details-marker { display: none; }
+.detailsSummary::after { content: "+"; font-family: var(--font-family-latin); font-size: 1.15rem; font-weight: var(--font-weight-regular); color: var(--color-brand-action); flex: 0 0 auto; }
+.detailsBox[open] .detailsSummary::after { content: "−"; }
+.detailsSummary:focus-visible { outline: 2px solid var(--color-brand-action); outline-offset: -2px; }
+.detailsBody { padding: var(--space-3); border-block-start: var(--border-width) solid var(--color-border-default); }
+.itemsList { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.itemRow {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle);
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+}
+.itemRow > * { min-width: 0; overflow-wrap: anywhere; }
+.itemFieldLabel { display: none; }
+.totalsList { min-width: 0; }
+.termsBox { padding-block-start: var(--space-2); border-block-start: var(--border-width) solid var(--color-border-default); }
 .editor { min-width: 0; padding-block-start: 1rem; border-block-start: 1px solid var(--color-border-default); }
 .editorTitle { color: var(--color-brand-primary); font-size: 1.05rem; }
 .itemGrid, .adjustments { min-width: 0; }
 .itemGrid > *, .adjustments > * { min-width: 0; }
 .confirmCard { min-width: 0; }
+
+@media (max-width: 48rem) {
+  .itemRow { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .itemUnitPrice, .itemLineTotal { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+  .itemFieldLabel { display: inline; }
+}

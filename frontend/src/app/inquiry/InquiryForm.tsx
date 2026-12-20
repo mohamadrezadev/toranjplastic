@@ -6,9 +6,16 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useActionState, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Alert } from "@/components/feedback";
-import { Button, Input, Select, Textarea, type SelectProps } from "@/components/ui";
+import { Button, DirectionalData, Input, Select, Textarea, type SelectProps } from "@/components/ui";
 import { createInquiryAction, type InquiryFormState } from "./actions";
 import styles from "./Inquiry.module.css";
+
+function formatAttachmentSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
 
 type Kind = "product" | "injection" | "material" | "contact";
 
@@ -108,16 +115,23 @@ export function InquiryForm({
   const [polymerName, setPolymerName] = useState(
     kind === "material" ? (initialOption?.name ?? initialPolymerName ?? "") : "",
   );
+  const [selectedAttachment, setSelectedAttachment] = useState<{
+    name: string;
+    sizeBytes: number;
+  } | null>(null);
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
+  const attachmentInputId = `${reactId}-attachment`;
   const submittingRef = useRef(false);
 
   const filteredProducts = useMemo(() => {
     if (kind !== "product" || !categoryId) return options;
-    const matches = options.filter((item) => item.categoryId === categoryId);
-    return matches.length > 0 ? matches : options;
+    return options.filter((item) => item.categoryId === categoryId);
   }, [kind, categoryId, options]);
+  const isCategoryEmpty =
+    kind === "product" && Boolean(categoryId) && filteredProducts.length === 0;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    if (pending || submittingRef.current) {
+    if (pending || submittingRef.current || isCategoryEmpty) {
       event.preventDefault();
       return;
     }
@@ -127,6 +141,13 @@ export function InquiryForm({
   useEffect(() => {
     if (!pending) submittingRef.current = false;
   }, [pending]);
+
+  useEffect(() => {
+    const file = attachmentInputRef.current?.files?.[0];
+    if (file) {
+      setSelectedAttachment({ name: file.name, sizeBytes: file.size });
+    }
+  }, []);
 
   const primary = sectionTitles[kind];
   const selectedContextText = contextLabel ?? initialOption?.name;
@@ -174,7 +195,10 @@ export function InquiryForm({
                     const nextCat = event.currentTarget.value;
                     setCategoryId(nextCat);
                     const currentProduct = options.find((item) => item.id === productId);
-                    if (nextCat && currentProduct && currentProduct.categoryId && currentProduct.categoryId !== nextCat) {
+                    if (
+                      nextCat &&
+                      (!currentProduct || currentProduct.categoryId !== nextCat)
+                    ) {
                       setProductId("");
                     }
                   }}
@@ -191,7 +215,8 @@ export function InquiryForm({
                 label="محصول"
                 name="productId"
                 required
-                value={productId}
+                disabled={isCategoryEmpty}
+                value={isCategoryEmpty ? "" : productId}
                 onChange={(event) => {
                   const nextId = event.currentTarget.value;
                   setProductId(nextId);
@@ -199,13 +224,23 @@ export function InquiryForm({
                   if (chosen?.categoryId) setCategoryId(chosen.categoryId);
                 }}
               >
-                <option value="">انتخاب محصول</option>
+                <option value="">
+                  {isCategoryEmpty ? "— محصولی منتشر نشده —" : "انتخاب محصول"}
+                </option>
                 {filteredProducts.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.name}
                   </option>
                 ))}
               </Select>
+              {isCategoryEmpty ? (
+                <div className={styles.emptyCategoryNote}>
+                  <Alert
+                    variant="info"
+                    title="در این دسته‌بندی هنوز محصول منتشرشده‌ای وجود ندارد — لطفاً دسته‌بندی دیگری را انتخاب کنید یا در بخش «تماس عمومی» پیام بگذارید."
+                  />
+                </div>
+              ) : null}
               <Input
                 label="تعداد یا مقدار تقریبی (اختیاری)"
                 name="approximateQuantity"
@@ -261,16 +296,69 @@ export function InquiryForm({
                 placeholder="مثال: ۵٬۰۰۰ عدد"
                 maxLength={120}
               />
-              <label className={styles.attachmentField}>
-                <span className={styles.attachmentLabel}>پیوست عکس یا نقشه قطعه (اختیاری)</span>
-                <input
-                  type="file"
-                  name="attachment"
-                  accept=".jpg,.jpeg,.png,.webp,.pdf"
-                  className={styles.attachmentInput}
-                />
-                <span className={styles.attachmentHint}>فرمت‌های مجاز: JPG، PNG، WebP یا PDF — حداکثر ۱۰ مگابایت</span>
-              </label>
+              <div className={styles.attachmentField}>
+                <div className={styles.attachmentControls}>
+                  <div className={styles.attachmentCopy}>
+                    <span id={`${attachmentInputId}-label`} className={styles.attachmentLabel}>
+                      پیوست عکس یا نقشه قطعه (اختیاری)
+                    </span>
+                    <span id={`${attachmentInputId}-hint`} className={styles.attachmentHint}>
+                      فرمت‌های مجاز: JPG، PNG، WebP یا PDF — حداکثر ۱۰ مگابایت
+                    </span>
+                  </div>
+                  <div className={styles.attachmentActions}>
+                    {selectedAttachment ? (
+                      <span className={styles.fileChip}>
+                        <DirectionalData className={styles.fileChipName}>
+                          {selectedAttachment.name}
+                        </DirectionalData>
+                        <Text
+                          as="span"
+                          type="supporting"
+                          color="secondary"
+                          dir="ltr"
+                          className={styles.fileChipSize}
+                        >
+                          ({formatAttachmentSize(selectedAttachment.sizeBytes)})
+                        </Text>
+                        <button
+                          type="button"
+                          className={styles.fileRemoveButton}
+                          aria-label="حذف فایل پیوست"
+                          title="حذف فایل"
+                          onClick={() => {
+                            if (attachmentInputRef.current) {
+                              attachmentInputRef.current.value = "";
+                            }
+                            setSelectedAttachment(null);
+                          }}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ) : null}
+                    <label className={styles.attachmentPicker}>
+                      <span>{selectedAttachment ? "تغییر فایل" : "انتخاب فایل"}</span>
+                      <input
+                        ref={attachmentInputRef}
+                        id={attachmentInputId}
+                        type="file"
+                        name="attachment"
+                        accept=".jpg,.jpeg,.png,.webp,.pdf"
+                        aria-labelledby={`${attachmentInputId}-label`}
+                        aria-describedby={`${attachmentInputId}-hint`}
+                        className={styles.attachmentInput}
+                        onChange={(event) => {
+                          const file = event.currentTarget.files?.[0];
+                          setSelectedAttachment(
+                            file ? { name: file.name, sizeBytes: file.size } : null,
+                          );
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
             </>
           ) : null}
 
@@ -399,7 +487,7 @@ export function InquiryForm({
           </Alert>
         ) : null}
         <HStack gap={3} hAlign="end" className={styles.wizardActions}>
-          <Button type="submit" isLoading={pending} disabled={pending} loadingText="در حال ثبت…">
+          <Button type="submit" isLoading={pending} disabled={pending || isCategoryEmpty} loadingText="در حال ثبت…">
             ثبت درخواست
           </Button>
         </HStack>

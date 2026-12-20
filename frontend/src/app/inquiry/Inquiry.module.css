@@ -4,7 +4,7 @@
 
 .form { min-width: 0; display: grid; gap: 1rem; position: relative; }
 .section { min-width: 0; padding: clamp(1rem, 2.5vw, 1.5rem); display: grid; gap: 1rem; border: 1px solid color-mix(in srgb, var(--color-border-default) 82%, transparent); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-surface-card) 96%, transparent); box-shadow: 0 1rem 2.5rem rgb(18 40 60 / 7%); backdrop-filter: blur(12px); }
-.section legend { float: inline-start; width: 100%; max-width: 100%; padding: 0; margin-block-end: .25rem; color: var(--color-brand-primary); font-weight: var(--font-weight-bold); }
+.section legend { width: 100%; max-width: 100%; padding: 0; margin-block-end: .25rem; color: var(--color-brand-primary); font-weight: var(--font-weight-bold); }
 .legendInner { display: inline-flex; align-items: center; gap: .65rem; }
 .sectionIndex { width: 1.8rem; height: 1.8rem; flex: 0 0 auto; display: inline-grid; place-items: center; border-radius: .5rem; color: var(--color-brand-action); background: var(--color-brand-action-soft); font-family: var(--font-family-latin); font-size: .68rem; }
 .sectionDescription { color: var(--color-text-secondary); font-size: .85rem; }
@@ -51,8 +51,74 @@
 .formIntro { padding: clamp(1.15rem, 3vw, 1.75rem); }
 .wizardActions button { min-width: 10rem; min-height: 3.2rem; }
 .fieldGrid > * { min-width: 0; }
-.fieldGrid > div:has(textarea), .attachmentField { grid-column: 1 / -1; }
-.attachmentField { display: grid; gap: .45rem; padding: .9rem 1rem; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-subtle); }
-.attachmentLabel { color: var(--color-brand-primary); font-weight: var(--font-weight-medium); font-size: .9rem; }
-.attachmentInput { max-width: 100%; font-size: .85rem; }
-.attachmentHint { color: var(--color-text-secondary); font-size: .78rem; }
+.fieldGrid > div:has(textarea), .attachmentField, .emptyCategoryNote { grid-column: 1 / -1; min-width: 0; }
+.attachmentField {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+.attachmentControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.attachmentCopy { display: grid; gap: var(--space-1); min-width: 0; }
+.attachmentLabel { color: var(--color-brand-primary); font-weight: var(--font-weight-medium); font-size: var(--font-size-sm); }
+.attachmentHint { color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+.attachmentActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); max-width: 100%; min-width: 0; }
+.fileChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: var(--space-3) var(--space-1);
+  padding-block: var(--space-1);
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--color-border-default);
+  background: var(--color-surface-card);
+  font-size: var(--font-size-xs);
+}
+.fileChipName { max-width: 100%; min-width: 0; overflow-wrap: anywhere; font-weight: var(--font-weight-medium); }
+.fileChipSize { flex: 0 0 auto; white-space: nowrap; }
+.fileRemoveButton {
+  flex: 0 0 auto;
+  min-width: var(--control-min-height);
+  min-height: var(--control-min-height);
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+.fileRemoveButton:hover { color: var(--color-status-danger); background: var(--color-status-danger-surface); }
+.fileRemoveButton:focus-visible { outline: 2px solid var(--color-brand-action); outline-offset: 1px; }
+.attachmentPicker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-min-height);
+  min-height: var(--control-min-height);
+  padding-inline: var(--control-padding-inline);
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--color-border-strong);
+  background: var(--color-surface-card);
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.attachmentPicker:hover { border-color: var(--color-brand-action); background: var(--color-brand-action-soft); }
+.attachmentPicker:focus-within { box-shadow: var(--focus-ring); border-color: var(--color-brand-action); }
+.attachmentInput { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

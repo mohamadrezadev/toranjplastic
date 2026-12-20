@@ -50,6 +50,7 @@ for (const theme of themes) {
     await openThemed(page, detailPath, theme);
     await expect(page.locator("main")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.getByText("TRJ-AB23CD").first()).toBeVisible();
     for (const name of ["اطلاعات ثبت‌شده مشتری", "پیشنهاد قیمت", "گفتگو با مشتری", "تاریخچه وضعیت", "یادداشت‌های داخلی", "مسئول رسیدگی", "تغییر وضعیت", "تاریخچه تخصیص"]) {
       await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
     }
@@ -130,6 +131,24 @@ test("the quotation editor keeps focus when rows are added and removed, by keybo
   await page.keyboard.press("Enter");
   await expect(page.getByLabel(/^شرح/)).toHaveCount(before);
   await expect(page.getByRole("button", { name: "افزودن ردیف" })).toBeFocused();
+});
+
+test("sent quotation card shows long quotation number and expandable items/terms cleanly without overflow", async ({ page }) => {
+  for (const theme of themes) {
+    await signIn(page, { quotation_mode: "sent-long", inquiry_mode: "full" });
+    if ((page.viewportSize()?.width ?? 1280) >= 1200) {
+      await page.setViewportSize({ width: 1056, height: 800 });
+    }
+    await openThemed(page, detailPath, theme);
+    await expect(page.getByText("TRJ-AB23CD").first()).toBeVisible();
+    await expect(page.getByText("TP-CMXUSM1FI001G0JV83ICTNHID")).toBeVisible();
+    const summary = page.getByText("مشاهده اقلام و شرایط نسخه ارسال‌شده");
+    await expect(summary).toBeVisible();
+    await expect(page.getByText("۲۵۰٬۰۰۰ ریال")).toBeVisible();
+    await expect(page.getByText("تحویل پس از تأیید برنامه تولید")).toBeVisible();
+    await expectNoHorizontalOverflow(page, `admin sent quotation (${theme})`);
+    expect(await seriousAxeViolations(page), `admin sent quotation axe (${theme})`).toEqual([]);
+  }
 });
 
 test("an unknown inquiry shows the safe not-found screen", async ({ page }) => {

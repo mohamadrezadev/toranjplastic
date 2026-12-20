@@ -88,6 +88,8 @@ test("admin quotation editor is RTL, manual, versioned and responsive", async ({
   ]);
   await page.goto("/admin/inquiries/inquiry-1");
   await expect(page.getByText("نسخه جاری ارسال شده")).toBeVisible();
+  await expect(page.getByText("مشاهده اقلام و شرایط نسخه ارسال‌شده")).toBeVisible();
+  await expect(page.getByText("۲۵۰٬۰۰۰ ریال")).toBeVisible();
   const pdf = page.getByRole("link", { name: "دریافت PDF خصوصی" });
   await expect(pdf).toHaveAttribute(
     "href",
@@ -112,6 +114,7 @@ test("customer sees only the private sent snapshot and PDF", async ({
       page.getByRole("heading", { name: "پیشنهادهای قیمت" }),
     ).toBeVisible();
     await expect(page.getByText("TRJ-Q-0001")).toBeVisible();
+    await expect(page.getByText("۲۵۰٬۰۰۰ ریال")).toBeVisible();
     await expect(page.locator("summary").getByText("۲۶٬۹۰۰٬۰۰۰ ریال")).toBeVisible();
     await expect(page.getByText(/پنجاه درصد پیش‌پرداخت/)).toBeVisible();
     await expect(

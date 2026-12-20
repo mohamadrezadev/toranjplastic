@@ -5,8 +5,32 @@
 .card { min-width: 0; overflow: hidden; }
 .summary { padding: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; min-height: var(--control-min-height); cursor: pointer; }
 .summary:focus-visible { outline: 2px solid var(--color-brand-action); outline-offset: -2px; }
+.quotationNumber { overflow-wrap: anywhere; word-break: break-word; }
 .body { padding: 1rem; border-block-start: 1px solid var(--color-border-default); }
-.row { padding-block: .45rem; border-block-end: 1px solid var(--color-border-default); }
+.itemsTable { display: grid; gap: var(--space-2); min-width: 0; }
+.itemsHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-block-end: var(--border-width) solid var(--color-border-default);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+.itemsList { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-card);
+  border: var(--border-width) solid var(--color-border-default);
+}
+.row > * { min-width: 0; overflow-wrap: anywhere; }
+.mobileLabel { display: none; }
 .totals { min-width: 0; }
 .responseSection { padding-block-start: .75rem; border-block-start: 1px dashed var(--color-border-default); }
 .rejectDetails { border: 1px solid var(--color-border-default); border-radius: var(--radius-md); overflow: hidden; background: var(--color-surface-card); }
@@ -14,7 +38,10 @@
 .rejectSummary:focus-visible { outline: 2px solid var(--color-brand-action); outline-offset: -2px; }
 .rejectForm { padding: .75rem; }
 
-@media (max-width: 32.5rem) {
+@media (max-width: 35rem) {
   .summary { display: grid; }
-  .row { display: grid; }
+  .itemsHead { display: none; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .cellUnitPrice, .cellTotal { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+  .mobileLabel { display: inline; }
 }

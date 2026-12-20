@@ -51,10 +51,13 @@ for (const route of routes) {
       await signIn(page, route.path === detailPath ? { quotation_mode: "sent" } : {});
       await openThemed(page, route.path, theme);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      if (route.path === detailPath) {
+        await expect(page).toHaveTitle("جزئیات درخواست | ترنج پلاستیک");
+      }
       await expect(page.locator("main")).toHaveCount(1);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       await expect(page.getByRole("heading", { level: 1, name: route.heading, exact: true })).toBeVisible();
-      await expect(nav(page).getByRole("link")).toHaveCount(3);
+      await expect(nav(page).getByRole("link")).toHaveCount(4);
       await expect(nav(page).getByRole("link", { name: route.current, exact: true })).toHaveAttribute("aria-current", "page");
       await expect(page.getByRole("button", { name: "خروج امن" })).toHaveCount(1);
       await expectNoHorizontalOverflow(page, `${route.path} (${theme})`);
@@ -170,6 +173,7 @@ for (const theme of themes) {
     const block = page.getByRole("region", { name: "پیشنهادهای قیمت" });
     await expect(block.getByText(/نسخه/).first()).toBeVisible();
     await expect(block.getByText(/اعتبار تا/)).toBeVisible();
+    await expect(block.getByText("۲۵۰٬۰۰۰ ریال")).toBeVisible();
     await expect(block.getByText("مبلغ نهایی")).toBeVisible();
     await expect(block.getByRole("link", { name: "دریافت PDF خصوصی این نسخه" })).toHaveAttribute("href", /\/inquiries\/inquiry-1\/quotations\/quotation-1\/pdf/);
     await expect(block.getByText(/سبد خرید|پرداخت آنلاین|موجودی زنده/)).toHaveCount(0);
@@ -262,7 +266,7 @@ test("a missing or foreign request shows one ownership-safe not-found inside the
   // The status is not asserted: the shell streams, so the response may already be committed as 200 (see OD-7).
   await page.goto("/account/inquiries/someone-elses-request");
   await expect(page.getByRole("heading", { level: 1, name: "درخواست موردنظر پیدا نشد", exact: true })).toBeVisible();
-  await expect(nav(page).getByRole("link")).toHaveCount(3);
+  await expect(nav(page).getByRole("link")).toHaveCount(4);
   const robots = await page.locator('meta[name="robots"]').evaluateAll((nodes) => nodes.map((node) => (node as HTMLMetaElement).content));
   expect(robots.length).toBeGreaterThan(0);
   for (const content of robots) expect(content).toMatch(/noindex/);
@@ -278,7 +282,7 @@ test("an unavailable inquiry service shows a bounded error inside the shell with
   await expect(alert).toContainText("اطلاعات این بخش اکنون در دسترس نیست");
   await expect(alert).not.toContainText(/503|127\.0\.0\.1|stack|postgres/i);
   await expect(page.getByRole("heading", { level: 1, name: "اطلاعات این بخش اکنون در دسترس نیست", exact: true })).toHaveCount(1);
-  await expect(nav(page).getByRole("link")).toHaveCount(3);
+  await expect(nav(page).getByRole("link")).toHaveCount(4);
   const robots = await page.locator('meta[name="robots"]').evaluateAll((nodes) => nodes.map((node) => (node as HTMLMetaElement).content));
   expect(robots.length).toBeGreaterThan(0);
   for (const content of robots) expect(content).toMatch(/noindex/);
@@ -287,6 +291,23 @@ test("an unavailable inquiry service shows a bounded error inside the shell with
   await expect(retry).toBeFocused();
   expect(await seriousAxeViolations(page)).toEqual([]);
   await expectNoHorizontalOverflow(page, "portal error");
+});
+
+test("request detail shows complete submitted fields and long quotation numbers cleanly without overflow", async ({ page }) => {
+  for (const theme of themes) {
+    await signIn(page, { inquiry_mode: "full", quotation_mode: "sent-long" });
+    await openThemed(page, detailPath, theme);
+    await expect(page).toHaveTitle("جزئیات درخواست | ترنج پلاستیک");
+    const submitted = page.getByRole("region", { name: "اطلاعات ثبت‌شده" });
+    for (const text of ["واحد", "عدد", "رنگ", "شفاف", "کاربرد", "فروشگاه / عمده", "مشخصات", "کارتن مادر استاندارد", "قالب آماده دارم", "استعلام قیمت", "نو"]) {
+      await expect(submitted.getByText(text, { exact: true }).first()).toBeVisible();
+    }
+    const block = page.getByRole("region", { name: "پیشنهادهای قیمت" });
+    await expect(block.getByText("TP-CMXUSM1FI001G0JV83ICTNHID")).toBeVisible();
+    await expect(block.getByText("۲۵۰٬۰۰۰ ریال")).toBeVisible();
+    expect(await seriousAxeViolations(page)).toEqual([]);
+    await expectNoHorizontalOverflow(page, `full detail + long quotation (${theme})`);
+  }
 });
 
 test("a visitor without a session is redirected to sign-in without any private shell content", async ({ page }) => {

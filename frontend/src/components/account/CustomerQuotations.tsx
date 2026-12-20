@@ -5,7 +5,7 @@ import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Alert } from "@/components/feedback";
-import { Button, StatusBadge, Textarea, type StatusBadgeTone } from "@/components/ui";
+import { Button, DirectionalData, StatusBadge, Textarea, type StatusBadgeTone } from "@/components/ui";
 import {
   customerQuotationPdfUrl,
   type CustomerQuotation,
@@ -84,25 +84,41 @@ export function CustomerQuotations({
                   <details open={quotation.status === "SENT" || quotation.status === "ACCEPTED"}>
                     <summary className={styles.summary}>
                       <HStack as="span" gap={2} vAlign="center" wrap="wrap">
-                        <Text as="span" color="inherit">
-                          <Text as="span" weight="bold" color="inherit">{quotation.quotationNumber}</Text> · نسخه{" "}
+                        <Text as="span" color="inherit" className={styles.quotationNumber}>
+                          <Text as="span" weight="bold" color="inherit"><DirectionalData>{quotation.quotationNumber}</DirectionalData></Text> · نسخه{" "}
                           {quotation.version.toLocaleString("fa-IR")}
                         </Text>
                         <StatusBadge label={statusText(quotation.status)} tone={statusTone(quotation.status)} />
                       </HStack>
-                      <Text as="span" weight="bold" color="inherit" dir="ltr">{money(quotation.totalRials)}</Text>
+                      <Text as="span" weight="bold" color="inherit" hasTabularNumbers dir="ltr">{money(quotation.totalRials)}</Text>
                     </summary>
                     <VStack gap={3} className={styles.body}>
                       <Text as="p" type="supporting" color="secondary">
                         اعتبار تا {formatQuotationDate(quotation.validUntil)}
                       </Text>
-                      <VStack gap={1}>
-                        {quotation.items.map((item) => (
-                          <HStack key={item.id} gap={3} hAlign="between" wrap="wrap" className={styles.row}>
-                            <Text as="span">{item.description} — {item.quantity} {item.unit}</Text>
-                            <Text as="span" weight="bold" dir="ltr">{money(item.lineTotalRials)}</Text>
-                          </HStack>
-                        ))}
+                      <VStack gap={1} className={styles.itemsTable}>
+                        <div className={styles.itemsHead} aria-hidden="true">
+                          <span>شرح قلم</span>
+                          <span>مقدار</span>
+                          <span>بهای واحد</span>
+                          <span>مبلغ کل</span>
+                        </div>
+                        <ul className={styles.itemsList} aria-label={`اقلام نسخه ${quotation.version.toLocaleString("fa-IR")}`}>
+                          {quotation.items.map((item) => (
+                            <li key={item.id} className={styles.row}>
+                              <Text as="span" weight="medium" color="inherit">{item.description}</Text>
+                              <Text as="span" color="secondary">{item.quantity} {item.unit}</Text>
+                              <Text as="span" color="secondary" className={styles.cellUnitPrice}>
+                                <Text as="span" type="supporting" color="secondary" className={styles.mobileLabel}>بهای واحد: </Text>
+                                <Text as="span" hasTabularNumbers dir="ltr">{money(item.unitPriceRials)}</Text>
+                              </Text>
+                              <Text as="span" weight="bold" color="inherit" className={styles.cellTotal}>
+                                <Text as="span" type="supporting" color="secondary" className={styles.mobileLabel}>مبلغ کل: </Text>
+                                <Text as="span" weight="bold" hasTabularNumbers dir="ltr">{money(item.lineTotalRials)}</Text>
+                              </Text>
+                            </li>
+                          ))}
+                        </ul>
                       </VStack>
                       <MetadataList className={styles.totals}>
                         <MetadataListItem label="جمع اقلام"><span dir="ltr">{money(quotation.subtotalRials)}</span></MetadataListItem>

@@ -26,7 +26,7 @@ import AccountPage from "./page";
 import AccountError from "./error";
 import AccountNotFound from "./not-found";
 import InquiryListPage from "./inquiries/page";
-import InquiryDetailPage from "./inquiries/[id]/page";
+import InquiryDetailPage, { metadata as inquiryDetailMetadata } from "./inquiries/[id]/page";
 
 function PersianAstryx({ children }: { children: ReactNode }) {
   return <InternationalizationProvider locale="fa-IR" dir="rtl" overrides={astryxPersianOverrides}>{children}</InternationalizationProvider>;
@@ -101,14 +101,42 @@ describe("owned request list", () => {
 });
 
 describe("request detail", () => {
-  it("shows the header, submitted data, a chronological conversation, the composer and the status history", async () => {
-    vi.mocked(getInquiry).mockResolvedValue(detail());
+  it("exports private noindex metadata with dedicated title", () => {
+    expect(inquiryDetailMetadata).toEqual({
+      title: "جزئیات درخواست",
+      robots: { index: false, follow: false },
+    });
+  });
+
+  it("shows the header, submitted data including all optional fields, a chronological conversation, the composer and the status history", async () => {
+    vi.mocked(getInquiry).mockResolvedValue(
+      detail({
+        quantityUnit: "عدد",
+        color: "شفاف",
+        application: "فروشگاه / عمده",
+        specifications: "کارتن مادر استاندارد",
+        moldStatus: "قالب آماده دارم",
+        materialRequestKind: "PRICE_QUOTE",
+        materialCondition: "NEW",
+      }),
+    );
     const { container } = renderPage(await InquiryDetailPage({ params: Promise.resolve({ id: "inquiry-1" }), searchParams: Promise.resolve({ success: "message" }) }));
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1, name: "سبد صنعتی نمونه" })).toBeInTheDocument();
     expect(screen.getByRole("status", { name: "موفق" })).toHaveTextContent("پیام شما برای کارشناس ثبت شد.");
     const data = screen.getByRole("region", { name: "اطلاعات ثبت‌شده" });
     expect(within(data).getByText("مقدار تقریبی")).toBeInTheDocument();
+    expect(within(data).getByText("واحد")).toBeInTheDocument();
+    expect(within(data).getByText("عدد")).toBeInTheDocument();
+    expect(within(data).getByText("رنگ")).toBeInTheDocument();
+    expect(within(data).getByText("شفاف")).toBeInTheDocument();
+    expect(within(data).getByText("کاربرد")).toBeInTheDocument();
+    expect(within(data).getByText("فروشگاه / عمده")).toBeInTheDocument();
+    expect(within(data).getByText("مشخصات")).toBeInTheDocument();
+    expect(within(data).getByText("کارتن مادر استاندارد")).toBeInTheDocument();
+    expect(within(data).getByText("قالب آماده دارم")).toBeInTheDocument();
+    expect(within(data).getByText("استعلام قیمت")).toBeInTheDocument();
+    expect(within(data).getByText("نو")).toBeInTheDocument();
     expect(within(data).getByText("تهران")).toBeInTheDocument();
     const conversation = screen.getByRole("region", { name: "گفتگو با کارشناس" });
     const messages = within(conversation).getAllByRole("article");

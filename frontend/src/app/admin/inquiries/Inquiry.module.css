@@ -3,7 +3,7 @@
 .filterActions > * { min-width: 0; }
 .desktopTable { min-width: 0; }
 .mobileCards { margin: 0; padding: 0; list-style: none; display: none; gap: .75rem; }
-.detailGrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(18rem, .75fr); gap: 1rem; align-items: start; }
+.detailGrid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(15.5rem, .75fr); gap: 1rem; align-items: start; }
 .detailGrid > * { min-width: 0; }
 .message { max-width: min(88%, 42rem); min-width: 0; }
 .message[data-sender="STAFF"] { margin-inline-start: auto; }

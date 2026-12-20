@@ -120,4 +120,59 @@ describe("InquiryForm (categorized single-page smart forms)", () => {
     expect(screen.getByRole("button", { name: "ثبت درخواست" })).toBeEnabled();
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("shows neutral guidance without fallback when a product category has zero published products", async () => {
+    const user = userEvent.setup();
+    renderForm(
+      <InquiryForm
+        kind="product"
+        categories={[
+          { id: "cat-1", name: "سبد صنعتی", slug: "crates" },
+          { id: "cat-empty", name: "دسته خالی", slug: "empty-cat" },
+        ]}
+        options={[
+          { id: "p-1", name: "سبد ۶۰ لیتری", categoryId: "cat-1" },
+        ]}
+        selectedId="p-1"
+        selectedCategoryId="cat-1"
+      />,
+    );
+
+    const categorySelect = screen.getByRole("combobox", { name: "دسته‌بندی محصول (اختیاری)" });
+    await user.selectOptions(categorySelect, "cat-empty");
+
+    const productSelect = screen.getByRole("combobox", { name: "محصول" });
+    expect(productSelect).toBeDisabled();
+    expect(productSelect).toHaveValue("");
+    expect(within(productSelect).getAllByRole("option")).toHaveLength(1);
+    expect(within(productSelect).getByRole("option")).toHaveTextContent("— محصولی منتشر نشده —");
+    expect(screen.queryByRole("option", { name: "سبد ۶۰ لیتری" })).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/در این دسته‌بندی هنوز محصول منتشرشده‌ای وجود ندارد/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "ثبت درخواست" })).toBeDisabled();
+  });
+
+  it("previews attachment filename and size and clears the file input on × click", async () => {
+    const user = userEvent.setup();
+    const { container } = renderForm(
+      <InquiryForm kind="injection" options={[{ id: "srv-1", name: "تزریق سنگین" }]} />,
+    );
+
+    const fileInput = container.querySelector('input[type="file"][name="attachment"]') as HTMLInputElement;
+    expect(fileInput).not.toBeNull();
+    const sampleFile = new File(["pdf-bytes".repeat(500)], "mold-sample.pdf", { type: "application/pdf" });
+    await user.upload(fileInput, sampleFile);
+
+    expect(screen.getByText("mold-sample.pdf")).toBeInTheDocument();
+    expect(screen.getByText(/KB\)/)).toBeInTheDocument();
+    expect(fileInput.files).toHaveLength(1);
+
+    const removeBtn = screen.getByRole("button", { name: "حذف فایل پیوست" });
+    await user.click(removeBtn);
+
+    expect(screen.queryByText("mold-sample.pdf")).not.toBeInTheDocument();
+    expect(fileInput.value).toBe("");
+    expect(fileInput.files).toHaveLength(0);
+  });
 });

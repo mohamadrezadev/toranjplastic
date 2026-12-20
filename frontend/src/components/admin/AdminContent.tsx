@@ -194,7 +194,7 @@ export function AdminFieldset({ legend, children }: { legend: ReactNode; childre
 }
 
 /** Page header for screens made of several cards (no wrapping card): eyebrow, the one h1, a lead and an end slot. */
-export function AdminHeader({ eyebrow, title, lead, badge, actions }: { eyebrow?: string; title: string; lead?: string; badge?: ReactNode; actions?: ReactNode }) {
+export function AdminHeader({ eyebrow, title, lead, badge, actions }: { eyebrow?: ReactNode; title: string; lead?: string; badge?: ReactNode; actions?: ReactNode }) {
   return (
     <HStack as="header" gap={3} hAlign="between" vAlign="end" wrap="wrap" className={styles.pageHeader}>
       <VStack gap={1} hAlign="start" className={styles.headerCopy}>

@@ -104,3 +104,36 @@ test("authenticated customer can submit and view a private single-page product i
     await page.screenshot({ path: testInfo.outputPath(`inquiry-detail-${theme}.png`), fullPage: true });
   }
 });
+
+test("injection inquiry attachment previews filename/size, clears on ×, and keeps >=44px mobile touch targets", async ({ page }, testInfo) => {
+  await page.context().addCookies([
+    { name: "toranj_session", value: "customer-presentation", domain: "127.0.0.1", path: "/", httpOnly: true, sameSite: "Lax" },
+    { name: "toranj_csrf", value: "fixture-csrf", domain: "127.0.0.1", path: "/", sameSite: "Lax" },
+  ]);
+  for (const theme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto("/inquiry/injection");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(page.locator('div[data-astryx-theme="neutral"]')).toHaveAttribute("data-theme", theme);
+    const fileInput = page.locator('input[type="file"][name="attachment"]');
+    await fileInput.setInputFiles({
+      name: "mold-sample-drawing.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4\n% sample attachment\n%%EOF\n"),
+    });
+    await expect(page.getByText("mold-sample-drawing.pdf")).toBeVisible();
+    await expect(page.getByText("(1 KB)")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+    if (testInfo.project.name === "mobile-360" || testInfo.project.name === "mobile-390") {
+      const removeBox = (await page.getByRole("button", { name: "حذف فایل پیوست" }).boundingBox())!;
+      expect(removeBox.width).toBeGreaterThanOrEqual(44);
+      expect(removeBox.height).toBeGreaterThanOrEqual(44);
+      const pickerBox = (await page.locator('label:has(input[name="attachment"])').boundingBox())!;
+      expect(pickerBox.width).toBeGreaterThanOrEqual(44);
+      expect(pickerBox.height).toBeGreaterThanOrEqual(44);
+    }
+    await page.getByRole("button", { name: "حذف فایل پیوست" }).click();
+    await expect(page.getByText("mold-sample-drawing.pdf")).toHaveCount(0);
+    expect(await fileInput.evaluate((el) => (el as HTMLInputElement).files?.length ?? 0)).toBe(0);
+  }
+});

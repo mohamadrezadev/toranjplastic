@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -7,7 +8,14 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { CustomerSubmitButton } from "@/components/account/CustomerSubmitButton";
 import { CustomerQuotations } from "@/components/account/CustomerQuotations";
-import { formatInquiryDate, inquiryStatusLabel, inquiryStatusTone, inquiryTypeLabel } from "@/components/account/inquiry-labels";
+import {
+  formatInquiryDate,
+  inquiryStatusLabel,
+  inquiryStatusTone,
+  inquiryTypeLabel,
+  materialConditionLabel,
+  materialRequestKindLabel,
+} from "@/components/account/inquiry-labels";
 import { Alert } from "@/components/feedback";
 import { Button, DirectionalData, StatusBadge, Textarea } from "@/components/ui";
 import { getInquiry, InquiryApiError } from "@/lib/inquiries";
@@ -21,6 +29,10 @@ import styles from "@/components/account/PortalPage.module.css";
 
 const terminalStatuses = new Set(["COMPLETED", "REJECTED", "CANCELLED"]);
 
+export const metadata: Metadata = {
+  title: "جزئیات درخواست",
+  robots: { index: false, follow: false },
+};
 export const instant = false;
 
 /*
@@ -56,14 +68,40 @@ export default async function InquiryDetailPage({
     searchParams,
     listCustomerQuotations(id),
   ]);
+  const hasDistinctPartDescription =
+    Boolean(item.partDescription) && item.partDescription !== item.description;
   const fields = [
-    ["شرح", item.description ?? item.partDescription],
+    ...(hasDistinctPartDescription
+      ? [
+          ["شرح قطعه", item.partDescription],
+          ["توضیحات تکمیلی", item.description],
+        ]
+      : [["شرح", item.description ?? item.partDescription]]),
     ["مقدار تقریبی", item.approximateQuantity],
+    ["واحد", item.quantityUnit],
+    ["رنگ", item.color],
     ["شهر تحویل", item.deliveryCity],
     ["زمان موردنیاز", item.requestedTiming],
     ["ماده/پلیمر", item.polymerName ?? item.materialName],
+    [
+      "نوع درخواست ماده",
+      item.materialRequestKind
+        ? (materialRequestKindLabel[item.materialRequestKind] ??
+          item.materialRequestKind)
+        : null,
+    ],
+    [
+      "نوع ماده",
+      item.materialCondition
+        ? (materialConditionLabel[item.materialCondition] ??
+          item.materialCondition)
+        : null,
+    ],
     ["گرید", item.grade],
     ["برند", item.brand],
+    ["وضعیت قالب", item.moldStatus],
+    ["کاربرد", item.application],
+    ["مشخصات", item.specifications],
   ].filter((entry): entry is [string, string] => Boolean(entry[1]));
   const messageAction = addCustomerInquiryMessageAction.bind(null, item.id);
   const canMessage = !terminalStatuses.has(item.status);

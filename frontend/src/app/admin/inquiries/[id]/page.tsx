@@ -7,9 +7,9 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { notFound } from "next/navigation";
 import { AdminHeader, AdminSection, AdminTimeline } from "@/components/admin/AdminContent";
 import { AdminSubmitButton } from "@/components/admin/AdminSubmitButton";
-import { inquiryStatusTone } from "@/components/account/inquiry-labels";
+import { inquiryStatusTone, materialConditionLabel, materialRequestKindLabel } from "@/components/account/inquiry-labels";
 import { Alert, EmptyState } from "@/components/feedback";
-import { Button, Checkbox, Select, StatusBadge, Textarea } from "@/components/ui";
+import { Button, Checkbox, DirectionalData, Select, StatusBadge, Textarea } from "@/components/ui";
 import {
   addCustomerVisibleMessageAction,
   addInquiryNoteAction,
@@ -92,16 +92,38 @@ export default async function AdminInquiryDetailPage({
     searchParams,
     listAdminQuotations(id),
   ]);
+  const hasDistinctPartDescription =
+    Boolean(item.partDescription) && item.partDescription !== item.description;
   const fields = [
-    ["شرح", item.description ?? item.partDescription],
+    ...(hasDistinctPartDescription
+      ? [
+          ["شرح قطعه", item.partDescription],
+          ["توضیحات تکمیلی", item.description],
+        ]
+      : [["شرح", item.description ?? item.partDescription]]),
     ["مقدار تقریبی", item.approximateQuantity],
     ["واحد", item.quantityUnit],
+    ["رنگ", item.color],
     ["شهر تحویل", item.deliveryCity],
     ["زمان موردنیاز", item.requestedTiming],
     ["ماده/پلیمر", item.polymerName ?? item.materialName],
+    [
+      "نوع درخواست ماده",
+      item.materialRequestKind
+        ? (materialRequestKindLabel[item.materialRequestKind] ??
+          item.materialRequestKind)
+        : null,
+    ],
+    [
+      "نوع ماده",
+      item.materialCondition
+        ? (materialConditionLabel[item.materialCondition] ??
+          item.materialCondition)
+        : null,
+    ],
     ["گرید", item.grade],
     ["برند", item.brand],
-    ["رنگ", item.color],
+    ["وضعیت قالب", item.moldStatus],
     ["کاربرد", item.application],
     ["مشخصات", item.specifications],
   ].filter((entry): entry is [string, string] => Boolean(entry[1]));
@@ -123,7 +145,16 @@ export default async function AdminInquiryDetailPage({
       {state.success ? <Alert variant="success" title={successes[state.success] ?? "عملیات انجام شد."} /> : null}
 
       <AdminHeader
-        eyebrow={`${inquiryTypeLabels[item.type]} / نسخه ${item.version.toLocaleString("fa-IR")}`}
+        eyebrow={
+          <>
+            {inquiryTypeLabels[item.type]} / نسخه {item.version.toLocaleString("fa-IR")}
+            {item.trackingCode ? (
+              <>
+                {" · "}کد پیگیری: <DirectionalData>{item.trackingCode}</DirectionalData>
+              </>
+            ) : null}
+          </>
+        }
         title={item.catalogItemName ?? "درخواست مشتری"}
         lead={`ثبت‌شده توسط ${item.ownerSummary.displayName} در ${formatDate(item.createdAt)}`}
         badge={<StatusBadge label={inquiryStatusLabels[item.status]} tone={inquiryStatusTone(item.status)} />}

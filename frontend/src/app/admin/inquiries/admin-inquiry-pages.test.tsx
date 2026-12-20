@@ -121,6 +121,7 @@ describe("admin inquiry detail (task 8.4)", () => {
   it("separates submitted data from staff-only operations and carries the version in every mutation", async () => {
     const { container } = await open();
     expect(screen.getByRole("heading", { level: 1, name: "سبد صنعتی نمونه" })).toBeInTheDocument();
+    expect(screen.getByText("TRJ-AB23CD")).toBeInTheDocument();
     for (const name of ["اطلاعات ثبت‌شده مشتری", "پیشنهاد قیمت", "گفتگو با مشتری", "تاریخچه وضعیت", "یادداشت‌های داخلی", "مسئول رسیدگی", "تغییر وضعیت", "تاریخچه تخصیص"]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }

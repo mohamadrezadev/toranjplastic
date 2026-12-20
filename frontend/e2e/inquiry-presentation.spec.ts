@@ -140,6 +140,22 @@ test("the single-page product form can be completed and submitted with the keybo
   await expect(page.getByText("TRJ-AB23CD").first()).toBeVisible();
 });
 
+test("selecting an empty product category shows neutral guidance without falling back to all products", async ({ page }) => {
+  await signInCustomer(page);
+  for (const theme of themes) {
+    await openThemed(page, "/inquiry/product", theme);
+    await page.getByLabel("دسته‌بندی محصول (اختیاری)").selectOption("category-empty");
+    const productSelect = page.getByLabel("محصول *", { exact: true });
+    await expect(productSelect).toBeDisabled();
+    await expect(productSelect).toHaveValue("");
+    await expect(productSelect.locator("option")).toHaveText(["— محصولی منتشر نشده —"]);
+    await expect(page.getByText(/در این دسته‌بندی هنوز محصول منتشرشده‌ای وجود ندارد/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "ثبت درخواست" })).toBeDisabled();
+    await expectNoHorizontalOverflow(page, `/inquiry/product empty category (${theme})`);
+    expect(await seriousAxeViolations(page), `/inquiry/product empty category axe (${theme})`).toEqual([]);
+  }
+});
+
 test("a submission in progress disables the action and is sent once", async ({ page }) => {
   test.setTimeout(60_000);
   await signInCustomer(page);
