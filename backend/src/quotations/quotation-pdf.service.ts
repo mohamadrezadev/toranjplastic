@@ -172,6 +172,58 @@ const MATERIAL_KIND_LABELS: Record<string, string> = {
   AVAILABILITY_REVIEW: 'بررسی موجودی',
 };
 
+const HAS_ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const LTR_RUN_RE =
+  /[A-Za-z0-9\u06F0-\u06F9\u0660-\u0669]+(?:[._:/+\-\u066C, ]*[A-Za-z0-9\u06F0-\u06F9\u0660-\u0669]+)*/g;
+const MIRROR_CHARS: Record<string, string> = {
+  '(': ')',
+  ')': '(',
+  '[': ']',
+  ']': '[',
+  '{': '}',
+  '}': '{',
+  '«': '»',
+  '»': '«',
+};
+
+/**
+ * pdfkit + fontkit reverses any line containing Arabic/Persian characters
+ * as a single RTL run when `features` is provided (preventing word-order
+ * reversal). Pre-reversing embedded LTR/numeric runs and mirroring brackets
+ * restores correct BiDi visual order while preserving glyph shaping.
+ */
+function rtlText(text: string): string {
+  if (!HAS_ARABIC_RE.test(text)) return text;
+  const mirrored = text.replace(/[()[\]{}«»]/g, (ch) => MIRROR_CHARS[ch] ?? ch);
+  return mirrored.replace(LTR_RUN_RE, (run) => [...run].reverse().join(''));
+}
+
+const PDF_TEXT_FEATURES: PDFKit.Mixins.TextOptions['features'] = [];
+
+function drawText(
+  doc: PDFKit.PDFDocument,
+  text: string,
+  x: number,
+  y: number,
+  options: PDFKit.Mixins.TextOptions = {},
+): PDFKit.PDFDocument {
+  return doc.text(rtlText(text), x, y, {
+    features: PDF_TEXT_FEATURES,
+    ...options,
+  });
+}
+
+function measureTextHeight(
+  doc: PDFKit.PDFDocument,
+  text: string,
+  options: PDFKit.Mixins.TextOptions = {},
+): number {
+  return doc.heightOfString(rtlText(text), {
+    features: PDF_TEXT_FEATURES,
+    ...options,
+  });
+}
+
 const rial = (value: bigint): string =>
   `${value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '٬')} ریال`;
 
@@ -294,29 +346,20 @@ export class QuotationPdfService {
       const logoX = PAGE_W - M - logoSize;
       drawToranjLogo(doc, logoX, y, logoSize);
 
-      const brandTextX = M + 228;
+      const brandTextX = M + 242;
       const brandTextW = logoX - brandTextX - 12;
-      doc
-        .font('Vazir-Bold')
-        .fontSize(15)
-        .fillColor(COLORS.brand)
-        .text(SELLER.name, brandTextX, y + 1, { width: brandTextW, align: 'right' });
-      doc
-        .font('Vazir')
-        .fontSize(7.5)
-        .fillColor(COLORS.muted)
-        .text(SELLER.sub, brandTextX, y + 23, { width: brandTextW, align: 'right' });
-      doc
-        .font('Vazir')
-        .fontSize(7.5)
-        .fillColor('#7c8787')
-        .text('TORANJ PLASTIC · toranjplastic.ir', brandTextX, y + 36, {
-          width: brandTextW,
-          align: 'right',
-        });
+      doc.font('Vazir-Bold').fontSize(15).fillColor(COLORS.brand);
+      drawText(doc, SELLER.name, brandTextX, y + 1, { width: brandTextW, align: 'right' });
+      doc.font('Vazir').fontSize(7.5).fillColor(COLORS.muted);
+      drawText(doc, SELLER.sub, brandTextX, y + 23, { width: brandTextW, align: 'right' });
+      doc.font('Vazir').fontSize(7.5).fillColor('#7c8787');
+      drawText(doc, 'TORANJ PLASTIC · toranjplastic.ir', brandTextX, y + 36, {
+        width: brandTextW,
+        align: 'right',
+      });
 
       // Meta Card (left side)
-      const metaW = 216;
+      const metaW = 230;
       const metaH = 82;
       doc
         .roundedRect(M, y - 2, metaW, metaH, 8)
@@ -326,19 +369,13 @@ export class QuotationPdfService {
       doc
         .roundedRect(M + 10, y + 7, 74, 15, 7)
         .fill(COLORS.brand);
-      doc
-        .font('Vazir-Bold')
-        .fontSize(6.8)
-        .fillColor(COLORS.white)
-        .text(typeMeta.badge, M + 10, y + 10.5, { width: 74, align: 'center' });
-      doc
-        .font('Vazir-Bold')
-        .fontSize(9)
-        .fillColor(COLORS.brand)
-        .text('پیش‌فاکتور / پیشنهاد قیمت', M + 88, y + 8, {
-          width: metaW - 98,
-          align: 'right',
-        });
+      doc.font('Vazir-Bold').fontSize(6.8).fillColor(COLORS.white);
+      drawText(doc, typeMeta.badge, M + 10, y + 10.5, { width: 74, align: 'center' });
+      doc.font('Vazir-Bold').fontSize(9).fillColor(COLORS.brand);
+      drawText(doc, 'پیش‌فاکتور / پیشنهاد قیمت', M + 88, y + 8, {
+        width: metaW - 98,
+        align: 'right',
+      });
       doc
         .moveTo(M + 10, y + 27)
         .lineTo(M + metaW - 10, y + 27)
@@ -356,16 +393,16 @@ export class QuotationPdfService {
       ];
       let my = y + 32;
       for (const [k, v] of metaRows) {
-        doc
-          .font('Vazir-Bold')
-          .fontSize(7.6)
-          .fillColor(COLORS.ink)
-          .text(v, M + 10, my, { width: 122, align: 'left' });
-        doc
-          .font('Vazir')
-          .fontSize(7.6)
-          .fillColor(COLORS.muted)
-          .text(k, M + 132, my, { width: metaW - 142, align: 'right' });
+        const valFontSize = v.length > 22 ? 6.5 : 7.6;
+        doc.font('Vazir-Bold').fontSize(valFontSize).fillColor(COLORS.ink);
+        drawText(doc, v, M + 10, my + (7.6 - valFontSize) * 0.5, {
+          width: 146,
+          align: 'left',
+          lineBreak: false,
+          ellipsis: true,
+        });
+        doc.font('Vazir').fontSize(7.6).fillColor(COLORS.muted);
+        drawText(doc, k, M + 156, my, { width: metaW - 166, align: 'right' });
         my += 12;
       }
 
@@ -408,29 +445,17 @@ export class QuotationPdfService {
           .lineWidth(0.5)
           .strokeColor(COLORS.lineSoft)
           .stroke();
-        doc
-          .font('Vazir')
-          .fontSize(6.8)
-          .fillColor(COLORS.muted)
-          .text(sub, x + 9, y + 5.5, { width: 110, align: 'left' });
-        doc
-          .font('Vazir-Bold')
-          .fontSize(8)
-          .fillColor(COLORS.brand)
-          .text(title, x + 120, y + 5, { width: partyW - 129, align: 'right' });
+        doc.font('Vazir').fontSize(6.8).fillColor(COLORS.muted);
+        drawText(doc, sub, x + 9, y + 5.5, { width: 110, align: 'left' });
+        doc.font('Vazir-Bold').fontSize(8).fillColor(COLORS.brand);
+        drawText(doc, title, x + 120, y + 5, { width: partyW - 129, align: 'right' });
 
         let ry = y + 26;
         for (const [label, value] of rows) {
-          doc
-            .font('Vazir')
-            .fontSize(7.2)
-            .fillColor(COLORS.muted)
-            .text(label, x + partyW - 64, ry, { width: 55, align: 'right' });
-          doc
-            .font('Vazir-Bold')
-            .fontSize(7.2)
-            .fillColor(COLORS.ink)
-            .text(value, x + 9, ry, { width: partyW - 76, align: 'right', lineGap: 1 });
+          doc.font('Vazir').fontSize(7.2).fillColor(COLORS.muted);
+          drawText(doc, label, x + partyW - 64, ry, { width: 55, align: 'right' });
+          doc.font('Vazir-Bold').fontSize(7.2).fillColor(COLORS.ink);
+          drawText(doc, value, x + 9, ry, { width: partyW - 76, align: 'right', lineGap: 1 });
           ry += label === 'نشانی:' ? 22 : 13;
         }
       };
@@ -464,30 +489,18 @@ export class QuotationPdfService {
           .roundedRect(M, y, CW, specsH, 6)
           .fillAndStroke(COLORS.paperWarm, COLORS.line);
         doc.rect(PAGE_W - M - 4, y, 4, specsH).fill(COLORS.brand);
-        doc
-          .font('Vazir')
-          .fontSize(6.6)
-          .fillColor(COLORS.muted)
-          .text(typeMeta.tag, M + 10, y + 6.5, { width: 130, align: 'left' });
-        doc
-          .font('Vazir-Bold')
-          .fontSize(7.8)
-          .fillColor(COLORS.brand)
-          .text(typeMeta.specsTitle, M + 140, y + 6, { width: CW - 154, align: 'right' });
+        doc.font('Vazir').fontSize(6.6).fillColor(COLORS.muted);
+        drawText(doc, typeMeta.tag, M + 10, y + 6.5, { width: 130, align: 'left' });
+        doc.font('Vazir-Bold').fontSize(7.8).fillColor(COLORS.brand);
+        drawText(doc, typeMeta.specsTitle, M + 140, y + 6, { width: CW - 154, align: 'right' });
 
         const colW = (CW - 24) / Math.max(specs.length, 1);
         specs.forEach(([k, v], idx) => {
           const sx = PAGE_W - M - 14 - (idx + 1) * colW;
-          doc
-            .font('Vazir')
-            .fontSize(6.6)
-            .fillColor(COLORS.muted)
-            .text(k, sx, y + 20, { width: colW - 6, align: 'right' });
-          doc
-            .font('Vazir-Bold')
-            .fontSize(7.6)
-            .fillColor(COLORS.ink)
-            .text(v, sx, y + 29, { width: colW - 6, align: 'right', ellipsis: true });
+          doc.font('Vazir').fontSize(6.6).fillColor(COLORS.muted);
+          drawText(doc, k, sx, y + 20, { width: colW - 6, align: 'right' });
+          doc.font('Vazir-Bold').fontSize(7.6).fillColor(COLORS.ink);
+          drawText(doc, v, sx, y + 29, { width: colW - 6, align: 'right', ellipsis: true });
         });
         y += specsH + 12;
       } else {
@@ -495,14 +508,11 @@ export class QuotationPdfService {
       }
 
       // Items table section title
-      doc
-        .font('Vazir-Bold')
-        .fontSize(8.8)
-        .fillColor(COLORS.brand)
-        .text('شرح اقلام و محاسبات مالی (مبالغ به ریال)', M, y, {
-          width: CW,
-          align: 'right',
-        });
+      doc.font('Vazir-Bold').fontSize(8.8).fillColor(COLORS.brand);
+      drawText(doc, 'شرح اقلام و محاسبات مالی (مبالغ به ریال)', M, y, {
+        width: CW,
+        align: 'right',
+      });
       y += 16;
 
       // Table column layout (LTR x coordinates, ordered visually RTL)
@@ -518,21 +528,21 @@ export class QuotationPdfService {
       const drawTableHeader = (topY: number) => {
         doc.rect(M, topY, CW, 24).fill(COLORS.brand);
         doc.font('Vazir-Bold').fontSize(7.6).fillColor(COLORS.white);
-        doc.text('مبلغ کل (ریال)', cols.lineTotal.x + 6, topY + 7, {
+        drawText(doc, 'مبلغ کل (ریال)', cols.lineTotal.x + 6, topY + 7, {
           width: cols.lineTotal.w - 12,
           align: 'left',
         });
-        doc.text('بهای واحد (ریال)', cols.unitPrice.x + 6, topY + 7, {
+        drawText(doc, 'بهای واحد (ریال)', cols.unitPrice.x + 6, topY + 7, {
           width: cols.unitPrice.w - 12,
           align: 'left',
         });
-        doc.text('واحد', cols.unit.x, topY + 7, { width: cols.unit.w, align: 'center' });
-        doc.text('مقدار', cols.qty.x, topY + 7, { width: cols.qty.w, align: 'center' });
-        doc.text('شرح کالا / خدمت', cols.desc.x + 6, topY + 7, {
+        drawText(doc, 'واحد', cols.unit.x, topY + 7, { width: cols.unit.w, align: 'center' });
+        drawText(doc, 'مقدار', cols.qty.x, topY + 7, { width: cols.qty.w, align: 'center' });
+        drawText(doc, 'شرح کالا / خدمت', cols.desc.x + 6, topY + 7, {
           width: cols.desc.w - 12,
           align: 'right',
         });
-        doc.text('ردیف', cols.pos.x, topY + 7, { width: cols.pos.w, align: 'center' });
+        drawText(doc, 'ردیف', cols.pos.x, topY + 7, { width: cols.pos.w, align: 'center' });
       };
 
       drawTableHeader(y);
@@ -541,7 +551,7 @@ export class QuotationPdfService {
       const bottomLimit = PAGE_H - 190;
       row.items.forEach((item, index) => {
         doc.font('Vazir-Bold').fontSize(7.8);
-        const descH = doc.heightOfString(item.description, {
+        const descH = measureTextHeight(doc, item.description, {
           width: cols.desc.w - 12,
           align: 'right',
         });
@@ -578,42 +588,31 @@ export class QuotationPdfService {
           .stroke();
 
         const textY = y + Math.max(6, (rowH - 11) / 2);
-        doc
-          .font('Vazir-Bold')
-          .fontSize(7.8)
-          .fillColor(COLORS.ink)
-          .text(numOnly(item.lineTotalRials), cols.lineTotal.x + 6, textY, {
-            width: cols.lineTotal.w - 12,
-            align: 'left',
-          });
-        doc
-          .font('Vazir')
-          .fontSize(7.6)
-          .fillColor(COLORS.ink)
-          .text(numOnly(item.unitPriceRials), cols.unitPrice.x + 6, textY, {
-            width: cols.unitPrice.w - 12,
-            align: 'left',
-          });
-        doc.text(item.unit, cols.unit.x, textY, { width: cols.unit.w, align: 'center' });
-        doc.text(String(item.quantity), cols.qty.x, textY, {
+        doc.font('Vazir-Bold').fontSize(7.8).fillColor(COLORS.ink);
+        drawText(doc, numOnly(item.lineTotalRials), cols.lineTotal.x + 6, textY, {
+          width: cols.lineTotal.w - 12,
+          align: 'left',
+        });
+        doc.font('Vazir').fontSize(7.6).fillColor(COLORS.ink);
+        drawText(doc, numOnly(item.unitPriceRials), cols.unitPrice.x + 6, textY, {
+          width: cols.unitPrice.w - 12,
+          align: 'left',
+        });
+        drawText(doc, item.unit, cols.unit.x, textY, { width: cols.unit.w, align: 'center' });
+        drawText(doc, String(item.quantity), cols.qty.x, textY, {
           width: cols.qty.w,
           align: 'center',
         });
-        doc
-          .font('Vazir-Bold')
-          .fontSize(7.8)
-          .text(item.description, cols.desc.x + 6, y + 6, {
-            width: cols.desc.w - 12,
-            align: 'right',
-          });
-        doc
-          .font('Vazir')
-          .fontSize(7.6)
-          .fillColor(COLORS.muted)
-          .text(item.position.toLocaleString('fa-IR'), cols.pos.x, textY, {
-            width: cols.pos.w,
-            align: 'center',
-          });
+        doc.font('Vazir-Bold').fontSize(7.8);
+        drawText(doc, item.description, cols.desc.x + 6, y + 6, {
+          width: cols.desc.w - 12,
+          align: 'right',
+        });
+        doc.font('Vazir').fontSize(7.6).fillColor(COLORS.muted);
+        drawText(doc, item.position.toLocaleString('fa-IR'), cols.pos.x, textY, {
+          width: cols.pos.w,
+          align: 'center',
+        });
 
         y += rowH;
       });
@@ -650,13 +649,10 @@ export class QuotationPdfService {
         doc
           .font('Vazir-Bold')
           .fontSize(7.6)
-          .fillColor(isDiscount ? COLORS.discount : COLORS.ink)
-          .text(val, totalsX + 10, ty + 2, { width: 112, align: 'left' });
-        doc
-          .font('Vazir')
-          .fontSize(7.5)
-          .fillColor(COLORS.muted)
-          .text(label, totalsX + 122, ty + 2, { width: totalsW - 132, align: 'right' });
+          .fillColor(isDiscount ? COLORS.discount : COLORS.ink);
+        drawText(doc, val, totalsX + 10, ty + 2, { width: 112, align: 'left' });
+        doc.font('Vazir').fontSize(7.5).fillColor(COLORS.muted);
+        drawText(doc, label, totalsX + 122, ty + 2, { width: totalsW - 132, align: 'right' });
         ty += 20;
         doc
           .moveTo(totalsX, ty)
@@ -668,22 +664,16 @@ export class QuotationPdfService {
 
       // Grand total bar
       doc.rect(totalsX, y + totalsH - 32, totalsW, 32).fill(COLORS.brand);
-      doc
-        .font('Vazir-Bold')
-        .fontSize(10.5)
-        .fillColor(COLORS.white)
-        .text(rial(row.totalRials), totalsX + 10, y + totalsH - 23, {
-          width: 132,
-          align: 'left',
-        });
-      doc
-        .font('Vazir-Bold')
-        .fontSize(8.2)
-        .fillColor(COLORS.white)
-        .text('مبلغ نهایی', totalsX + 142, y + totalsH - 22, {
-          width: totalsW - 152,
-          align: 'right',
-        });
+      doc.font('Vazir-Bold').fontSize(10.5).fillColor(COLORS.white);
+      drawText(doc, rial(row.totalRials), totalsX + 10, y + totalsH - 23, {
+        width: 132,
+        align: 'left',
+      });
+      doc.font('Vazir-Bold').fontSize(8.2).fillColor(COLORS.white);
+      drawText(doc, 'مبلغ نهایی', totalsX + 142, y + totalsH - 22, {
+        width: totalsW - 152,
+        align: 'right',
+      });
 
       // Terms box (right)
       const termLines = [
@@ -693,21 +683,18 @@ export class QuotationPdfService {
       ];
       doc.font('Vazir').fontSize(7.6);
       const termsInnerH = termLines.reduce(
-        (acc, line) => acc + doc.heightOfString(line, { width: termsW - 22, lineGap: 2 }) + 6,
+        (acc, line) => acc + measureTextHeight(doc, line, { width: termsW - 22, lineGap: 2 }) + 6,
         34,
       );
       const termsH = Math.max(totalsH, termsInnerH);
       doc
         .roundedRect(termsX, y, termsW, termsH, 7)
         .fillAndStroke(COLORS.white, COLORS.line);
-      doc
-        .font('Vazir-Bold')
-        .fontSize(8.2)
-        .fillColor(COLORS.brand)
-        .text('شرایط تجاری و توضیحات', termsX + 10, y + 8, {
-          width: termsW - 20,
-          align: 'right',
-        });
+      doc.font('Vazir-Bold').fontSize(8.2).fillColor(COLORS.brand);
+      drawText(doc, 'شرایط تجاری و توضیحات', termsX + 10, y + 8, {
+        width: termsW - 20,
+        align: 'right',
+      });
       doc
         .moveTo(termsX + 10, y + 23)
         .lineTo(termsX + termsW - 10, y + 23)
@@ -717,16 +704,13 @@ export class QuotationPdfService {
 
       let termY = y + 29;
       for (const line of termLines) {
-        doc
-          .font('Vazir')
-          .fontSize(7.5)
-          .fillColor(COLORS.ink)
-          .text(line, termsX + 10, termY, {
-            width: termsW - 20,
-            align: 'right',
-            lineGap: 2,
-          });
-        termY += doc.heightOfString(line, { width: termsW - 20, lineGap: 2 }) + 6;
+        doc.font('Vazir').fontSize(7.5).fillColor(COLORS.ink);
+        drawText(doc, line, termsX + 10, termY, {
+          width: termsW - 20,
+          align: 'right',
+          lineGap: 2,
+        });
+        termY += measureTextHeight(doc, line, { width: termsW - 20, lineGap: 2 }) + 6;
       }
 
       // Signatures near bottom
@@ -738,38 +722,26 @@ export class QuotationPdfService {
         .dash(3, { space: 2 })
         .fillAndStroke(COLORS.white, COLORS.line)
         .undash();
-      doc
-        .font('Vazir-Bold')
-        .fontSize(7.6)
-        .fillColor(COLORS.brand)
-        .text('مهر و امضای فروشنده', M + sigW + 22, sigY + 9, {
-          width: sigW - 20,
-          align: 'right',
-        });
-      doc
-        .font('Vazir')
-        .fontSize(7)
-        .fillColor(COLORS.muted)
-        .text(SELLER.name, M + sigW + 22, sigY + 9, { width: sigW - 20, align: 'left' });
+      doc.font('Vazir-Bold').fontSize(7.6).fillColor(COLORS.brand);
+      drawText(doc, 'مهر و امضای فروشنده', M + sigW + 22, sigY + 9, {
+        width: sigW - 20,
+        align: 'right',
+      });
+      doc.font('Vazir').fontSize(7).fillColor(COLORS.muted);
+      drawText(doc, SELLER.name, M + sigW + 22, sigY + 9, { width: sigW - 20, align: 'left' });
 
       doc
         .roundedRect(M, sigY, sigW, sigH, 7)
         .dash(3, { space: 2 })
         .fillAndStroke(COLORS.white, COLORS.line)
         .undash();
-      doc
-        .font('Vazir-Bold')
-        .fontSize(7.6)
-        .fillColor(COLORS.brand)
-        .text('تأیید و امضای خریدار', M + 10, sigY + 9, {
-          width: sigW - 20,
-          align: 'right',
-        });
-      doc
-        .font('Vazir')
-        .fontSize(7)
-        .fillColor(COLORS.muted)
-        .text('تاریخ و امضا', M + 10, sigY + 9, { width: sigW - 20, align: 'left' });
+      doc.font('Vazir-Bold').fontSize(7.6).fillColor(COLORS.brand);
+      drawText(doc, 'تأیید و امضای خریدار', M + 10, sigY + 9, {
+        width: sigW - 20,
+        align: 'right',
+      });
+      doc.font('Vazir').fontSize(7).fillColor(COLORS.muted);
+      drawText(doc, 'تاریخ و امضا', M + 10, sigY + 9, { width: sigW - 20, align: 'left' });
 
       // Footer on every page
       const range = doc.bufferedPageRange();
@@ -784,26 +756,22 @@ export class QuotationPdfService {
           .lineWidth(0.6)
           .strokeColor(COLORS.line)
           .stroke();
-        doc
-          .font('Vazir-Bold')
-          .fontSize(7)
-          .fillColor(COLORS.brand)
-          .text(
-            'این سند پیش‌فاکتور / پیشنهاد قیمت است و صورتحساب مالیاتی محسوب نمی‌شود.',
-            M,
-            PAGE_H - 23,
-            { width: CW - 110, align: 'right' },
-          );
-        doc
-          .font('Vazir')
-          .fontSize(6.8)
-          .fillColor(COLORS.muted)
-          .text(
-            `${SELLER.website} · صفحه ${(i + 1).toLocaleString('fa-IR')} از ${range.count.toLocaleString('fa-IR')}`,
-            M,
-            PAGE_H - 23,
-            { width: 120, align: 'left' },
-          );
+        doc.font('Vazir-Bold').fontSize(7).fillColor(COLORS.brand);
+        drawText(
+          doc,
+          'این سند پیش‌فاکتور / پیشنهاد قیمت است و صورتحساب مالیاتی محسوب نمی‌شود.',
+          M,
+          PAGE_H - 23,
+          { width: CW - 110, align: 'right' },
+        );
+        doc.font('Vazir').fontSize(6.8).fillColor(COLORS.muted);
+        drawText(
+          doc,
+          `صفحه ${(i + 1).toLocaleString('fa-IR')} از ${range.count.toLocaleString('fa-IR')}  ·  ${SELLER.website}`,
+          M,
+          PAGE_H - 23,
+          { width: 140, align: 'left' },
+        );
       }
 
       doc.end();
