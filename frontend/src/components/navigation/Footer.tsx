@@ -92,6 +92,11 @@ export function Footer() {
                   <ContactLink href="mailto:info@toranjplastic.com">info@toranjplastic.com</ContactLink>
                 </span>
               </div>
+              <div>
+                <span dir="ltr">
+                  <ContactLink href="mailto:toranjplastic@gmail.com">toranjplastic@gmail.com</ContactLink>
+                </span>
+              </div>
             </li>
           </ul>
         </div>

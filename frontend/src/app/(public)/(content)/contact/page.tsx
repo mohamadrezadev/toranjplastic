@@ -51,7 +51,10 @@ const contactChannels: ReadonlyArray<ContactChannel> = [
         استعلام انواع گریدهای پلیمری (<DirectionalData>PP, PE</DirectionalData>)، ارسال مشخصات فنی سفارش و مکاتبات رسمی از طریق ایمیل کارخانه.
       </>
     ),
-    values: [{ href: "mailto:info@toranjplastic.com", label: "info@toranjplastic.com" }],
+    values: [
+      { href: "mailto:info@toranjplastic.com", label: "info@toranjplastic.com" },
+      { href: "mailto:toranjplastic@gmail.com", label: "toranjplastic@gmail.com" },
+    ],
   },
 ];
 

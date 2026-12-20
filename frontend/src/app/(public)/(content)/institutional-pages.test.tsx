@@ -144,6 +144,7 @@ describe("Institutional pages presentation & SEO", () => {
     expect(screen.getByRole("link", { name: "۰۹۱۲۲۰۰۹۵۱۵" })).toHaveAttribute("href", "tel:+989122009515");
     expect(screen.getByRole("link", { name: "۰۹۱۰۴۵۰۰۰۸۶" })).toHaveAttribute("href", "tel:+989104500086");
     expect(screen.getByRole("link", { name: "info@toranjplastic.com" })).toHaveAttribute("href", "mailto:info@toranjplastic.com");
+    expect(screen.getByRole("link", { name: "toranjplastic@gmail.com" })).toHaveAttribute("href", "mailto:toranjplastic@gmail.com");
     expect(screen.getByText("ساعات کاری و پذیرش")).toBeInTheDocument();
     expect(screen.getAllByText(/کهریزک/)[0]).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "ثبت آنلاین استعلام قیمت" })).toHaveAttribute("href", "/inquiry");
@@ -166,8 +167,9 @@ describe("Institutional pages presentation & SEO", () => {
       "tel:+989122009515",
       "tel:+989104500086",
       "mailto:info@toranjplastic.com",
+      "mailto:toranjplastic@gmail.com",
     ]);
-    for (const value of ["۰۹۱۳۲۰۷۵۹۲۵", "۰۹۱۲۲۰۰۹۵۱۵", "۰۹۱۰۴۵۰۰۰۸۶", "info@toranjplastic.com"]) {
+    for (const value of ["۰۹۱۳۲۰۷۵۹۲۵", "۰۹۱۲۲۰۰۹۵۱۵", "۰۹۱۰۴۵۰۰۰۸۶", "info@toranjplastic.com", "toranjplastic@gmail.com"]) {
       expect(screen.getByText(value), value).toHaveAttribute("dir", "ltr");
     }
 

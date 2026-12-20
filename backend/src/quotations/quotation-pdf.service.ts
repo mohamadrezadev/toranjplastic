@@ -130,7 +130,7 @@ const SELLER = {
   address:
     'تهران، کهریزک، احمدآباد، خیابان باغ، خیابان جهان‌آرا، خیابان سرو، کوچه اقاقیا، پلاک ۲۲',
   phones: '0913 207 5925  ·  0912 200 9515',
-  email: 'info@toranjplastic.com',
+  email: 'info@toranjplastic.com · toranjplastic@gmail.com',
   website: 'toranjplastic.ir',
 } as const;
 
@@ -454,7 +454,7 @@ export class QuotationPdfService {
         for (const [label, value] of rows) {
           doc.font('Vazir').fontSize(7.2).fillColor(COLORS.muted);
           drawText(doc, label, x + partyW - 64, ry, { width: 55, align: 'right' });
-          doc.font('Vazir-Bold').fontSize(7.2).fillColor(COLORS.ink);
+          doc.font('Vazir-Bold').fontSize(label === 'ایمیل:' ? 6.2 : 7.2).fillColor(COLORS.ink);
           drawText(doc, value, x + 9, ry, { width: partyW - 76, align: 'right', lineGap: 1 });
           ry += label === 'نشانی:' ? 22 : 13;
         }
