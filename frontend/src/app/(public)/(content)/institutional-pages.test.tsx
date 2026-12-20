@@ -89,7 +89,7 @@ describe("Institutional pages presentation & SEO", () => {
     expect(script).not.toBeNull();
     const json = JSON.parse(script!.textContent || "{}");
     expect(json["@type"]).toBe("AboutPage");
-    expect(json.mainEntity["@type"]).toBe("Organization");
+    expect(json.mainEntity["@type"]).toEqual(["Organization", "LocalBusiness"]);
 
     expect(await axe(container)).toHaveNoViolations();
   });
