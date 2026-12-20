@@ -99,4 +99,4 @@ export const sendQuotation = (
     inquiryExpectedVersion,
   });
 export const adminQuotationPdfUrl = (inquiryId: string, quotationId: string) =>
-  `${backend}/admin/inquiries/${encodeURIComponent(inquiryId)}/quotations/${encodeURIComponent(quotationId)}/pdf`;
+  `/api/admin/inquiries/${encodeURIComponent(inquiryId)}/quotations/${encodeURIComponent(quotationId)}/pdf`;

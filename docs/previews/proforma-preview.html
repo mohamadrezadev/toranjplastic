@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>پیش‌نمایش پیش‌فاکتور ترنج پلاستیک — ۳ بخش استعلام</title>
+  <style>
+    
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("./fonts/Vazirmatn-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("./fonts/Vazirmatn-Medium.ttf") format("truetype");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("./fonts/Vazirmatn-Bold.ttf") format("truetype");
+      font-weight: 600 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("./fonts/Vazirmatn-ExtraBold.ttf") format("truetype");
+      font-weight: 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --brand: #244146;
+      --brand-dark: #1b3135;
+      --brand-soft: #e6efed;
+      --brand-industrial: #4f6667;
+      --brand-kitchen: #666862;
+      --brand-material: #3d5a5e;
+      --canvas: #f3f1ec;
+      --paper: #ffffff;
+      --paper-warm: #fcfaf6;
+      --line: #dcd6ca;
+      --line-soft: #ebe6dc;
+      --ink: #1f2c2d;
+      --ink-muted: #5a6666;
+      --accent-soft: #edf3f2;
+      --amber-bg: #fff6e5;
+      --amber-ink: #8a5300;
+      --amber-line: #eed29a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Toolbar (screen only) */
+    .toolbar {
+      position: relative;
+      z-index: 20;
+      background: rgba(255, 252, 248, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 20px;
+    }
+    .toolbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+    .sample-pill {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-line);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+    .tab-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .print-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+      cursor: pointer;
+    }
+    .print-btn:hover {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    /* Stage */
+    .stage {
+      padding: 28px 16px 48px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* A4 Sheet */
+    .sheet {
+      width: min(210mm, 100%);
+      min-height: 297mm;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      box-shadow: 0 22px 50px rgba(27, 49, 53, 0.12), 0 4px 12px rgba(27, 49, 53, 0.06);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sheet-top-bar {
+      height: 6px;
+      background: linear-gradient(90deg, #244146 0%, #4f6667 55%, #7f9794 100%);
+    }
+
+    .sheet-body {
+      padding: 24px 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    /* Header */
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid var(--brand);
+    }
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-mark {
+      width: 58px;
+      height: 58px;
+      color: var(--brand);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--paper-warm);
+      border: 1px solid var(--line-soft);
+      border-radius: 14px;
+      padding: 5px;
+    }
+    .logo-mark svg {
+      width: 100%;
+      height: 100%;
+    }
+    .brand-name {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--brand);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .brand-en {
+      font-size: 10.5px;
+      color: #7c8787;
+      direction: ltr;
+      display: inline-block;
+      margin-top: 2px;
+      letter-spacing: 0.04em;
+    }
+
+    .doc-meta-card {
+      min-width: 270px;
+      background: var(--paper-warm);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .doc-type-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed var(--line);
+    }
+    .doc-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+    .doc-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 12px;
+      font-size: 11px;
+    }
+    .meta-label {
+      color: var(--ink-muted);
+    }
+    .meta-value {
+      font-weight: 700;
+      color: var(--ink);
+      text-align: left;
+    }
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sample watermark banner */
+    .sample-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-line);
+      color: var(--amber-ink);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    /* Parties */
+    .parties {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .party-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .party-head {
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--line-soft);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--brand);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .party-body {
+      padding: 9px 12px;
+      display: grid;
+      gap: 4px;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    .party-row {
+      display: flex;
+      gap: 6px;
+    }
+    .party-k {
+      color: var(--ink-muted);
+      min-width: 72px;
+      flex-shrink: 0;
+    }
+    .party-v {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Technical specs strip (dynamic per section) */
+    .specs-box {
+      border: 1px solid var(--line);
+      border-right: 4px solid var(--brand);
+      border-radius: 8px;
+      background: var(--paper-warm);
+      padding: 9px 14px;
+    }
+    .specs-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brand);
+      margin: 0 0 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px 12px;
+    }
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .spec-k {
+      font-size: 9.8px;
+      color: var(--ink-muted);
+    }
+    .spec-v {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Table */
+    .items-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--brand);
+      margin: 0 0 6px;
+    }
+    table.items {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    table.items thead th {
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      font-size: 10.8px;
+      padding: 9px 10px;
+      text-align: right;
+      border-left: 1px solid rgba(255,255,255,0.14);
+    }
+    table.items thead th:last-child { border-left: none; }
+    table.items thead th.num, table.items tbody td.num { text-align: left; }
+    table.items thead th.center, table.items tbody td.center { text-align: center; }
+    table.items tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line-soft);
+      border-left: 1px solid var(--line-soft);
+      vertical-align: top;
+    }
+    table.items tbody td:last-child { border-left: none; }
+    table.items tbody tr:nth-child(even) { background: #fbf9f5; }
+    table.items tbody tr:last-child td { border-bottom: none; }
+    .item-name {
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .item-sub {
+      font-size: 9.8px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+    .mono-num {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Totals & Notes */
+    .summary-row {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .terms-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 14px;
+      background: #fff;
+      display: grid;
+      gap: 8px;
+      font-size: 10.8px;
+      line-height: 1.65;
+    }
+    .terms-heading {
+      font-size: 11.2px;
+      font-weight: 800;
+      color: var(--brand);
+      margin: 0;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .term-item strong {
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .totals-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--paper-warm);
+    }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      font-size: 11px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .total-line .label { color: var(--ink-muted); }
+    .total-line .val { font-weight: 700; color: var(--ink); }
+    .total-line.discount .val { color: #9f2d2d; }
+    .total-grand {
+      background: var(--brand);
+      color: #fff;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-grand .label {
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .total-grand .val {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .words-line {
+      padding: 7px 14px;
+      font-size: 10px;
+      color: var(--ink-muted);
+      background: var(--accent-soft);
+      border-top: 1px solid var(--line-soft);
+      line-height: 1.5;
+    }
+
+    /* Signatures */
+    .signatures {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding-top: 8px;
+    }
+    .sig-box {
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 10px 14px 36px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: 10.8px;
+      color: var(--ink-muted);
+    }
+    .sig-title {
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    /* Footer */
+    .sheet-footer {
+      border-top: 1px solid var(--line);
+      background: var(--paper-warm);
+      padding: 10px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 9.8px;
+      color: var(--ink-muted);
+    }
+    .disclaimer {
+      font-weight: 600;
+      color: var(--brand);
+    }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar, .sample-banner { display: none !important; }
+      .stage { padding: 0; }
+      .sheet {
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+        width: 210mm;
+        min-height: 297mm;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .sheet { width: 100%; min-height: auto; }
+      .doc-header { flex-direction: column; }
+      .doc-meta-card { width: 100%; }
+      .parties, .summary-row, .signatures { grid-template-columns: 1fr; }
+      .specs-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-title">
+        <span>پیش‌نمایش قالب جدید پیش‌فاکتور ترنج پلاستیک</span>
+        <span class="sample-pill">نمونه طراحی — اعداد فرضی</span>
+      </div>
+      <div class="tabs" role="tablist" aria-label="بخش‌های استعلام">
+        <button class="tab-btn active" type="button" data-kind="product" role="tab" aria-selected="true">۱. محصولات کاتالوگ</button>
+        <button class="tab-btn" type="button" data-kind="injection" role="tab" aria-selected="false">۲. خدمات تزریق کارمزدی</button>
+        <button class="tab-btn" type="button" data-kind="material" role="tab" aria-selected="false">۳. مواد اولیه و پلیمرها</button>
+      </div>
+      <button class="print-btn" type="button" onclick="window.print()">چاپ / ذخیره PDF</button>
+    </div>
+  </div>
+
+  <main class="stage">
+    <article class="sheet" id="proforma-sheet">
+      <div class="sheet-top-bar"></div>
+      <div class="sheet-body">
+        <header class="doc-header">
+          <div class="brand-block">
+            <div class="logo-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title"><title id="title">نشان ترنج</title><g fill="currentColor"><circle cx="92.25" cy="32.88" r="3.04"/><circle cx="107.75" cy="32.88" r="2.82"/><circle cx="123.25" cy="32.88" r="2.32"/><circle cx="53.50" cy="46.31" r="2.18"/><circle cx="69.00" cy="46.31" r="3.49"/><circle cx="84.50" cy="46.31" r="4.30"/><circle cx="100.00" cy="46.31" r="4.29"/><circle cx="115.50" cy="46.31" r="4.11"/><circle cx="131.00" cy="46.31" r="3.67"/><circle cx="45.75" cy="59.73" r="2.88"/><circle cx="61.25" cy="59.73" r="4.40"/><circle cx="76.75" cy="59.73" r="5.43"/><circle cx="92.25" cy="59.73" r="5.61"/><circle cx="107.75" cy="59.73" r="5.49"/><circle cx="123.25" cy="59.73" r="5.45"/><circle cx="138.75" cy="59.73" r="4.08"/><circle cx="154.25" cy="59.73" r="3.12"/><circle cx="38.00" cy="73.15" r="2.90"/><circle cx="53.50" cy="73.15" r="4.33"/><circle cx="69.00" cy="73.15" r="5.29"/><circle cx="84.50" cy="73.15" r="6.10"/><circle cx="100.00" cy="73.15" r="6.79"/><circle cx="115.50" cy="73.15" r="6.00"/><circle cx="131.00" cy="73.15" r="5.62"/><circle cx="146.50" cy="73.15" r="4.61"/><circle cx="162.00" cy="73.15" r="2.93"/><circle cx="45.75" cy="86.58" r="4.09"/><circle cx="61.25" cy="86.58" r="5.35"/><circle cx="76.75" cy="86.58" r="6.68"/><circle cx="92.25" cy="86.58" r="7.15"/><circle cx="107.75" cy="86.58" r="7.05"/><circle cx="123.25" cy="86.58" r="6.60"/><circle cx="138.75" cy="86.58" r="5.53"/><circle cx="154.25" cy="86.58" r="4.22"/><circle cx="169.75" cy="86.58" r="2.40"/><circle cx="38.00" cy="100.00" r="3.58"/><circle cx="53.50" cy="100.00" r="5.19"/><circle cx="69.00" cy="100.00" r="6.28"/><circle cx="84.50" cy="100.00" r="7.56"/><circle cx="100.00" cy="100.00" r="8.32"/><circle cx="115.50" cy="100.00" r="7.02"/><circle cx="131.00" cy="100.00" r="6.64"/><circle cx="146.50" cy="100.00" r="4.89"/><circle cx="162.00" cy="100.00" r="3.67"/><circle cx="45.75" cy="113.42" r="4.33"/><circle cx="61.25" cy="113.42" r="5.23"/><circle cx="76.75" cy="113.42" r="6.67"/><circle cx="92.25" cy="113.42" r="7.46"/><circle cx="107.75" cy="113.42" r="7.29"/><circle cx="123.25" cy="113.42" r="6.84"/><circle cx="138.75" cy="113.42" r="5.43"/><circle cx="154.25" cy="113.42" r="4.44"/><circle cx="169.75" cy="113.42" r="2.34"/><circle cx="38.00" cy="126.85" r="2.97"/><circle cx="53.50" cy="126.85" r="4.73"/><circle cx="69.00" cy="126.85" r="5.87"/><circle cx="84.50" cy="126.85" r="6.24"/><circle cx="100.00" cy="126.85" r="6.66"/><circle cx="115.50" cy="126.85" r="5.90"/><circle cx="131.00" cy="126.85" r="5.70"/><circle cx="146.50" cy="126.85" r="4.62"/><circle cx="162.00" cy="126.85" r="3.17"/><circle cx="45.75" cy="140.27" r="3.10"/><circle cx="61.25" cy="140.27" r="4.21"/><circle cx="76.75" cy="140.27" r="5.06"/><circle cx="92.25" cy="140.27" r="5.68"/><circle cx="107.75" cy="140.27" r="5.22"/><circle cx="123.25" cy="140.27" r="5.11"/><circle cx="138.75" cy="140.27" r="4.15"/><circle cx="154.25" cy="140.27" r="2.84"/><circle cx="53.50" cy="153.69" r="2.18"/><circle cx="69.00" cy="153.69" r="3.53"/><circle cx="84.50" cy="153.69" r="4.19"/><circle cx="100.00" cy="153.69" r="4.47"/><circle cx="115.50" cy="153.69" r="4.54"/><circle cx="131.00" cy="153.69" r="3.51"/><circle cx="146.50" cy="153.69" r="2.29"/><circle cx="76.75" cy="167.12" r="2.42"/><circle cx="92.25" cy="167.12" r="3.12"/><circle cx="107.75" cy="167.12" r="2.90"/><circle cx="123.25" cy="167.12" r="2.28"/></g></svg></div>
+            <div>
+              <h1 class="brand-name">صنایع پلاستیک ترنج</h1>
+              <p class="brand-sub">تولید قطعات کاتالوگ، خدمات تزریق کارمزدی و تأمین مواد اولیه پلیمری</p>
+              <span class="brand-en">TORANJ PLASTIC · toranjplastic.ir</span>
+            </div>
+          </div>
+          <div class="doc-meta-card">
+            <div class="doc-type-row">
+              <span class="doc-title">پیش‌فاکتور / پیشنهاد قیمت</span>
+              <span class="doc-badge" id="doc-badge">محصولات</span>
+            </div>
+            <div class="meta-grid">
+              <span class="meta-label">شماره پیش‌فاکتور:</span>
+              <span class="meta-value ltr" id="doc-number">TP-TRJ-LA7536</span>
+              <span class="meta-label">نسخه سند:</span>
+              <span class="meta-value" id="doc-version">نسخه ۱ (جاری)</span>
+              <span class="meta-label">تاریخ صدور:</span>
+              <span class="meta-value" id="doc-date">۲۹ آذر ۱۴۰۵</span>
+              <span class="meta-label">اعتبار قیمت تا:</span>
+              <span class="meta-value" id="doc-valid">۶ دی ۱۴۰۵</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="sample-banner">
+          <span>⚠ این صفحه صرفاً نمونهٔ نمایشی طراحی پیش‌فاکتور با داده‌های فرضی است و هیچ تعهد قیمت، موجودی یا زمان تحویل ایجاد نمی‌کند.</span>
+          <span>ابعاد چاپ: A4</span>
+        </div>
+
+        <section class="parties" aria-label="مشخصات طرفین">
+          <div class="party-box">
+            <div class="party-head">
+              <span>مشخصات فروشنده</span>
+              <span style="font-size:10px; font-weight:600; color:#5a6666;">صادرکننده پیشنهاد</span>
+            </div>
+            <div class="party-body">
+              <div class="party-row"><span class="party-k">نام مجموعه:</span><span class="party-v">صنایع پلاستیک ترنج</span></div>
+              <div class="party-row"><span class="party-k">نشانی کارخانه:</span><span class="party-v">تهران، کهریزک، احمدآباد، خیابان باغ، خیابان جهان‌آرا، خیابان سرو، کوچه اقاقیا، پلاک ۲۲</span></div>
+              <div class="party-row"><span class="party-k">واحد فروش:</span><span class="party-v ltr">0913 207 5925 · 0912 200 9515</span></div>
+              <div class="party-row"><span class="party-k">پست الکترونیک:</span><span class="party-v ltr">info@toranjplastic.com</span></div>
+            </div>
+          </div>
+
+          <div class="party-box">
+            <div class="party-head">
+              <span>مشخصات خریدار</span>
+              <span style="font-size:10px; font-weight:600; color:#5a6666;" id="buyer-inquiry-ref">کد پیگیری: TRJ-LA7536</span>
+            </div>
+            <div class="party-body">
+              <div class="party-row"><span class="party-k">نام خریدار:</span><span class="party-v" id="buyer-name">شرکت / فروشگاه نمونه</span></div>
+              <div class="party-row"><span class="party-k">نام رابط:</span><span class="party-v" id="buyer-contact">جناب آقای / سرکار خانم …</span></div>
+              <div class="party-row"><span class="party-k">شماره تماس:</span><span class="party-v ltr" id="buyer-phone">+98 9XX XXX XXXX</span></div>
+              <div class="party-row"><span class="party-k">شهر تحویل:</span><span class="party-v" id="buyer-city">تهران</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="specs-box" aria-label="مشخصات فنی استعلام">
+          <div class="specs-title">
+            <span id="specs-heading">مشخصات درخواست محصول کاتالوگ</span>
+            <span style="font-size:10px; font-weight:600; color:#5a6666;" id="specs-tag">بخش: PRODUCT</span>
+          </div>
+          <div class="specs-grid" id="specs-grid"></div>
+        </section>
+
+        <section aria-label="اقلام پیش‌فاکتور">
+          <h2 class="items-section-title">شرح اقلام و محاسبات مالی (مبالغ به ریال)</h2>
+          <table class="items">
+            <thead>
+              <tr>
+                <th class="center" style="width:42px;">ردیف</th>
+                <th>شرح کالا / خدمت</th>
+                <th class="center" style="width:74px;">مقدار</th>
+                <th class="center" style="width:68px;">واحد</th>
+                <th class="num" style="width:128px;">بهای واحد (ریال)</th>
+                <th class="num" style="width:138px;">مبلغ کل (ریال)</th>
+              </tr>
+            </thead>
+            <tbody id="items-body"></tbody>
+          </table>
+        </section>
+
+        <section class="summary-row" aria-label="شرایط تجاری و جمع‌بندی">
+          <div class="terms-box">
+            <h3 class="terms-heading">شرایط تجاری و توضیحات</h3>
+            <div class="term-item"><strong>شرایط تحویل:</strong> <span id="term-delivery"></span></div>
+            <div class="term-item"><strong>شرایط پرداخت:</strong> <span id="term-payment"></span></div>
+            <div class="term-item"><strong>توضیحات فنی:</strong> <span id="term-notes"></span></div>
+          </div>
+
+          <div class="totals-box">
+            <div class="total-line">
+              <span class="label">جمع اقلام</span>
+              <span class="val mono-num" id="sum-subtotal"></span>
+            </div>
+            <div class="total-line discount">
+              <span class="label">تخفیف</span>
+              <span class="val mono-num" id="sum-discount"></span>
+            </div>
+            <div class="total-line">
+              <span class="label">هزینه‌های جانبی (بسته‌بندی / بارگیری)</span>
+              <span class="val mono-num" id="sum-additional"></span>
+            </div>
+            <div class="total-line">
+              <span class="label">مالیات و عوارض قانونی</span>
+              <span class="val mono-num" id="sum-tax"></span>
+            </div>
+            <div class="total-grand">
+              <span class="label">مبلغ نهایی (ریال)</span>
+              <span class="val mono-num" id="sum-total"></span>
+            </div>
+            <div class="words-line" id="sum-words"></div>
+          </div>
+        </section>
+
+        <section class="signatures" aria-label="امضا و تأیید">
+          <div class="sig-box">
+            <span class="sig-title">مهر و امضای فروشنده</span>
+            <span>صنایع پلاستیک ترنج</span>
+          </div>
+          <div class="sig-box">
+            <span class="sig-title">تأیید و امضای خریدار</span>
+            <span>تاریخ و امضا</span>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <span class="disclaimer">این سند پیش‌فاکتور / پیشنهاد قیمت است و صورتحساب مالیاتی محسوب نمی‌شود.</span>
+        <span class="ltr">toranjplastic.ir · صفحه ۱ از ۱</span>
+      </footer>
+    </article>
+  </main>
+
+  <script>
+    const DATA = {
+      product: {
+        badge: "محصولات کاتالوگ",
+        number: "TP-PRD-2026-014",
+        version: "نسخه ۱ (جاری)",
+        date: "۲۹ آذر ۱۴۰۵",
+        valid: "۶ دی ۱۴۰۵",
+        inquiryRef: "کد پیگیری: TRJ-PRD104",
+        buyerName: "پخش لوازم آشپزخانه نمونه",
+        buyerContact: "واحد خرید عمده",
+        buyerPhone: "+98 9XX XXX XXXX",
+        buyerCity: "تهران",
+        specsHeading: "مشخصات استعلام محصولات کاتالوگ",
+        specsTag: "بخش: PRODUCT",
+        specs: [
+          ["دسته‌بندی", "لوازم آشپزخانه"],
+          ["نوع سفارش", "سفارش عمده کاتالوگ"],
+          ["بسته‌بندی", "کارتن مادر (طبق توافق)"],
+          ["تحویل مبنا", "درب کارخانه کهریزک"],
+        ],
+        items: [
+          {
+            pos: 1,
+            name: "نظم‌دهنده یخچال ترنج (نمونه نمایشی)",
+            sub: "شفاف / رنگ‌بندی طبق تأیید نهایی · کد کاتالوگ نمونه",
+            qty: "۵۰۰",
+            unit: "عدد",
+            unitPrice: "۸۲۰٬۰۰۰",
+            lineTotal: "۴۱۰٬۰۰۰٬۰۰۰",
+          },
+          {
+            pos: 2,
+            name: "مایع‌ریز همه‌کاره ترنج (نمونه نمایشی)",
+            sub: "سری آشپزخانه · بسته‌بندی کارتن مادر",
+            qty: "۳۰۰",
+            unit: "عدد",
+            unitPrice: "۳۱۰٬۰۰۰",
+            lineTotal: "۹۳٬۰۰۰٬۰۰۰",
+          },
+        ],
+        subtotal: "۵۰۳٬۰۰۰٬۰۰۰ ریال",
+        discount: "− ۱۳٬۰۰۰٬۰۰۰ ریال",
+        additional: "۴٬۵۰۰٬۰۰۰ ریال",
+        tax: "۰ ریال",
+        total: "۴۹۴٬۵۰۰٬۰۰۰ ریال",
+        words: "مبلغ به حروف (نمونه): چهارصد و نود و چهار میلیون و پانصد هزار ریال تمام",
+        delivery: "تحویل درب کارخانه کهریزک، پس از تأیید نهایی سفارش و زمان‌بندی خط تولید (هماهنگی بارگیری با خریدار).",
+        payment: "تسویه طبق توافق تجاری درج‌شده در سفارش نهایی و پیش از خروج بار از کارخانه.",
+        notes: "قیمت‌های نهایی فقط پس از بررسی موجودی رنگ و تأیید رسمی واحد فروش معتبر هستند.",
+      },
+      injection: {
+        badge: "خدمات تزریق کارمزدی",
+        number: "TP-INJ-2026-008",
+        version: "نسخه ۱ (جاری)",
+        date: "۲۹ آذر ۱۴۰۵",
+        valid: "۶ دی ۱۴۰۵",
+        inquiryRef: "کد پیگیری: TRJ-INJ208",
+        buyerName: "صنایع قطعه‌سازی نمونه",
+        buyerContact: "واحد مهندسی و تولید",
+        buyerPhone: "+98 9XX XXX XXXX",
+        buyerCity: "شهرک صنعتی شمس‌آباد",
+        specsHeading: "مشخصات فنی استعلام تزریق کارمزدی (قالب مشتری)",
+        specsTag: "بخش: INJECTION_SERVICE",
+        specs: [
+          ["قالب تولید", "متعلق به مشتری (تست اولیه)"],
+          ["ماده مصرفی", "طبق اعلام / تأمین مشتری"],
+          ["وزن تقریبی قطعه", "نمونه: ۱۸۵ گرم"],
+          ["بازه دستگاه پیشنهادی", "۳۰۰ تا ۴۵۰ تن (پس از بررسی قالب)"],
+        ],
+        items: [
+          {
+            pos: 1,
+            name: "تزریق کارمزدی قطعه صنعتی (نمونه نمایشی)",
+            sub: "محاسبه بر مبنای بررسی اولیه قالب، وزن قطعه و تیراژ درخواستی",
+            qty: "۱۰٬۰۰۰",
+            unit: "ضرب",
+            unitPrice: "۴۵٬۰۰۰",
+            lineTotal: "۴۵۰٬۰۰۰٬۰۰۰",
+          },
+          {
+            pos: 2,
+            name: "نصب، راه‌اندازی و نمونه‌گیری اولیه قالب",
+            sub: "تنظیم پارامترهای تزریق و ارائه نمونه تأیید جهت شروع تیراژ",
+            qty: "۱",
+            unit: "نوبت",
+            unitPrice: "۳۵٬۰۰۰٬۰۰۰",
+            lineTotal: "۳۵٬۰۰۰٬۰۰۰",
+          },
+        ],
+        subtotal: "۴۸۵٬۰۰۰٬۰۰۰ ریال",
+        discount: "۰ ریال",
+        additional: "۸٬۰۰۰٬۰۰۰ ریال",
+        tax: "۰ ریال",
+        total: "۴۹۳٬۰۰۰٬۰۰۰ ریال",
+        words: "مبلغ به حروف (نمونه): چهارصد و نود و سه میلیون ریال تمام",
+        delivery: "پس از تحویل سالم قالب توسط مشتری، انجام تست و تأیید نمونه اولیه؛ تحویل قطعات درب کارخانه کهریزک.",
+        payment: "پیش‌پرداخت جهت رزرو ظرفیت دستگاه و تسویه مابقی متناسب با تحویل پارت‌های تولیدی.",
+        notes: "مسئولیت سلامت مکانیکی قالب، هزینه تعمیرات احتمالی و تأمین مواد اولیه (در مدل کارمزدی) طبق توافق طرفین مشخص می‌شود.",
+      },
+      material: {
+        badge: "مواد اولیه و پلیمرها",
+        number: "TP-MAT-2026-019",
+        version: "نسخه ۱ (جاری)",
+        date: "۲۹ آذر ۱۴۰۵",
+        valid: "۳ دی ۱۴۰۵",
+        inquiryRef: "کد پیگیری: TRJ-MAT319",
+        buyerName: "کارگاه تولید قطعات پلاستیکی نمونه",
+        buyerContact: "واحد تأمین مواد",
+        buyerPhone: "+98 9XX XXX XXXX",
+        buyerCity: "چهاردانگه، تهران",
+        specsHeading: "مشخصات فنی استعلام مواد اولیه پلیمری",
+        specsTag: "بخش: MATERIAL",
+        specs: [
+          ["نوع پلیمر", "PP / PE (نمونه)"],
+          ["گرید درخواستی", "تزریقی (MFI طبق برگه فنی)"],
+          ["نوع تأمین", "فروش گرانول / بسته‌بندی کیسه"],
+          ["محل تحویل", "درب انبار کهریزک"],
+        ],
+        items: [
+          {
+            pos: 1,
+            name: "گرانول پلی‌پروپیلن (PP) گرید تزریقی (نمونه)",
+            sub: "بسته‌بندی کیسه ۲۵ کیلوگرمی · تأیید گرید و برند پیش از فاکتور نهایی",
+            qty: "۲٬۰۰۰",
+            unit: "کیلوگرم",
+            unitPrice: "۱٬۳۸۰٬۰۰۰",
+            lineTotal: "۲٬۷۶۰٬۰۰۰٬۰۰۰",
+          },
+          {
+            pos: 2,
+            name: "مستر بچ رنگ / افزودنی درخواستی (نمونه)",
+            sub: "صرفاً در صورت تأیید نمونه رنگ توسط مشتری",
+            qty: "۵۰",
+            unit: "کیلوگرم",
+            unitPrice: "۲٬۶۰۰٬۰۰۰",
+            lineTotal: "۱۳۰٬۰۰۰٬۰۰۰",
+          },
+        ],
+        subtotal: "۲٬۸۹۰٬۰۰۰٬۰۰۰ ریال",
+        discount: "− ۴۰٬۰۰۰٬۰۰۰ ریال",
+        additional: "۱۵٬۰۰۰٬۰۰۰ ریال",
+        tax: "۰ ریال",
+        total: "۲٬۸۶۵٬۰۰۰٬۰۰۰ ریال",
+        words: "مبلغ به حروف (نمونه): دو میلیارد و هشتصد و شصت و پنج میلیون ریال تمام",
+        delivery: "تحویل درب انبار کهریزک پس از تسویه و هماهنگی با واحد لجستیک. هزینه حمل بر عهده خریدار است.",
+        payment: "اعتبار نرخ مواد اولیه کوتاه‌مدت است؛ تسویه نهایی پیش از صدور حواله خروج انجام می‌شود.",
+        notes: "قیمت مواد اولیه پلیمری وابسته به شرایط روز بازار و تأیید نهایی واحد فروش است و این نمونه صرفاً جهت بررسی قالب سند است.",
+      },
+    };
+
+    function render(kind) {
+      const d = DATA[kind];
+      document.getElementById("doc-badge").textContent = d.badge;
+      document.getElementById("doc-number").textContent = d.number;
+      document.getElementById("doc-version").textContent = d.version;
+      document.getElementById("doc-date").textContent = d.date;
+      document.getElementById("doc-valid").textContent = d.valid;
+      document.getElementById("buyer-inquiry-ref").textContent = d.inquiryRef;
+      document.getElementById("buyer-name").textContent = d.buyerName;
+      document.getElementById("buyer-contact").textContent = d.buyerContact;
+      document.getElementById("buyer-phone").textContent = d.buyerPhone;
+      document.getElementById("buyer-city").textContent = d.buyerCity;
+      document.getElementById("specs-heading").textContent = d.specsHeading;
+      document.getElementById("specs-tag").textContent = d.specsTag;
+
+      const specsEl = document.getElementById("specs-grid");
+      specsEl.innerHTML = d.specs
+        .map(
+          ([k, v]) =>
+            `<div class="spec-item"><span class="spec-k">${k}</span><span class="spec-v">${v}</span></div>`
+        )
+        .join("");
+
+      const tbody = document.getElementById("items-body");
+      tbody.innerHTML = d.items
+        .map(
+          (item) => `
+          <tr>
+            <td class="center">${item.pos.toLocaleString("fa-IR")}</td>
+            <td>
+              <div class="item-name">${item.name}</div>
+              <div class="item-sub">${item.sub}</div>
+            </td>
+            <td class="center mono-num">${item.qty}</td>
+            <td class="center">${item.unit}</td>
+            <td class="num mono-num">${item.unitPrice}</td>
+            <td class="num mono-num" style="font-weight:700;">${item.lineTotal}</td>
+          </tr>`
+        )
+        .join("");
+
+      document.getElementById("sum-subtotal").textContent = d.subtotal;
+      document.getElementById("sum-discount").textContent = d.discount;
+      document.getElementById("sum-additional").textContent = d.additional;
+      document.getElementById("sum-tax").textContent = d.tax;
+      document.getElementById("sum-total").textContent = d.total;
+      document.getElementById("sum-words").textContent = d.words;
+      document.getElementById("term-delivery").textContent = d.delivery;
+      document.getElementById("term-payment").textContent = d.payment;
+      document.getElementById("term-notes").textContent = d.notes;
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.dataset.kind === kind;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => render(btn.dataset.kind));
+    });
+
+    const initial = new URLSearchParams(location.search).get("kind");
+    render(DATA[initial] ? initial : "product");
+  </script>
+</body>
+</html>

@@ -173,4 +173,4 @@ export const customerQuotationPdfUrl = (
   inquiryId: string,
   quotationId: string,
 ) =>
-  `${backend}/inquiries/${encodeURIComponent(inquiryId)}/quotations/${encodeURIComponent(quotationId)}/pdf`;
+  `/api/account/inquiries/${encodeURIComponent(inquiryId)}/quotations/${encodeURIComponent(quotationId)}/pdf`;

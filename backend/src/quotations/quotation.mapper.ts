@@ -40,6 +40,41 @@ export type QuotationRow = Prisma.QuotationGetPayload<{
   select: typeof quotationSelect;
 }>;
 
+export const quotationPdfSelect = {
+  ...quotationSelect,
+  inquiry: {
+    select: {
+      trackingCode: true,
+      type: true,
+      catalogItemName: true,
+      deliveryCity: true,
+      approximateQuantity: true,
+      quantityUnit: true,
+      requestedTiming: true,
+      moldStatus: true,
+      materialName: true,
+      color: true,
+      polymerName: true,
+      grade: true,
+      brand: true,
+      materialRequestKind: true,
+      materialCondition: true,
+      partDescription: true,
+      owner: {
+        select: {
+          displayName: true,
+          companyName: true,
+          mobile: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.QuotationSelect;
+
+export type QuotationPdfRow = Prisma.QuotationGetPayload<{
+  select: typeof quotationPdfSelect;
+}>;
+
 export function mapQuotation(row: QuotationRow): QuotationDto {
   return {
     id: row.id,

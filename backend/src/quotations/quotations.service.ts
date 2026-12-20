@@ -13,8 +13,9 @@ import type { QuotationDraftInputDto } from './quotation.dto.js';
 import {
   mapCustomerQuotation,
   mapQuotation,
+  quotationPdfSelect,
   quotationSelect,
-  type QuotationRow,
+  type QuotationPdfRow,
 } from './quotation.mapper.js';
 
 const conflict = (code: string, message: string) =>
@@ -729,14 +730,14 @@ export class QuotationsService {
   async pdfRowForStaff(
     inquiryId: string,
     quotationId: string,
-  ): Promise<QuotationRow> {
+  ): Promise<QuotationPdfRow> {
     const row = await this.prisma.quotation.findFirst({
       where: {
         id: quotationId,
         inquiryId,
         status: { in: ['SENT', 'SUPERSEDED', 'ACCEPTED', 'REJECTED'] },
       },
-      select: quotationSelect,
+      select: quotationPdfSelect,
     });
     if (!row) throw notFound();
     return row;
@@ -746,7 +747,7 @@ export class QuotationsService {
     ownerId: string,
     inquiryId: string,
     quotationId: string,
-  ): Promise<QuotationRow> {
+  ): Promise<QuotationPdfRow> {
     const row = await this.prisma.quotation.findFirst({
       where: {
         id: quotationId,
@@ -754,7 +755,7 @@ export class QuotationsService {
         status: { in: ['SENT', 'SUPERSEDED', 'ACCEPTED', 'REJECTED'] },
         inquiry: { ownerId },
       },
-      select: quotationSelect,
+      select: quotationPdfSelect,
     });
     if (!row) throw notFound();
     return row;
