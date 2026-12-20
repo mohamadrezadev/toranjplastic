@@ -18,5 +18,5 @@
 ## 4. Verification & Archive
 - [x] 4.1 Expand `backend/src/quotations/quotation-pdf.service.spec.ts` for `PRODUCT`, `INJECTION_SERVICE`, and `MATERIAL` snapshots.
 - [x] 4.2 Confirm backend tests, backend typecheck, frontend tests, and `pnpm check:architecture` pass.
-- [ ] 4.3 Verify real PDF download on `https://toranjplastic.ir` after deploy and inspect Persian shaping visually.
-- [ ] 4.4 Run `openspec archive fix-quotation-pdf-proxy-and-template` after verification.
+- [x] 4.3 Verify real PDF download on `https://toranjplastic.ir` after deploy and inspect Persian shaping visually.
+- [x] 4.4 Run `openspec archive fix-quotation-pdf-proxy-and-template` after verification.

@@ -48,15 +48,20 @@ Customer quotation list/detail endpoints SHALL include the authenticated inquiry
 - **THEN** the backend SHALL return the same safe 404 and disclose neither existence nor commercial data
 
 ### Requirement: Private deterministic PDF delivery
-The backend SHALL render a PDF from the immutable sent snapshot and stream it only from authenticated owner-scoped or authorized staff endpoints. The response MUST use `application/pdf`, a safe filename and `Cache-Control: private, no-store`; public URLs, raw storage paths and draft PDFs are forbidden.
+The backend SHALL render a branded A4 Persian RTL PDF from the immutable sent quotation snapshot (enriched with safe read-only inquiry and owner context for that quotation) and stream it only from authenticated owner-scoped or authorized staff endpoints. The frontend MUST link to same-origin Next.js proxy routes (`/api/account/inquiries/:id/quotations/:quotationId/pdf` and `/api/admin/inquiries/:id/quotations/:quotationId/pdf`) rather than exposing `BACKEND_API_URL` to the browser. Responses MUST use `application/pdf`, a safe filename, `Cache-Control: private, no-store`, and `X-Content-Type-Options: nosniff`; public URLs, raw storage paths, `InternalNote` content, and draft PDFs are forbidden.
 
 #### Scenario: Owner downloads the current PDF
-- **WHEN** the owner requests a sent quotation PDF
-- **THEN** the backend SHALL stream a valid PDF matching that exact version's stored values and SHALL not mutate business state
+- **WHEN** the authenticated inquiry owner opens the PDF link on the customer portal at 360, 390, 768, or 1280px
+- **THEN** the link SHALL target `/api/account/inquiries/:id/quotations/:quotationId/pdf` (never an internal backend hostname)
+- **AND** the proxy SHALL stream a valid A4 Persian RTL PDF containing the Toranj symbol, Jalali dates, seller/buyer details, inquiry-type specs (`PRODUCT`, `INJECTION_SERVICE`, `MATERIAL`, or `GENERAL_CONTACT`), exact stored items/totals, commercial terms, and non-tax-invoice disclaimer with `Cache-Control: private, no-store`
+
+#### Scenario: Staff downloads a quotation PDF via same-origin proxy
+- **WHEN** an authorized staff member opens the PDF link on the admin inquiry detail page
+- **THEN** the link SHALL target `/api/admin/inquiries/:id/quotations/:quotationId/pdf` and SHALL stream the same deterministic PDF with `Cache-Control: private, no-store`
 
 #### Scenario: Unauthorized PDF request
-- **WHEN** an anonymous, non-owner, or staff account without the required capability requests the document
-- **THEN** the backend SHALL return 401, safe 404, or 403 as appropriate and SHALL send no PDF bytes or private path
+- **WHEN** an anonymous user, non-owner customer, or staff account without `QUOTATION_MANAGEMENT` requests the PDF via backend or proxy, or anyone requests a `DRAFT` quotation PDF
+- **THEN** the endpoint SHALL return 401, safe 404, or 403 as appropriate with `Cache-Control: private, no-store` and SHALL send no PDF bytes, internal notes, or private paths
 
 ### Requirement: Responsive quotation interfaces
 The Admin inquiry detail SHALL provide accessible Persian RTL draft, item, totals, revision and send controls; the customer detail SHALL provide sent-version cards and private PDF download. Both interfaces SHALL cover loading, empty, validation, conflict, success and disabled states without unintended overflow at 360, 390, 768 and 1280 pixels in light and dark themes.
