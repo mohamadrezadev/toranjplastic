@@ -184,4 +184,21 @@ describe("injection-service detail route", () => {
     await expect(detailPage("future-service")).rejects.toThrow();
     expect(await generateMetadata({ params: Promise.resolve({ slug: "future-service" }) })).toEqual({ title: "خدمت پیدا نشد", robots: { index: false, follow: false } });
   });
+
+  it("links /injection-molding to published per-shot injection pricing guides", async () => {
+    vi.mocked(listServices).mockResolvedValue(collection([service]));
+    renderPage(await ServicesPage({ searchParams: Promise.resolve({}) }));
+    expect(screen.getByRole("link", { name: "عوامل محاسبه اجرت هر ضرب تزریق پلاستیک" })).toHaveAttribute(
+      "href",
+      "/articles/injection-molding-per-shot-cost-factors",
+    );
+    expect(screen.getByRole("link", { name: "مقایسه روش‌های ضربی، ساعتی و وزنی در اجرت تزریق" })).toHaveAttribute(
+      "href",
+      "/articles/injection-molding-per-shot-pricing-models",
+    );
+    expect(screen.getByRole("link", { name: "عوامل قیمت تمام‌شده قطعه تزریقی" })).toHaveAttribute(
+      "href",
+      "/articles/injection-molding-cost-factors",
+    );
+  });
 });

@@ -51,6 +51,7 @@ export async function GET(request: NextRequest) {
     "content-type": verifiedMime,
     "cache-control": PUBLIC_CACHE_CONTROL,
     "x-content-type-options": "nosniff",
+    "x-robots-tag": "noindex, nofollow",
   };
 
   const etag = upstream.headers.get("etag");

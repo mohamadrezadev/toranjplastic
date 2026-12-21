@@ -2,7 +2,8 @@ import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
-import { LinkProvider } from "@astryxdesign/core/Link";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link, LinkProvider } from "@astryxdesign/core/Link";
 import { Section } from "@astryxdesign/core/Section";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -10,7 +11,7 @@ import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
 import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles, landingStyles } from "@/components/content";
 import { Button } from "@/components/ui";
-import { INJECTION_CAPABILITY_KPIS, INJECTION_CAPABILITY_NOTE, INJECTION_HUB_FAQ } from "@/lib/injection-molding-landing";
+import { INJECTION_CAPABILITY_KPIS, INJECTION_CAPABILITY_NOTE, INJECTION_HUB_FAQ, INJECTION_PRICING_GUIDES } from "@/lib/injection-molding-landing";
 import { breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { getOptionalManagedPage, listServices, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
@@ -107,6 +108,18 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
             <Text as="p" size="sm" color="secondary">
               {INJECTION_CAPABILITY_NOTE}
             </Text>
+            <HStack gap={3} wrap="wrap" vAlign="center">
+              <Text as="span" size="sm" weight="semibold">
+                راهنمای محاسبه اجرت تزریق:
+              </Text>
+              <LinkProvider component="a">
+                {INJECTION_PRICING_GUIDES.map((guide) => (
+                  <Link key={guide.href} href={guide.href} size="sm">
+                    {guide.label}
+                  </Link>
+                ))}
+              </LinkProvider>
+            </HStack>
           </VStack>
         </Section>
         <Section id="service-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>

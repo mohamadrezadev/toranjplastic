@@ -16,6 +16,7 @@ export class PublicMediaController {
     response.setHeader('Cache-Control', 'public, max-age=300');
     response.setHeader('ETag', `"${result.etag}"`);
     response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('X-Robots-Tag', 'noindex, nofollow');
     return new StreamableFile(result.stream, { type: 'image/webp' });
   }
 }

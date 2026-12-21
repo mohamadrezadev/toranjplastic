@@ -67,6 +67,7 @@ describe("GET /api/cms-media", () => {
     );
     const response = await GET(request);
     expect(response.status).toBe(200);
+    expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
     expect(fetchMock.mock.calls[0][0]).toBe("http://minio:9000/toranj-cms/cms/hero.png");
   });
 

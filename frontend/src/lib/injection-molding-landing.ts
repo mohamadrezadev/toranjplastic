@@ -49,6 +49,26 @@ export const INJECTION_CAPABILITY_KPIS: readonly InjectionLandingKpi[] = [
 export const INJECTION_CAPABILITY_NOTE =
   "در این مرحله خدمات طراحی یا ساخت قالب ارائه نمی‌شود و تولید با قالب آماده مشتری انجام می‌گیرد؛ هزینه هر سفارش پس از بررسی جنس مواد، وزن قطعه، سیکل تولید و تیراژ با پیش‌فاکتور رسمی اعلام می‌شود.";
 
+export interface InjectionGuideLink {
+  label: string;
+  href: string;
+}
+
+export const INJECTION_PRICING_GUIDES: readonly InjectionGuideLink[] = [
+  {
+    label: "عوامل محاسبه اجرت هر ضرب تزریق پلاستیک",
+    href: "/articles/injection-molding-per-shot-cost-factors",
+  },
+  {
+    label: "مقایسه روش‌های ضربی، ساعتی و وزنی در اجرت تزریق",
+    href: "/articles/injection-molding-per-shot-pricing-models",
+  },
+  {
+    label: "عوامل قیمت تمام‌شده قطعه تزریقی",
+    href: "/articles/injection-molding-cost-factors",
+  },
+];
+
 export const INJECTION_HUB_FAQ: readonly InjectionLandingFaq[] = [
   {
     question: "تزریق پلاستیک اجرتی و کارمزدی در ترنج پلاستیک چگونه انجام می‌شود؟",
