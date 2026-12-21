@@ -12,22 +12,9 @@ import {
   resetPasswordWithToken,
   verifyLoginOtp,
 } from "@/lib/auth";
+import { loginDestination, safeCustomerNext } from "./auth-routing";
 
 const value = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
-
-function safeCustomerNext(next: string) {
-  if (!next.startsWith("/") || next.startsWith("//")) return "";
-  return next === "/account" || next.startsWith("/account/") || next === "/inquiry" || next.startsWith("/inquiry/")
-    ? next
-    : "";
-}
-
-function loginDestination(next: string, isStaff: boolean) {
-  const fallback = isStaff ? "/admin" : "/account";
-  if (!next.startsWith("/") || next.startsWith("//")) return fallback;
-  if (isStaff) return next === "/admin" || next.startsWith("/admin/") ? next : fallback;
-  return safeCustomerNext(next) || fallback;
-}
 
 export async function loginAction(form: FormData) {
   const safeNext = safeCustomerNext(value(form, "next"));

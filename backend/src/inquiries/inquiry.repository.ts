@@ -8,6 +8,7 @@ import type {
   AdminMutationResult,
   CustomerInquiry,
   CustomerInquiryDetail,
+  CustomerInquirySummary,
   CustomerMessageMutationResult,
   InquiryCreateInput,
   InquiryListQuery,
@@ -38,6 +39,7 @@ export interface InquiryRepository {
   recordSuspiciousEvent(action: string, ownerId: string, metadata: Record<string, unknown>): Promise<void>;
   create(ownerId: string, input: InquiryCreateInput): Promise<CustomerInquiry>;
   list(ownerId: string, query: InquiryListQuery): Promise<InquiryPage>;
+  summary(ownerId: string): Promise<CustomerInquirySummary>;
   getOwned(ownerId: string, id: string): Promise<CustomerInquiryDetail | null>;
   customerAddMessage(ownerId: string, id: string, text: string, actorId: string): Promise<CustomerMessageMutationResult>;
   adminList(query: AdminInquiryListQuery): Promise<AdminInquiryPage>;

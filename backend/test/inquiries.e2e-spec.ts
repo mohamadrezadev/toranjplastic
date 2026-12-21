@@ -77,4 +77,19 @@ describe('customer inquiries API contract', () => {
     await authenticated('get', '/api/v1/inquiries/i-other').expect(404);
     expect(prisma.inquiry.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'i-other', ownerId: 'u1' } }));
   });
+
+  it('returns owner-scoped inquiry summary with no-store and rejects unauthenticated requests', async () => {
+    prisma.inquiry.count
+      .mockResolvedValueOnce(4)
+      .mockResolvedValueOnce(3)
+      .mockResolvedValueOnce(1);
+
+    const response = await authenticated('get', '/api/v1/inquiries/summary').expect(200);
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.body).toEqual({ total: 4, open: 3, quoted: 1 });
+    expect(prisma.inquiry.count).toHaveBeenNthCalledWith(1, { where: { ownerId: 'u1' } });
+    expect(prisma.inquiry.count).toHaveBeenNthCalledWith(3, { where: { ownerId: 'u1', status: 'QUOTED' } });
+
+    await request(app.getHttpServer()).get('/api/v1/inquiries/summary').expect(401);
+  });
 });

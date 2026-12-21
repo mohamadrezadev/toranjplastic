@@ -41,6 +41,7 @@ export interface CustomerInquiryDetail extends CustomerInquiry {
 }
 
 export interface InquiryPage { items: CustomerInquiry[]; page: number; pageSize: number; total: number; pageCount: number }
+export interface CustomerInquirySummary { total: number; open: number; quoted: number }
 export class InquiryApiError extends Error {
   constructor(
     public status: number,
@@ -68,6 +69,8 @@ export function isCustomerInquiry(value: unknown): value is CustomerInquiry {
 
 const isInquiryMessage = (value: unknown): value is InquiryMessage => record(value) && typeof value.id === "string" && (value.senderType === "CUSTOMER" || value.senderType === "STAFF") && typeof value.authorDisplayName === "string" && typeof value.text === "string" && typeof value.createdAt === "string";
 export const isCustomerInquiryDetail = (value: unknown): value is CustomerInquiryDetail => isCustomerInquiry(value) && record(value) && Array.isArray(value.messages) && value.messages.every(isInquiryMessage);
+const isCount = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0;
+export const isCustomerInquirySummary = (value: unknown): value is CustomerInquirySummary => record(value) && isCount(value.total) && isCount(value.open) && isCount(value.quoted);
 
 async function parse(response: Response) {
   if (!response.ok) {
@@ -97,6 +100,12 @@ async function parse(response: Response) {
     throw new InquiryApiError(response.status, detail, code, existingInquiryId, trackingCode);
   }
   try { return await response.json() as unknown; } catch { throw new InquiryApiError(502); }
+}
+
+export async function getCustomerInquirySummary(): Promise<CustomerInquirySummary> {
+  const payload = await parse(await fetch(`${backend}/inquiries/summary`, { cache: "no-store", headers: await protectedHeaders() }));
+  if (!isCustomerInquirySummary(payload)) throw new InquiryApiError(502);
+  return payload;
 }
 
 export async function listInquiries(filters: { type?: string; status?: string; page?: number } = {}): Promise<InquiryPage> {

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Optional, Param, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, Optional, Param, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import type { Response } from 'express';
 import { AuthGuard, CsrfGuard } from '../identity/auth.guard.js';
 import type { AuthenticatedRequest } from '../identity/identity.types.js';
@@ -16,8 +16,15 @@ export class InquiryController {
   private ownerId(request: AuthenticatedRequest) { return request.auth!.account.id; }
 
   @Get()
+  @Header('Cache-Control', 'no-store')
   list(@Query() query: InquiryListQueryDto, @Req() request: AuthenticatedRequest) {
     return this.inquiries.list(this.ownerId(request), query);
+  }
+
+  @Get('summary')
+  @Header('Cache-Control', 'no-store')
+  summary(@Req() request: AuthenticatedRequest) {
+    return this.inquiries.summary(this.ownerId(request));
   }
 
   @Get(':id')

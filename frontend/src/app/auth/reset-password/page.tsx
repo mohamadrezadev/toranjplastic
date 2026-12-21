@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Link } from "@astryxdesign/core/Link";
-import { Text } from "@astryxdesign/core/Text";
 import { Alert } from "@/components/feedback";
 import { Button, Input } from "@/components/ui";
 import { resetPasswordTokenAction } from "../actions";
+import { AuthForm } from "../AuthForm";
 import { AuthFrame, AuthPanel } from "../AuthFrame";
 import styles from "../Auth.module.css";
 
@@ -25,7 +25,7 @@ export default async function ResetPasswordPage({
   const token = state.token?.trim() ?? "";
 
   return (
-    <AuthFrame>
+    <AuthFrame mode="reset">
       <AuthPanel
         id="reset-password-title"
         eyebrow="حساب کاربری / رمز جدید"
@@ -37,7 +37,7 @@ export default async function ResetPasswordPage({
         ) : null}
 
         {token ? (
-          <form action={resetPasswordTokenAction} className={styles.form}>
+          <AuthForm action={resetPasswordTokenAction} className={styles.form}>
             <input type="hidden" name="token" value={token} />
             <Input
               label="رمز عبور جدید (حداقل ۱۰ کاراکتر)"
@@ -51,7 +51,7 @@ export default async function ResetPasswordPage({
             <Button type="submit" className={styles.submit}>
               ثبت رمز عبور جدید
             </Button>
-          </form>
+          </AuthForm>
         ) : (
           <Alert
             variant="danger"
@@ -59,11 +59,11 @@ export default async function ResetPasswordPage({
           />
         )}
 
-        <Text as="p" color="secondary">
-          <Link href="/auth/login" hasUnderline>
+        <nav aria-label="گزینه‌های بازگشت" className={styles.formLinks}>
+          <Link href="/auth/login" hasUnderline className={styles.formLink}>
             بازگشت به صفحه ورود
           </Link>
-        </Text>
+        </nav>
       </AuthPanel>
     </AuthFrame>
   );

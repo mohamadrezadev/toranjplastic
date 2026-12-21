@@ -4,6 +4,7 @@ import { useActionState, useRef, type FormEvent } from "react";
 import { Alert } from "@/components/feedback";
 import { Button, Input } from "@/components/ui";
 import { loginAction } from "../actions";
+import { dispatchAuthPulse } from "../AuthForm";
 import styles from "../Auth.module.css";
 
 interface LoginFormState {
@@ -58,6 +59,7 @@ export function LoginForm({ next, initialError, submitAction = loginAction }: Lo
       return;
     }
     submittingRef.current = true;
+    dispatchAuthPulse();
   };
 
   return (

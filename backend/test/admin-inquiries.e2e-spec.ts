@@ -29,7 +29,7 @@ describe('admin inquiry API contract', () => {
   const repository: InquiryRepository = {
     findPublishedProduct: vi.fn(), findPublishedService: vi.fn(), findPublishedMaterial: vi.fn(),
     findByIdempotencyKey: vi.fn(), findRecentDuplicate: vi.fn(), recordSuspiciousEvent: vi.fn().mockResolvedValue(undefined),
-    create: vi.fn(), list: vi.fn(), getOwned: vi.fn(), customerAddMessage: vi.fn(),
+    create: vi.fn(), list: vi.fn(), summary: vi.fn(), getOwned: vi.fn(), customerAddMessage: vi.fn(),
     adminList: vi.fn(), adminSummary: vi.fn(), adminAssignees: vi.fn(), getAdmin: vi.fn(), adminTransitionStatus: vi.fn(), adminAssign: vi.fn(), adminAddNote: vi.fn(), adminAddMessage: vi.fn(),
   };
   const prisma = { authSession: { findUnique: vi.fn() } };

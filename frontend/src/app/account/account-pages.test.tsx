@@ -8,7 +8,7 @@ import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 
 vi.mock("@/lib/inquiries", async () => {
   const actual = await vi.importActual<typeof import("@/lib/inquiries")>("@/lib/inquiries");
-  return { ...actual, listInquiries: vi.fn(), getInquiry: vi.fn(), addInquiryMessage: vi.fn() };
+  return { ...actual, getCustomerInquirySummary: vi.fn(), listInquiries: vi.fn(), getInquiry: vi.fn(), addInquiryMessage: vi.fn() };
 });
 vi.mock("@/lib/customer-quotations", async () => {
   const actual = await vi.importActual<typeof import("@/lib/customer-quotations")>("@/lib/customer-quotations");
@@ -20,7 +20,7 @@ vi.mock("./inquiries/[id]/actions", () => ({
   rejectCustomerQuotationAction: vi.fn(),
 }));
 
-import { InquiryApiError, getInquiry, listInquiries, type CustomerInquiryDetail } from "@/lib/inquiries";
+import { InquiryApiError, getCustomerInquirySummary, getInquiry, listInquiries, type CustomerInquiryDetail } from "@/lib/inquiries";
 import { listCustomerQuotations } from "@/lib/customer-quotations";
 import AccountPage from "./page";
 import AccountError from "./error";
@@ -56,6 +56,7 @@ const detail = (overrides: Partial<CustomerInquiryDetail> = {}): CustomerInquiry
 }) as CustomerInquiryDetail;
 
 beforeEach(() => {
+  vi.mocked(getCustomerInquirySummary).mockReset();
   vi.mocked(listInquiries).mockReset();
   vi.mocked(getInquiry).mockReset();
   vi.mocked(listCustomerQuotations).mockReset();
@@ -63,14 +64,32 @@ beforeEach(() => {
 });
 
 describe("customer overview", () => {
-  it("shows one heading, a hero action, two named destination links and the privacy note", async () => {
-    const { container } = renderPage(<AccountPage />);
+  it("shows one heading, real inquiry summary counters, a hero action, two named destination links and the privacy note", async () => {
+    vi.mocked(getCustomerInquirySummary).mockResolvedValue({ total: 3, open: 2, quoted: 1 });
+    const { container } = renderPage(await AccountPage());
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1, name: "مدیریت درخواست‌ها، ساده و شفاف" })).toBeInTheDocument();
+    const summaryRegion = screen.getByRole("region", { name: "خلاصه وضعیت درخواست‌ها" });
+    expect(within(summaryRegion).getByText("درخواست‌های باز")).toBeInTheDocument();
+    expect(within(summaryRegion).getByText("۲")).toBeInTheDocument();
+    expect(within(summaryRegion).getByText("پیشنهاد در انتظار پاسخ")).toBeInTheDocument();
+    expect(within(summaryRegion).getByText("۱")).toBeInTheDocument();
+    expect(within(summaryRegion).getByText("کل درخواست‌ها")).toBeInTheDocument();
+    expect(within(summaryRegion).getByText("۳")).toBeInTheDocument();
+    expect(screen.getByText("نوع درخواست را انتخاب کنید و فقط اطلاعاتی را که از آن مطمئن هستید ثبت نمایید.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "ثبت درخواست جدید" })).toHaveAttribute("href", "/inquiry");
     expect(screen.getByRole("link", { name: "درخواست‌های من" })).toHaveAttribute("href", "/account/inquiries");
     expect(screen.getByRole("link", { name: "درخواست تازه" })).toHaveAttribute("href", "/inquiry");
     expect(screen.getByText(/فقط در نشست معتبر شما نمایش داده می‌شود/)).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("omits the summary strip cleanly without fabricating zero defaults when summary fails", async () => {
+    vi.mocked(getCustomerInquirySummary).mockRejectedValue(new InquiryApiError(503));
+    const { container } = renderPage(await AccountPage());
+    expect(screen.queryByRole("region", { name: "خلاصه وضعیت درخواست‌ها" })).not.toBeInTheDocument();
+    expect(screen.queryByText("درخواست‌های باز")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "ثبت درخواست جدید" })).toHaveAttribute("href", "/inquiry");
     expect(await axe(container)).toHaveNoViolations();
   });
 });

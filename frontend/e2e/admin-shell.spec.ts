@@ -156,3 +156,41 @@ test("an unauthenticated visit is redirected to sign-in without any admin shell 
   await expect(page.getByRole("navigation", { name: "بخش‌های پنل مدیریت" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "خروج امن" })).toHaveCount(0);
 });
+
+for (const theme of themes) {
+  test(`admin dashboard renders real inquiry summary counters and avoids desktop double vertical scrollbar in ${theme}`, async ({ page }) => {
+    await signIn(page);
+    await openThemed(page, "/admin", theme);
+
+    const inboxCard = page.getByRole("link", { name: /کارتابل استعلام‌ها/ });
+    await expect(inboxCard).toBeVisible();
+    await expect(inboxCard.getByText("۱ کل درخواست")).toBeVisible();
+    await expect(inboxCard.getByText("۱ بدون مسئول")).toBeVisible();
+    await expect(inboxCard.getByText("۱ ثبت‌شده")).toBeVisible();
+
+    if (!isPhoneFrame(page)) {
+      const scrollState = await page.evaluate(() => {
+        const bodyStyle = getComputedStyle(document.body);
+        const aside = document.querySelector("aside");
+        return {
+          bodyOverflowY: bodyStyle.overflowY,
+          sidebarScrollHeight: aside?.scrollHeight ?? 0,
+          sidebarClientHeight: aside?.clientHeight ?? 0,
+        };
+      });
+      expect(scrollState.bodyOverflowY, "body must not create a nested vertical scroll container").toBe("visible");
+      expect(scrollState.sidebarScrollHeight, "desktop sidebar must fit without vertical scrollbar at 800px height").toBeLessThanOrEqual(scrollState.sidebarClientHeight);
+    }
+
+    await expectNoHorizontalOverflow(page, `/admin (${theme})`);
+    expect(await seriousAxeViolations(page), `/admin axe (${theme})`).toEqual([]);
+  });
+}
+
+test("operator does not see inquiry summary card or counters on /admin", async ({ page }) => {
+  await signIn(page, "operator");
+  await openThemed(page, "/admin", "light");
+  await expect(page.getByRole("link", { name: /کارتابل استعلام‌ها/ })).toHaveCount(0);
+  await expect(page.locator("main").getByRole("link", { name: /^محصولات/ })).toBeVisible();
+  expect(await seriousAxeViolations(page)).toEqual([]);
+});

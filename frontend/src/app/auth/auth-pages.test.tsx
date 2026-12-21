@@ -4,22 +4,50 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
+
+const { redirectIfAuthenticatedMock, redirectMock } = vi.hoisted(() => ({
+  redirectIfAuthenticatedMock: vi.fn(),
+  redirectMock: vi.fn((destination: string) => {
+    throw new Error(`REDIRECT:${destination}`);
+  }),
+}));
+
+vi.mock("./session-redirect", () => ({
+  redirectIfAuthenticated: redirectIfAuthenticatedMock,
+}));
+vi.mock("next/navigation", () => ({
+  redirect: redirectMock,
+}));
+
 import { AuthStatus } from "./AuthFrame";
 import { LoginForm } from "./login/LoginForm";
 import LoginPage from "./login/page";
+import OtpRedirectPage from "./otp/page";
 import RegisterPage from "./register/page";
+import ForgotPasswordPage from "./forgot-password/page";
+import ResetPasswordPage from "./reset-password/page";
 
 function PersianAstryx({ children }: { children: ReactNode }) {
-  return <InternationalizationProvider locale="fa-IR" dir="rtl" overrides={astryxPersianOverrides}>{children}</InternationalizationProvider>;
+  return (
+    <InternationalizationProvider locale="fa-IR" dir="rtl" overrides={astryxPersianOverrides}>
+      {children}
+    </InternationalizationProvider>
+  );
 }
 
 const renderPage = (ui: ReactNode) => render(ui, { wrapper: PersianAstryx });
 
 describe("authentication pages", () => {
-  it("renders an accessible Persian login form and generic error", async () => {
-    const { container } = renderPage(await LoginPage({ searchParams: Promise.resolve({ error: "invalid" }) }));
+  beforeEach(() => {
+    vi.clearAllMocks();
+    redirectIfAuthenticatedMock.mockResolvedValue(undefined);
+  });
+
+  it("renders an accessible Persian login form, Hybrid #4 showcase without location badge, and generic error", async () => {
+    const { container } = renderPage(await LoginPage({ searchParams: Promise.resolve({ error: "invalid", next: "/account" }) }));
+    expect(redirectIfAuthenticatedMock).toHaveBeenCalledWith("/account");
     expect(container.querySelectorAll("main")).toHaveLength(1);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1, name: "ورود به حساب" })).toBeInTheDocument();
@@ -28,8 +56,36 @@ describe("authentication pages", () => {
     expect(screen.getByLabelText(/رمز عبور/)).toHaveAttribute("type", "password");
     expect(screen.getByRole("alert")).toHaveTextContent("شماره موبایل یا رمز عبور صحیح نیست.");
     expect(screen.getByRole("alert")).not.toHaveTextContent(/وجود ندارد|غیرفعال|ادمین/);
-    expect(screen.getByRole("link", { name: "ثبت‌نام کنید" })).toHaveAttribute("href", "/auth/register");
+    expect(screen.getByRole("link", { name: "ثبت‌نام کنید" })).toHaveAttribute("href", "/auth/register?next=%2Faccount");
+    expect(container.querySelector('aside[data-toranj-surface="inverse"]')).toBeNull();
+    expect(container.textContent).not.toContain("کهریزک");
+    expect(container.textContent).not.toContain("پورتال B2B");
+    expect(screen.getByText("از آشنایی تا پیگیری، همراه مسیر شما.")).toBeInTheDocument();
+    expect(screen.getByText("ثبت استعلام مشتری")).toBeInTheDocument();
+    expect(container.querySelector('a[href="/"]')).not.toBeNull();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("renders OTP mode copy and passes axe", async () => {
+    const { container } = renderPage(await LoginPage({ searchParams: Promise.resolve({ mode: "otp" }) }));
+    expect(screen.getByRole("heading", { level: 1, name: "ورود با کد پیامکی" })).toBeInTheDocument();
+    expect(screen.getByText("ورود سریع و امن بدون نیاز به رمز.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "ورود با رمز عبور" })).toHaveAttribute("href", "/auth/login");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("routes /auth/otp through redirectIfAuthenticated and forwards query parameters", async () => {
+    await expect(
+      OtpRedirectPage({
+        searchParams: Promise.resolve({
+          next: "/inquiry/product",
+          sent: "1",
+          mobile: "09123456789",
+          error: "invalid_otp",
+        }),
+      }),
+    ).rejects.toThrow("REDIRECT:/auth/login?mode=otp&sent=1&mobile=09123456789&error=invalid_otp&next=%2Finquiry%2Fproduct");
+    expect(redirectIfAuthenticatedMock).toHaveBeenCalledWith("/inquiry/product");
   });
 
   it("announces a created account politely and preserves next across login and register links", async () => {
@@ -40,19 +96,34 @@ describe("authentication pages", () => {
     expect(screen.getByRole("link", { name: "ثبت‌نام کنید" })).toHaveAttribute("href", "/auth/register?next=%2Finquiry%2Fproduct%3Fslug%3Ds1");
   });
 
-  it("renders registration without a role selector", async () => {
-    const { container } = renderPage(await RegisterPage({ searchParams: Promise.resolve({}) }));
+  it("renders registration without a role selector and with registration showcase copy", async () => {
+    const { container } = renderPage(await RegisterPage({ searchParams: Promise.resolve({ next: "/account" }) }));
+    expect(redirectIfAuthenticatedMock).toHaveBeenCalledWith("/account");
     expect(screen.getByRole("heading", { level: 1, name: "ایجاد حساب مشتری" })).toBeInTheDocument();
+    expect(screen.getByText("شروع همکاری سریع با ترنج پلاستیک.")).toBeInTheDocument();
     expect(screen.queryByLabelText(/نقش/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "ایجاد حساب" })).toBeEnabled();
     expect(screen.getByLabelText(/ایمیل/)).toHaveAttribute("dir", "ltr");
-    expect(screen.getByRole("link", { name: "وارد شوید" })).toHaveAttribute("href", "/auth/login");
+    expect(screen.getByRole("link", { name: "وارد شوید" })).toHaveAttribute("href", "/auth/login?next=%2Faccount");
     expect(await axe(container)).toHaveNoViolations();
   });
 
   it("states a registration failure without revealing why", async () => {
     renderPage(await RegisterPage({ searchParams: Promise.resolve({ error: "invalid" }) }));
     expect(screen.getByRole("alert")).toHaveTextContent("امکان ایجاد حساب با اطلاعات واردشده وجود ندارد.");
+  });
+
+  it("renders forgot-password and reset-password with Hybrid #4 mode copy and passes axe", async () => {
+    const forgot = renderPage(await ForgotPasswordPage({ searchParams: Promise.resolve({}) }));
+    expect(redirectIfAuthenticatedMock).toHaveBeenCalled();
+    expect(screen.getByText("دسترسی دوباره در چند ثانیه.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "بازگشت به صفحه ورود" })).toHaveAttribute("href", "/auth/login");
+    expect(await axe(forgot.container)).toHaveNoViolations();
+    forgot.unmount();
+
+    const reset = renderPage(await ResetPasswordPage({ searchParams: Promise.resolve({ token: "valid-token" }) }));
+    expect(screen.getByText("تنظیم رمز عبور تازه و بازگشت امن.")).toBeInTheDocument();
+    expect(await axe(reset.container)).toHaveNoViolations();
   });
 });
 

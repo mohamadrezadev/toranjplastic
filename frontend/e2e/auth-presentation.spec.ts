@@ -172,7 +172,7 @@ for (const theme of themes) {
 
 test("login shows immediate loading state, blocks duplicate submits, and completes redirect", async ({ page }) => {
   await openThemed(page, "/auth/login", "light");
-  const mobile = mobileFor(page, "0912000");
+  const mobile = mobileFor(page, "0912001");
   const before = await loginAttempts(page, mobile);
 
   let releaseRequest!: () => void;
@@ -221,7 +221,7 @@ test("login shows immediate loading state, blocks duplicate submits, and complet
 
 test("login recovers from aborted request, clears loading, and allows retry", async ({ page }) => {
   await openThemed(page, "/auth/login", "light");
-  const mobile = mobileFor(page, "0912000");
+  const mobile = mobileFor(page, "0912002");
   const before = await loginAttempts(page, mobile);
   let postCount = 0;
 
@@ -256,4 +256,114 @@ test("login recovers from aborted request, clears loading, and allows retry", as
   await expect(page.getByRole("heading", { name: "پنل مدیریت" })).toBeVisible();
   expect(postCount).toBe(2);
   expect(await loginAttempts(page, mobile)).toBe(before + 1);
+});
+
+for (const theme of themes) {
+  test(`Hybrid #4 showcase, touch targets (>=36px), and RTL layout hold on auth routes in ${theme}`, async ({ page }) => {
+    const width = page.viewportSize()?.width ?? 1280;
+    const isMobileOrTablet = width <= 768;
+
+    for (const path of ["/auth/login", "/auth/login?mode=otp", "/auth/register", "/auth/forgot-password"]) {
+      const problems = watchRuntime(page);
+      await openThemed(page, path, theme);
+
+      const aside = page.locator("aside");
+      await expect(aside).toBeVisible();
+      await expect(aside).not.toHaveAttribute("data-toranj-surface", "inverse");
+      await expect(page.getByText(/کهریزک|پورتال B2B/)).toHaveCount(0);
+      await expect(page.locator('a[href="/"]').first()).toHaveAttribute("href", "/");
+
+      const showcaseBox = (await aside.boundingBox())!;
+      const panelBox = (await page.locator("main section").first().boundingBox())!;
+      const glassCard = page.getByText("ثبت استعلام مشتری");
+
+      if (isMobileOrTablet) {
+        await expect(glassCard).toBeHidden();
+        expect(showcaseBox.height, `${path} compact mobile showcase height`).toBeLessThanOrEqual(190);
+        expect(showcaseBox.y, `${path} showcase above form on mobile`).toBeLessThan(panelBox.y);
+      } else {
+        await expect(glassCard).toBeVisible();
+        expect(panelBox.x + panelBox.width, `${path} form panel on RTL inline-start`).toBeGreaterThan(showcaseBox.x + showcaseBox.width);
+      }
+
+      const smallControls = await page.locator("main").evaluate((main) => {
+        const offenders: string[] = [];
+        for (const el of main.querySelectorAll<HTMLElement>("a[href], button, input:not([type='hidden'])")) {
+          const style = getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden") continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 && rect.height === 0) continue;
+          let targetHeight = rect.height;
+          if (el.tagName === "INPUT") {
+            let parent: HTMLElement | null = el.parentElement;
+            for (let depth = 0; parent && depth < 4; depth += 1, parent = parent.parentElement) {
+              targetHeight = Math.max(targetHeight, parent.getBoundingClientRect().height);
+            }
+          }
+          if (targetHeight < 36) {
+            offenders.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? el.getAttribute("name") ?? "").trim().slice(0, 24)}" ${Math.round(targetHeight)}px`);
+          }
+        }
+        return offenders;
+      });
+      expect(smallControls, `${path} (${theme}) all interactive controls >= 36px`).toEqual([]);
+
+      await expectNoHorizontalOverflow(page, `${path} Hybrid #4 (${theme})`);
+      expect(await seriousAxeViolations(page), `${path} Hybrid #4 axe (${theme})`).toEqual([]);
+      expect(problems()).toEqual([]);
+    }
+  });
+}
+
+test("reduced motion draws static Hybrid #4 canvas without 3D pointer tilt", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const problems = watchRuntime(page);
+  await openThemed(page, "/auth/login", "dark");
+
+  const aside = page.locator("aside");
+  const box = (await aside.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.35);
+
+  const glassCard = page.locator("aside article");
+  if (await glassCard.isVisible()) {
+    await expect(glassCard).toHaveCSS("transform", "none");
+  }
+  expect(problems()).toEqual([]);
+});
+
+test("/auth/otp routes cleanly to OTP login with preserved query params", async ({ page }) => {
+  await page.goto("/auth/otp?next=%2Faccount");
+  await expect(page).toHaveURL(/\/auth\/login\?mode=otp&next=%2Faccount$/);
+  await expect(page.getByRole("heading", { level: 1, name: "ورود با کد پیامکی", exact: true })).toBeVisible();
+});
+
+test("already-authenticated sessions redirect away from auth entry routes", async ({ page }, testInfo) => {
+  const baseURL = String(testInfo.project.use.baseURL ?? "http://127.0.0.1:3100");
+  const addSession = (value: string) =>
+    page.context().addCookies([
+      { name: "toranj_session", value, url: baseURL, httpOnly: true, sameSite: "Lax" as const },
+    ]);
+
+  await addSession("customer-auth-redirect");
+  await page.goto("/auth/login");
+  await expect(page).toHaveURL(/\/account$/);
+
+  await page.goto("/auth/login?next=%2Faccount%2F%0D%0ALocation%3A%20https%3A%2F%2Fevil.com");
+  await expect(page).toHaveURL(/\/account$/);
+
+  await page.goto("/auth/login?next=%2Faccount%2F..%2Fadmin");
+  await expect(page).toHaveURL(/\/account$/);
+
+  await page.goto("/auth/otp");
+  await expect(page).toHaveURL(/\/account$/);
+
+  await page.context().clearCookies();
+  await addSession("admin-auth-redirect");
+  await page.goto("/auth/register");
+  await expect(page).toHaveURL(/\/admin$/);
+
+  await page.context().clearCookies();
+  await addSession("customer-incomplete-redirect");
+  await page.goto("/auth/login?next=%2Finquiry%2Fproduct");
+  await expect(page).toHaveURL(/\/auth\/complete-profile\?next=%2Finquiry%2Fproduct$/);
 });

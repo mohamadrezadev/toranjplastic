@@ -7,10 +7,14 @@
 .lead { max-width: 48rem; }
 
 /* Overview */
-.hero { min-width: 0; padding: clamp(1.35rem, 4vw, 3rem); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; overflow: hidden; color: var(--color-hero-ink); background: radial-gradient(circle at 12% 10%, rgb(255 178 122 / 22%), transparent 28%), linear-gradient(135deg, var(--color-hero), #1d405c); }
+.summaryStrip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.summaryCard { min-width: 0; }
+.summaryValue { color: var(--color-brand-action); font-size: 1.45rem; line-height: 1.2; }
+.hero { min-width: 0; padding: clamp(1.35rem, 3.2vw, 2.5rem); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: clamp(1.25rem, 2.5vw, 2rem); overflow: hidden; color: var(--color-hero-ink); background: radial-gradient(circle at 12% 10%, rgb(255 178 122 / 22%), transparent 28%), linear-gradient(135deg, var(--color-hero), #1d405c); }
 .hero::after { content: ""; width: 15rem; height: 15rem; position: absolute; inset-block-end: -9rem; inset-inline-start: -5rem; border: 1.5rem solid rgb(255 255 255 / 7%); border-radius: 50%; pointer-events: none; }
 .heroCopy { max-width: 42rem; position: relative; z-index: 1; }
 .heroTitle { margin-block: .7rem; font-size: clamp(1.6rem, 3vw, 2.5rem); line-height: 1.45; }
+.heroText { text-wrap: pretty; }
 .heroAction { position: relative; z-index: 1; }
 .quickGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .quickCard { min-width: 0; min-height: 11rem; position: relative; overflow: hidden; }
@@ -55,4 +59,4 @@
 
 @media (max-width: 64rem) { .details { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 48rem) { .hero { grid-template-columns: minmax(0, 1fr); align-items: start; } .heroAction { width: 100%; } .heroAction > * { width: 100%; } .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filters button { grid-column: 1 / -1; width: 100%; } }
-@media (max-width: 35rem) { .quickGrid, .filters, .details { grid-template-columns: minmax(0, 1fr); } .quickCard { min-height: 7.75rem; } .filters button { grid-column: auto; } .message { max-width: 96%; } .composer button { width: 100%; } }
+@media (max-width: 35rem) { .summaryStrip, .quickGrid, .filters, .details { grid-template-columns: minmax(0, 1fr); } .quickCard { min-height: 7.75rem; } .filters button { grid-column: auto; } .message { max-width: 96%; } .composer button { width: 100%; } }

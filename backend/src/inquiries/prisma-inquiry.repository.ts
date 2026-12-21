@@ -10,6 +10,7 @@ import type {
   AdminInquiryListQuery,
   CustomerInquiry,
   CustomerInquiryDetail,
+  CustomerInquirySummary,
   InquiryCreateInput,
   InquiryListQuery,
 } from './inquiry.types.js';
@@ -387,6 +388,20 @@ export class PrismaInquiryRepository implements InquiryRepository {
       this.prisma.inquiry.findMany({ where, skip: (query.page - 1) * query.pageSize, take: query.pageSize, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], select }),
     ]);
     return { items: rows.map(mapCustomerInquiry), page: query.page, pageSize: query.pageSize, total, pageCount: Math.ceil(total / query.pageSize) };
+  }
+
+  async summary(ownerId: string): Promise<CustomerInquirySummary> {
+    const [total, open, quoted] = await Promise.all([
+      this.prisma.inquiry.count({ where: { ownerId } }),
+      this.prisma.inquiry.count({
+        where: {
+          ownerId,
+          status: { in: ['SUBMITTED', 'UNDER_REVIEW', 'NEED_MORE_INFO', 'QUOTED', 'ACCEPTED', 'IN_PROGRESS'] },
+        },
+      }),
+      this.prisma.inquiry.count({ where: { ownerId, status: 'QUOTED' } }),
+    ]);
+    return { total, open, quoted };
   }
 
   async getOwned(ownerId: string, id: string) {

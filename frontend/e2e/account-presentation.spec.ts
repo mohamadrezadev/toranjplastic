@@ -316,3 +316,60 @@ test("a visitor without a session is redirected to sign-in without any private s
   await expect(page.getByRole("navigation", { name: "بخش‌های پنل مشتری" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "خروج امن" })).toHaveCount(0);
 });
+
+test("account overview shows real summary counters, omits on failure, and avoids orphan single-word banner wrap", async ({ page }) => {
+  await signIn(page);
+  await openThemed(page, "/account", "light");
+
+  const summary = page.getByRole("region", { name: "خلاصه وضعیت درخواست‌ها" });
+  await expect(summary).toBeVisible();
+  await expect(summary.getByText("درخواست‌های باز")).toBeVisible();
+  await expect(summary.getByText("پیشنهاد در انتظار پاسخ")).toBeVisible();
+  await expect(summary.getByText("کل درخواست‌ها")).toBeVisible();
+
+  const bannerText = "نوع درخواست را انتخاب کنید و فقط اطلاعاتی را که از آن مطمئن هستید ثبت نمایید.";
+  const bannerParagraph = page.getByText(bannerText, { exact: true });
+  await expect(bannerParagraph).toBeVisible();
+
+  const checkLastLineWordCount = async () =>
+    bannerParagraph.evaluate((el) => {
+      const textNode = el.firstChild;
+      if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return 99;
+      const text = textNode.textContent ?? "";
+      const lines: Array<{ top: number; text: string }> = [];
+      let currentTop: number | null = null;
+      let buffer = "";
+      for (let i = 0; i < text.length; i += 1) {
+        const range = document.createRange();
+        range.setStart(textNode, i);
+        range.setEnd(textNode, i + 1);
+        const rect = range.getBoundingClientRect();
+        if (!rect.height) continue;
+        const top = Math.round(rect.top);
+        if (currentTop === null || Math.abs(top - currentTop) > rect.height * 0.5) {
+          if (buffer.trim()) lines.push({ top: currentTop ?? top, text: buffer.trim() });
+          currentTop = top;
+          buffer = text[i];
+        } else {
+          buffer += text[i];
+        }
+      }
+      if (buffer.trim()) lines.push({ top: currentTop ?? 0, text: buffer.trim() });
+      if (lines.length <= 1) return 99;
+      return lines[lines.length - 1].text.split(/\s+/).filter(Boolean).length;
+    });
+
+  expect(await checkLastLineWordCount(), "current viewport must not leave a 1-word orphan").toBeGreaterThanOrEqual(2);
+
+  if ((page.viewportSize()?.width ?? 1280) >= 1200) {
+    await page.setViewportSize({ width: 1100, height: 800 });
+    expect(await checkLastLineWordCount(), "1100x800 must not leave a 1-word orphan").toBeGreaterThanOrEqual(2);
+  }
+
+  await page.context().clearCookies();
+  await signIn(page, { portal_fail: "1" });
+  await openThemed(page, "/account", "dark");
+  await expect(page.getByRole("region", { name: "خلاصه وضعیت درخواست‌ها" })).toHaveCount(0);
+  await expect(bannerParagraph).toBeVisible();
+  expect(await seriousAxeViolations(page)).toEqual([]);
+});

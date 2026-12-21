@@ -125,6 +125,16 @@ const accountForSession = (session) => {
       role: "OPERATOR",
       capabilities: operatorCapabilities,
     };
+  if (session.startsWith("customer-incomplete-"))
+    return {
+      ...base,
+      id: "customer-inc-1",
+      mobile: "+989144444445",
+      displayName: "کاربر ترنج",
+      role: "CUSTOMER",
+      profileCompleted: false,
+      capabilities: [],
+    };
   if (session.startsWith("customer-"))
     return {
       ...base,
@@ -1467,6 +1477,28 @@ createServer((request, response) => {
   if (url.pathname === "/__fixtures/customer-attempts") {
     response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
     return response.end(JSON.stringify({ attempts: customerAttempts.get(`${url.searchParams.get("action")}:${url.searchParams.get("session")}`) ?? 0 }));
+  }
+  if (url.pathname === "/api/v1/inquiries/summary" && request.method === "GET") {
+    const account = accountForRequest(request);
+    if (!account) {
+      response.writeHead(401, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      return response.end(JSON.stringify({ message: "Unauthorized" }));
+    }
+    if (cookieValue(request, "portal_fail") === "1") {
+      response.writeHead(503, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      return response.end(JSON.stringify({ message: "Service unavailable" }));
+    }
+    response.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    });
+    return response.end(JSON.stringify({ total: 1, open: 1, quoted: 0 }));
   }
   if (url.pathname === "/api/v1/inquiries" && request.method === "GET") {
     // Cookie portal_fail=1 simulates an unavailable inquiry service (task 7.1 error state).

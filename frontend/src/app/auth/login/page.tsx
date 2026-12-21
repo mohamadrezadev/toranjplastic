@@ -3,6 +3,8 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { Alert } from "@/components/feedback";
 import { AuthFrame, AuthPanel } from "../AuthFrame";
+import { redirectIfAuthenticated } from "../session-redirect";
+import styles from "../Auth.module.css";
 import { LoginForm } from "./LoginForm";
 import { OtpLoginForm } from "./OtpLoginForm";
 
@@ -15,6 +17,8 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; registered?: string; reset?: string; next?: string; mode?: string; sent?: string; mobile?: string }>;
 }) {
   const state = await searchParams;
+  await redirectIfAuthenticated(state.next);
+
   const isOtpMode = state.mode === "otp";
   const nextQuery = state.next ? `&next=${encodeURIComponent(state.next)}` : "";
   const registerHref = state.next ? `/auth/register?next=${encodeURIComponent(state.next)}` : "/auth/register";
@@ -22,11 +26,11 @@ export default async function LoginPage({
   const passwordHref = state.next ? `/auth/login?next=${encodeURIComponent(state.next)}` : "/auth/login";
 
   return (
-    <AuthFrame>
+    <AuthFrame mode={isOtpMode ? "otp" : "login"}>
       <AuthPanel
         id="login-title"
-        eyebrow="حساب کاربری / ورود"
-        title="ورود به حساب"
+        eyebrow={isOtpMode ? "حساب کاربری / ورود سریع" : "حساب کاربری / ورود"}
+        title={isOtpMode ? "ورود با کد پیامکی" : "ورود به حساب"}
         intro={isOtpMode ? "بدون نیاز به ثبت‌نام قبلی، با شماره موبایل و کد پیامکی وارد شوید." : "با شماره موبایل و رمز عبور وارد شوید."}
       >
         {state.registered ? <Alert variant="success" title="حساب شما ساخته شد. اکنون وارد شوید." /> : null}
@@ -39,29 +43,39 @@ export default async function LoginPage({
               initialError={state.error}
               next={state.next}
             />
-            {state.sent === "1" ? (
-              <Text as="p" color="secondary">
-                <Link href={otpHref} hasUnderline>تغییر شماره یا ارسال مجدد کد</Link>
-              </Text>
-            ) : null}
-            <Text as="p" color="secondary">
-              <Link href={passwordHref} hasUnderline>ورود با رمز عبور</Link>
-            </Text>
+            <nav aria-label="گزینه‌های ورود" className={styles.formLinks}>
+              {state.sent === "1" ? (
+                <Link href={otpHref} hasUnderline className={styles.formLink}>
+                  تغییر شماره یا ارسال مجدد کد
+                </Link>
+              ) : null}
+              <Link href={passwordHref} hasUnderline className={styles.formLink}>
+                ورود با رمز عبور
+              </Link>
+              <Link href={registerHref} hasUnderline className={styles.formLink}>
+                ثبت‌نام کنید
+              </Link>
+            </nav>
           </>
         ) : (
           <>
             <LoginForm initialError={state.error} next={state.next} />
-            <Text as="p" color="secondary">
-              <Link href={otpHref} hasUnderline>ورود سریع با کد پیامکی (بدون ثبت‌نام)</Link>
-            </Text>
-            <Text as="p" color="secondary">
-              <Link href="/auth/forgot-password" hasUnderline>فراموشی رمز عبور؟</Link>
+            <nav aria-label="گزینه‌های ورود" className={styles.formLinks}>
+              <Link href={otpHref} hasUnderline className={styles.formLink}>
+                ورود سریع با کد پیامکی (بدون ثبت‌نام)
+              </Link>
+              <Link href="/auth/forgot-password" hasUnderline className={styles.formLink}>
+                فراموشی رمز عبور؟
+              </Link>
+            </nav>
+            <Text as="p" color="secondary" className={styles.formLinks}>
+              <span>حساب ندارید؟</span>
+              <Link href={registerHref} hasUnderline className={styles.formLink}>
+                ثبت‌نام کنید
+              </Link>
             </Text>
           </>
         )}
-        <Text as="p" color="secondary">
-          حساب ندارید؟ <Link href={registerHref} hasUnderline>ثبت‌نام کنید</Link>
-        </Text>
       </AuthPanel>
     </AuthFrame>
   );

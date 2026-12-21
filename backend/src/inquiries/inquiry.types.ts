@@ -99,6 +99,12 @@ export interface InquiryPage {
   pageCount: number;
 }
 
+export interface CustomerInquirySummary {
+  total: number;
+  open: number;
+  quoted: number;
+}
+
 export interface AdminAccountSummary {
   id: string;
   displayName: string;

@@ -234,6 +234,10 @@ export class InquiryService {
     return this.inquiries.list(ownerId, query);
   }
 
+  summary(ownerId: string) {
+    return this.inquiries.summary(ownerId);
+  }
+
   async get(ownerId: string, id: string) {
     const inquiry = await this.inquiries.getOwned(ownerId, id);
     if (!inquiry) throw new NotFoundException('درخواست پیدا نشد.');

@@ -21,6 +21,7 @@ describe('InquiryService', () => {
       recordSuspiciousEvent: vi.fn().mockResolvedValue(undefined),
       create: vi.fn(),
       list: vi.fn(),
+      summary: vi.fn(),
       getOwned: vi.fn(),
       customerAddMessage: vi.fn(),
       adminList: vi.fn(),
@@ -146,5 +147,11 @@ describe('InquiryService', () => {
   it('rejects a whitespace-only customer message before persistence', async () => {
     await expect(service.addMessage('owner-a', 'i1', '   ')).rejects.toBeInstanceOf(BadRequestException);
     expect(repository.customerAddMessage).not.toHaveBeenCalled();
+  });
+
+  it('delegates owner-scoped inquiry summary', async () => {
+    vi.mocked(repository.summary).mockResolvedValue({ total: 4, open: 2, quoted: 1 });
+    await expect(service.summary('owner-a')).resolves.toEqual({ total: 4, open: 2, quoted: 1 });
+    expect(repository.summary).toHaveBeenCalledWith('owner-a');
   });
 });

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Alert } from "@/components/feedback";
 import { Button, Input } from "@/components/ui";
 import { completeProfileAction } from "../actions";
+import { dispatchAuthPulse } from "../AuthForm";
 import styles from "../Auth.module.css";
 
 const messages: Record<string, string> = {
@@ -29,6 +30,7 @@ export function CompleteProfileForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     if (pending || !event.currentTarget.checkValidity()) return;
     setPending(true);
+    dispatchAuthPulse();
   }
 
   return (

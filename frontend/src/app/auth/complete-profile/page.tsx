@@ -19,7 +19,7 @@ export default async function CompleteProfilePage({
   }
 
   return (
-    <AuthFrame>
+    <AuthFrame mode="profile">
       <AuthPanel
         id="complete-profile-title"
         eyebrow="حساب کاربری / تکمیل اطلاعات"

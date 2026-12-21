@@ -16,8 +16,11 @@ export function isAdminInquiryPage(value: unknown): value is AdminInquiryPage {
   return isRecord(value) && Array.isArray(value.items) && value.items.every(isAdminInquiryListItem) && [value.page, value.pageSize, value.total, value.pageCount].every((item) => typeof item === "number");
 }
 
+const isNonNegativeCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && Number.isInteger(value) && value >= 0;
+
 export function isAdminInquirySummary(value: unknown): value is AdminInquirySummary {
-  return isRecord(value) && [value.total, value.unassigned, value.submitted, value.underReview].every((item) => typeof item === "number");
+  return isRecord(value) && [value.total, value.unassigned, value.submitted, value.underReview].every(isNonNegativeCount);
 }
 
 export function isAssignees(value: unknown): value is AdminAccountSummary[] { return Array.isArray(value) && value.every(isAccount); }

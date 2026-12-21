@@ -4,6 +4,7 @@ import { useActionState, useRef, type FormEvent } from "react";
 import { Alert } from "@/components/feedback";
 import { Button, Input } from "@/components/ui";
 import { requestLoginOtpAction, verifyLoginOtpAction } from "../actions";
+import { dispatchAuthPulse } from "../AuthForm";
 import styles from "../Auth.module.css";
 
 const otpErrors: Record<string, string> = {
@@ -55,6 +56,7 @@ function useOtpFormAction(
     }
     if (!event.currentTarget.checkValidity()) return;
     submittingRef.current = true;
+    dispatchAuthPulse();
   };
 
   const activeError = state.error ?? initialError;

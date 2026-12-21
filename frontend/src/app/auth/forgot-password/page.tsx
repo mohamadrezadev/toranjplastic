@@ -4,7 +4,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { Alert } from "@/components/feedback";
 import { Button, Input } from "@/components/ui";
 import { forgotPasswordSmsAction, resetPasswordSmsAction } from "../actions";
+import { AuthForm } from "../AuthForm";
 import { AuthFrame, AuthPanel } from "../AuthFrame";
+import { redirectIfAuthenticated } from "../session-redirect";
 import styles from "../Auth.module.css";
 
 export const metadata: Metadata = { title: "بازیابی رمز عبور", robots: { index: false, follow: false } };
@@ -23,11 +25,13 @@ export default async function ForgotPasswordPage({
   searchParams: Promise<{ sent?: string; mobile?: string; error?: string }>;
 }) {
   const state = await searchParams;
+  await redirectIfAuthenticated();
+
   const mobile = state.mobile ?? "";
   const showOtpStep = state.sent === "1" && Boolean(mobile);
 
   return (
-    <AuthFrame>
+    <AuthFrame mode="forgot">
       <AuthPanel
         id="forgot-password-title"
         eyebrow="حساب کاربری / بازیابی رمز"
@@ -46,7 +50,7 @@ export default async function ForgotPasswordPage({
                 title="اگر حساب فعالی با این شماره ثبت شده باشد، کد تایید ۶ رقمی ارسال شد."
               />
             ) : null}
-            <form action={resetPasswordSmsAction} className={styles.form}>
+            <AuthForm action={resetPasswordSmsAction} className={styles.form}>
               <Input
                 label="شماره موبایل"
                 name="mobile"
@@ -78,10 +82,10 @@ export default async function ForgotPasswordPage({
               <Button type="submit" className={styles.submit}>
                 تایید کد و ثبت رمز جدید
               </Button>
-            </form>
+            </AuthForm>
           </>
         ) : (
-          <form action={forgotPasswordSmsAction} className={styles.form}>
+          <AuthForm action={forgotPasswordSmsAction} className={styles.form}>
             <Input
               label="شماره موبایل"
               name="mobile"
@@ -95,17 +99,20 @@ export default async function ForgotPasswordPage({
             <Button type="submit" className={styles.submit}>
               ارسال کد تایید پیامکی
             </Button>
-          </form>
+          </AuthForm>
         )}
 
-        <Text as="p" type="supporting" color="secondary">
+        <Text as="p" type="supporting" color="secondary" className={styles.formHelperNote}>
           در صورت عدم دسترسی به پیامک یا نیاز به بازیابی سازمانی، می‌توانید از تیم پشتیبانی ترنج‌پلاستیک لینک یک‌بارمصرف بازیابی رمز دریافت کنید.
         </Text>
-        <Text as="p" color="secondary">
-          <Link href="/auth/login" hasUnderline>
+        <nav aria-label="گزینه‌های بازگشت" className={styles.formLinks}>
+          <Link href="/auth/login" hasUnderline className={styles.formLink}>
             بازگشت به صفحه ورود
           </Link>
-        </Text>
+          <Link href="/auth/otp" hasUnderline className={styles.formLink}>
+            ورود سریع با کد پیامکی
+          </Link>
+        </nav>
       </AuthPanel>
     </AuthFrame>
   );
