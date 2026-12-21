@@ -1,0 +1,2011 @@
+{
+  "categories": [
+    {
+      "slug": "polymer-materials",
+      "name": "مواد اولیه پلیمری"
+    }
+  ],
+  "articles": [
+    {
+      "title": "رطوبت‌گیری و خشک‌کردن مواد پلاستیک پیش از تزریق (PA6، PA66، PC، ABS و POM)",
+      "slug": "polymer-drying-moisture-control-injection-molding",
+      "category_slug": "polymer-materials",
+      "contentType": "guide",
+      "expertiseLevel": "technical",
+      "searchIntent": "informational",
+      "focus_keyword": "خشک کردن مواد پلاستیک پیش از تزریق",
+      "tags": [
+        "خشک-کن-مواد",
+        "رطوبت-گیری-پلیمر",
+        "پلی-آمید",
+        "پلی-کربنات",
+        "abs",
+        "تزریق-پلاستیک"
+      ],
+      "summary": "چرا پلیمرهای مهندسی جاذب رطوبت پیش از تزریق نیاز به خشک‌کردن اصولی دارند؟ بررسی نشانه‌های رطوبت در قطعه، بازه‌های متداول دمای خشک‌کن و چک‌لیست کنترل کیفیت در خط تولید.",
+      "seo": {
+        "metaTitle": "رطوبت‌گیری و خشک‌کردن مواد پلاستیک پیش از تزریق (PA، PC، ABS، POM) | ترنج پلاستیک",
+        "metaDescription": "راهنمای فنی خشک‌کردن گرانول‌های جاذب رطوبت پیش از تزریق پلاستیک؛ علت رگه‌های نقره‌ای، افت خواص مکانیکی و نکات عملی انتخاب خشک‌کن هوای گرم یا رطوبت‌گیر.",
+        "canonicalURL": "https://toranjplastic.ir/articles/polymer-drying-moisture-control-injection-molding"
+      },
+      "image_alt": "خشک‌کردن و رطوبت‌گیری گرانول‌های مهندسی پیش از تزریق پلاستیک",
+      "faq": [
+        {
+          "question": "آیا همه مواد پلاستیک پیش از تزریق نیاز به خشک‌کن دارند؟",
+          "answer": "خیر. پلیمرهای آب‌گریز مانند PP و PE معمولاً رطوبت سطحی جذب می‌کنند، اما پلیمرهای جاذب رطوبت مانند PA6، PA66، PC و ABS پیش از تزریق باید طبق برگه فنی همان گرید رطوبت‌گیری شوند."
+        },
+        {
+          "question": "شایع‌ترین نشانه رطوبت زیاد در قطعه تزریقی چیست؟",
+          "answer": "رگه‌های نقره‌ای (Silver Streaks یا Splay)، حباب سطحی، صدای تق‌تق هنگام ذوب و افت محسوس استحکام ضربه‌ای از رایج‌ترین نشانه‌های رطوبت باقی‌مانده در گرانول هستند."
+        },
+        {
+          "question": "اگر مواد بیش از حد در خشک‌کن بمانند چه می‌شود؟",
+          "answer": "قرار گرفتن طولانی‌مدت گرانول در دمای بالا می‌تواند باعث اکسیداسیون سطحی، زردشدگی، کاهش خواص مکانیکی یا تغییر ویسکوزیته مذاب شود؛ بنابراین دما و زمان باید مطابق دیتاشیت تولیدکننده کنترل شوند."
+        },
+        {
+          "question": "تفاوت خشک‌کن هوای گرم و خشک‌کن رطوبت‌گیر (Desiccant) چیست؟",
+          "answer": "خشک‌کن هوای گرم فقط هوای محیط را گرم می‌کند و در روزهای مرطوب برای مواد حساس مانند PC و PA کافی نیست. خشک‌کن رطوبت‌گیر هوا را با نقطه شبنم پایین و ثابت به قیف مواد می‌رساند."
+        }
+      ],
+      "references": [
+        {
+          "title": "BASF — Ultramid (PA) Processing & Drying Guidelines",
+          "url": "https://plastics-rubber.basf.com/"
+        },
+        {
+          "title": "ISO 15512 — Plastics: Determination of water content",
+          "url": "https://www.iso.org/standard/72285.html"
+        },
+        {
+          "title": "MatWeb — Material Property Data Reference",
+          "url": "https://www.matweb.com/"
+        }
+      ],
+      "bodyBlocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "چرا رطوبت‌گیری پیش از تزریق حیاتی است؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در فرآیند تزریق پلاستیک، بسیاری از عیوب ظاهری و افت‌های مکانیکی ریشه در "
+            },
+            {
+              "type": "text",
+              "text": "رطوبت باقی‌مانده درون گرانول",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " دارند؛ نه در طراحی قالب یا فشار تزریق. پلیمرهای جاذب رطوبت (Hygroscopic) حتی اگر در کیسه بسته نگهداری شوند، پس از باز شدن بسته‌بندی رطوبت هوا را جذب می‌کنند و هنگام رسیدن به دمای مذاب، این آب به بخار تبدیل می‌شود یا با زنجیره پلیمری واکنش هیدرولیز می‌دهد."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "نتیجه این اتفاق در قطعه نهایی می‌تواند شامل موارد زیر باشد:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "ایجاد رگه‌های نقره‌ای (Splay) و حباب‌های سطحی روی دیواره قطعه"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "افت شدید مقاومت ضربه‌ای و شکنندگی پنهان در قطعات مهندسی"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تغییر در جریان‌پذیری مذاب و ناپایداری وزنی یا ابعادی قطعات"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تخریب رنگ و ایجاد هاله مات یا تغییر فام در قطعات شفاف و روشن"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "کدام پلیمرها به خشک‌کردن جدی‌تری نیاز دارند؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "برای انتخاب نوع خشک‌کن و تنظیم پارامترها، ابتدا باید گروه ماده مشخص باشد. جدول زیر یک "
+            },
+            {
+              "type": "text",
+              "text": "مرجع آموزشی عمومی",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " است و تنظیم دقیق همیشه باید بر اساس "
+            },
+            {
+              "type": "text",
+              "text": "برگه فنی (Datasheet) همان گرید و برند",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " انجام شود:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PA6 و PA66 (پلی‌آمید)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "رفتار جذب رطوبت: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بسیار بالا (جاذب رطوبت)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نوع خشک‌کن پیشنهادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "رطوبت‌گیر (Desiccant)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ریسک اصلی رطوبت: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "هیدرولیز، حباب و افت جدی استحکام ضربه‌ای"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PC (پلی‌کربنات)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "رفتار جذب رطوبت: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بالا (حساس به هیدرولیز)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نوع خشک‌کن پیشنهادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "رطوبت‌گیر (Desiccant)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ریسک اصلی رطوبت: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "کاهش شفافیت، رگه نقره‌ای و شکنندگی شدید"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "ABS",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "رفتار جذب رطوبت: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "متوسط تا بالا"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نوع خشک‌کن پیشنهادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "هوای گرم کنترل‌شده یا رطوبت‌گیر"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ریسک اصلی رطوبت: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "رگه‌های سطحی، افت براقیت و ترک میکروسکوپی"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "POM (پلی‌استال)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "رفتار جذب رطوبت: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "کم تا متوسط"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نوع خشک‌کن پیشنهادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "هوای گرم در صورت نیاز"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ریسک اصلی رطوبت: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "ناپایداری سطحی در گریدهای ذخیره‌شده در محیط مرطوب"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PP و PE",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "رفتار جذب رطوبت: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بسیار کم (آب‌گریز)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نوع خشک‌کن پیشنهادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "معمولاً بدون نیاز مگر رطوبت سطحی"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ریسک اصلی رطوبت: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بخار سطحی در صورت نگهداری نامناسب در فضای سرد و مرطوب"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "برای آشنایی بیشتر با هر گروه می‌توانید صفحات "
+            },
+            {
+              "type": "link",
+              "url": "/materials/family/polyamide",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلی‌آمید (PA)"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "، "
+            },
+            {
+              "type": "link",
+              "url": "/materials/polycarbonate-pc",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پلی‌کربنات (PC)"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "، "
+            },
+            {
+              "type": "link",
+              "url": "/materials/abs",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "گرانول ای‌بی‌اس (ABS)"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " و "
+            },
+            {
+              "type": "link",
+              "url": "/materials/polyacetal-pom-c",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پلی‌استال کوپلیمر (POM-C)"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " را بررسی کنید."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "نشانه‌های رطوبت در سالن تزریق و تفاوت آن با سایر عیوب"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "رگه‌های نقره‌ای همیشه نشانه رطوبت نیستند. اگر دمای سیلندر بیش از حد بالا باشد، سرعت تزریق بیش از اندازه زیاد شود یا هوا در قالب حبس شود نیز ظاهر مشابهی رخ می‌دهد. برای تشخیص دقیق‌تر به این موارد توجه کنید:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "بررسی جریان مذاب هنگام پرج (Purge):",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " وجود حباب‌های ریز و صدای تق‌تق یا خروج بخار در هنگام تخلیه مذاب معمولاً نشانه قوی رطوبت است."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "مقایسه قبل و بعد از خشک‌کردن:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " اگر پس از یک چرخه خشک‌کردن استاندارد، ظاهر قطعه اصلاح شد، ریشه مشکل رطوبت بوده است."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کنترل بازماندن کیسه مواد:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " کیسه‌های نیمه‌مصرف‌شده باید بلافاصله مهروموم شوند؛ رطوبت محیط در فصول بارانی جذب مواد مهندسی را چندین برابر می‌کند."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "نکات اجرایی و چک‌لیست کنترل رطوبت در خط تولید"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "از خشک‌کن "
+                },
+                {
+                  "type": "text",
+                  "text": "رطوبت‌گیر (Desiccant)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " با نقطه شبنم پایدار برای مواد حساس مثل "
+                },
+                {
+                  "type": "text",
+                  "text": "PC",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "، "
+                },
+                {
+                  "type": "text",
+                  "text": "PA6",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " و "
+                },
+                {
+                  "type": "text",
+                  "text": "PA66",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " استفاده کنید."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "حجم قیف خشک‌کن را متناسب با مصرف ساعتی دستگاه انتخاب کنید تا مواد نه کم‌بیشتر خشک شوند و نه دچار اکسیداسیون حرارتی شوند."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "شیلنگ‌های انتقال مواد خشک‌شده به قیف دستگاه را کوتاه، سالم و بدون نشتی هوا نگه دارید."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "فیلترهای خشک‌کن و عملکرد هیترها را به‌صورت دوره‌ای بازبینی کنید تا دمای نمایش‌داده‌شده با دمای واقعی داخل قیف اختلاف نداشته باشد."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پیش از خرید عمده یا شروع تیراژ تزریق کارمزدی، شرایط نگهداری و بسته‌بندی گرانول را در زمان ثبت "
+                },
+                {
+                  "type": "link",
+                  "url": "/inquiry/material",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "استعلام مواد اولیه"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " یا هماهنگی تولید مشخص کنید."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "جمع‌بندی"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "کنترل رطوبت یک هزینه اضافی نیست؛ بلکه کم‌هزینه‌ترین راه برای جلوگیری از ضایعات پنهان و حفظ استحکام قطعات مهندسی است. قبل از هر تغییر در پارامترهای دستگاه یا اصلاح قالب، مطمئن شوید گرانول شما مطابق برگه فنی همان گرید به‌درستی خشک شده است."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "درصد جمع‌شدگی (Shrinkage) پلیمرها در قالب‌گیری تزریقی (PP، PE، ABS، PA و POM)",
+      "slug": "polymer-shrinkage-injection-molding-guide",
+      "category_slug": "polymer-materials",
+      "contentType": "comparison",
+      "expertiseLevel": "technical",
+      "searchIntent": "informational",
+      "focus_keyword": "درصد جمع شدگی پلیمرها در تزریق پلاستیک",
+      "tags": [
+        "جمع-شدگی",
+        "shrinkage",
+        "طراحی-قالب",
+        "تاب-برداشتن",
+        "تزریق-پلاستیک",
+        "پلیمرها"
+      ],
+      "summary": "مقایسه رفتار جمع‌شدگی پلیمرهای آمورف و نیمه‌بلوری در قالب‌گیری تزریقی و توضیح عوامل مؤثر بر دقت ابعادی، تاب‌برداشتن قطعه و انتخاب گرید مناسب.",
+      "seo": {
+        "metaTitle": "درصد جمع‌شدگی (Shrinkage) پلیمرها در تزریق پلاستیک: PP، PE، ABS، PA، POM | ترنج پلاستیک",
+        "metaDescription": "آشنایی با تفاوت جمع‌شدگی پلیمرهای آمورف و نیمه‌بلوری، اثر الیاف شیشه و تالک بر کاهش تاب‌برداشتن و نکات کلیدی برای کنترل دقت ابعادی در طراحی قالب.",
+        "canonicalURL": "https://toranjplastic.ir/articles/polymer-shrinkage-injection-molding-guide"
+      },
+      "image_alt": "مقایسه درصد جمع‌شدگی پلیمرهای تزریقی و اثر آن بر دقت ابعادی قالب",
+      "faq": [
+        {
+          "question": "چرا پلیمرهای نیمه‌بلوری بیشتر از پلیمرهای آمورف جمع می‌شوند؟",
+          "answer": "پلیمرهای نیمه‌بلوری مثل PP، PE، PA و POM هنگام سردشدن ساختار منظم بلوری تشکیل می‌دهند که چگالی بالاتری دارد و همین فشرده‌تر شدن زنجیره‌ها باعث جمع‌شدگی بیشتر می‌شود."
+        },
+        {
+          "question": "آیا استفاده از الیاف شیشه جمع‌شدگی را یکسان در همه جهت‌ها کم می‌کند؟",
+          "answer": "خیر. الیاف شیشه جمع‌شدگی را به‌شدت در جهت جریان مذاب کاهش می‌دهد، اما در جهت عمود بر جریان کاهش کمتری رخ می‌دهد؛ این اختلاف اگر در طراحی دریچه تزریق لحاظ نشود می‌تواند باعث تاب‌برداشتن شود."
+        },
+        {
+          "question": "جمع‌شدگی دقیق یک گرید را از کجا باید برداشت کرد؟",
+          "answer": "بازه‌های عمومی فقط برای مقایسه اولیه هستند. برای ماشین‌کاری قالب حتماً باید از دیتاشیت رسمی همان گرید، نظر قالب‌ساز و در صورت امکان آزمون نمونه‌گیری واقعی استفاده شود."
+        },
+        {
+          "question": "چه پارامترهای تزریقی روی تغییر جمع‌شدگی اثر می‌گذارند؟",
+          "answer": "فشار و زمان نگهداری (Packing)، دمای قالب، دمای مذاب، ضخامت دیواره و محل دریچه تزریق (Gate) همگی بر میزان جمع‌شدگی نهایی قطعه اثر مستقیم دارند."
+        }
+      ],
+      "references": [
+        {
+          "title": "ISO 294-4 — Plastics: Determination of moulding shrinkage",
+          "url": "https://www.iso.org/standard/72284.html"
+        },
+        {
+          "title": "MatWeb — Thermoplastic Shrinkage Overview",
+          "url": "https://www.matweb.com/"
+        },
+        {
+          "title": "Protolabs / Engineering Reference — Mold Shrinkage Factors",
+          "url": "https://www.protolabs.com/"
+        }
+      ],
+      "bodyBlocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "جمع‌شدگی (Shrinkage) در تزریق پلاستیک دقیقاً چیست؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "تمام پلاستیک‌ها هنگام سردشدن از دمای مذاب تا دمای محیط دچار کاهش حجم و ابعاد می‌شوند. به درصد تغییر ابعاد قطعه نهایی نسبت به ابعاد حفره قالب، "
+            },
+            {
+              "type": "text",
+              "text": "درصد جمع‌شدگی (Mold Shrinkage)",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " گفته می‌شود."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "اگر این عدد در زمان طراحی قالب به‌درستی در نظر گرفته نشود، یا اگر ماده اولیه بدون بررسی تغییر داده شود، قطعات نهایی ممکن است در مونتاژ جا نروند، لق باشند یا دچار تاب‌برداشتن (Warpage) شوند."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "مقایسه کلی رفتار جمع‌شدگی: آمورف در برابر نیمه‌بلوری"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "از نظر ساختار مولکولی، پلیمرها به دو دسته اصلی تقسیم می‌شوند. اعداد و توصیف‌های زیر "
+            },
+            {
+              "type": "text",
+              "text": "الگوی عمومی برای مقایسه اولیه",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " هستند و جایگزین دیتاشیت رسمی هر گرید نمی‌شوند:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "ABS",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ساختار مولکولی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "آمورف"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "سطح جمع‌شدگی عمومی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "پایین و پایدار"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته کلیدی ابعادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "مناسب قطعات ظاهری و مونتاژی با تلرانس دقیق‌تر"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PC (پلی‌کربنات)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ساختار مولکولی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "آمورف"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "سطح جمع‌شدگی عمومی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "پایین و یکنواخت"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته کلیدی ابعادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "ثبات ابعادی خوب مشروط به خشک‌کردن اصولی"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PP (پلی‌پروپیلن)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ساختار مولکولی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "نیمه‌بلوری"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "سطح جمع‌شدگی عمومی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "متوسط تا بالا"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته کلیدی ابعادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "حساس به ضخامت دیواره و سرعت خنک‌کاری"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PE (پلی‌اتیلن)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ساختار مولکولی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "نیمه‌بلوری"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "سطح جمع‌شدگی عمومی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بالا"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته کلیدی ابعادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "مستعد تاب‌برداشتن در قطعات پهن و نازک"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PA6 و PA66 (پلی‌آمید)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ساختار مولکولی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "نیمه‌بلوری"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "سطح جمع‌شدگی عمومی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "متوسط تا بالا"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته کلیدی ابعادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "پس‌جمع‌شدگی و تغییر ابعاد جزئی با جذب رطوبت محیط"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "POM (پلی‌استال)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ساختار مولکولی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "نیمه‌بلوری"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "سطح جمع‌شدگی عمومی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بالا"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته کلیدی ابعادی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "نیازمند کنترل دقیق دمای قالب برای چرخ‌دنده‌ها و قطعات دقیق"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "برای مقایسه گریدهای کم‌جمع‌شدگی‌تر می‌توانید صفحات "
+            },
+            {
+              "type": "link",
+              "url": "/materials/polypropylene-pp-talc",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پلی‌پروپیلن پرشده با تالک (PP Talc)"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "، "
+            },
+            {
+              "type": "link",
+              "url": "/materials/family/polyacetal",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلی‌استال (POM)"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "، "
+            },
+            {
+              "type": "link",
+              "url": "/materials/family/polyamide",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلی‌آمید (PA)"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " و "
+            },
+            {
+              "type": "link",
+              "url": "/materials/abs",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "گرانول ای‌بی‌اس (ABS)"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " را ببینید."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "اثر پرکننده‌ها: تالک در برابر الیاف شیشه"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "افزودن پرکننده‌های معدنی یا تقویتی یکی از رایج‌ترین راه‌ها برای کنترل جمع‌شدگی و افزایش پایداری ابعادی است:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تالک (Talc):",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " در موادی مثل "
+                },
+                {
+                  "type": "text",
+                  "text": "PP Talc",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "، ذرات صفحه‌ای تالک جمع‌شدگی را نسبتاً یکنواخت‌تر کاهش می‌دهند و معمولاً به کنترل تاب‌برداشتن کمک می‌کنند."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "الیاف شیشه (Glass Fiber):",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " در گریدهایی مثل "
+                },
+                {
+                  "type": "text",
+                  "text": "PP GF30",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " یا "
+                },
+                {
+                  "type": "text",
+                  "text": "PA6/PA66 GF30",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "، استحکام و پایداری ابعادی به‌شدت بالا می‌رود، اما جمع‌شدگی در جهت جریان مذاب کمتر از جهت عمود بر آن می‌شود (رفتار غیریکسان یا ناهمسانگرد)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "عوامل فرآیندی که جمع‌شدگی قطعه را تغییر می‌دهند"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "حتی با یک گرید ثابت، تنظیمات دستگاه تزریق می‌تواند ابعاد نهایی را جابه‌جا کند:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "فشار و زمان نگهداری (Packing/Holding):",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " افزایش فشار نگهداری معمولاً ماده بیشتری را حین سردشدن به حفره قالب تزریق می‌کند و جمع‌شدگی را کاهش می‌دهد."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "دمای قالب:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " دمای بالاتر قالب در پلیمرهای نیمه‌بلوری فرصت بلوری‌شدن بیشتر می‌دهد و می‌تواند جمع‌شدگی را افزایش دهد."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "یکنواختی ضخامت دیواره:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " اختلاف ضخامت زیاد باعث سردشدن غیریکسان، فرورفتگی سطح (Sink Mark) و تاب‌برداشتن می‌شود."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "موقعیت و تعداد گیت (Gate):",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " جریان نامتعادل باعث تمرکز تنش و جمع‌شدگی نابرابر در دو سمت قطعه می‌شود."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "چه زمانی تغییر ماده روی قالب آماده ریسک دارد؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "اگر قالب بر اساس جمع‌شدگی پایین (مثلاً "
+            },
+            {
+              "type": "text",
+              "text": "ABS",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ") ساخته شده باشد و بخواهید آن را با یک ماده نیمه‌بلوری با جمع‌شدگی بالا (مثل "
+            },
+            {
+              "type": "text",
+              "text": "PP",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " یا "
+            },
+            {
+              "type": "text",
+              "text": "POM",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ") تزریق کنید، احتمال بیرون‌زدن از تلرانس مونتاژی بسیار زیاد است. پیش از هر تغییر ماده روی قالب موجود، حتماً بازه جمع‌شدگی گرید جدید را با طراحی قالب مقایسه و در صورت نیاز یک "
+            },
+            {
+              "type": "text",
+              "text": "تست نمونه‌گیری اولیه",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " انجام دهید."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "انتخاب پلاستیک مقاوم به حرارت و ضربه برای قطعات صنعتی و جایگزینی فلز",
+      "slug": "heat-impact-resistant-engineering-plastics-metal-replacement",
+      "category_slug": "polymer-materials",
+      "contentType": "guide",
+      "expertiseLevel": "technical",
+      "searchIntent": "commercial",
+      "focus_keyword": "پلاستیک مقاوم به حرارت و ضربه جایگزین فلز",
+      "tags": [
+        "جایگزینی-فلز",
+        "پلاستیک-مهندسی",
+        "مقاومت-حرارتی",
+        "pa66-gf30",
+        "pp-gf30",
+        "پلی-کربنات"
+      ],
+      "summary": "چارچوب مهندسی برای انتخاب پلیمر مناسب در قطعات صنعتی تحت تنش حرارتی و مکانیکی؛ مقایسه کاربردی PA66-GF30، PA6-GF30، PP-GF30، PC و POM-H در پروژه‌های جایگزینی فلز.",
+      "seo": {
+        "metaTitle": "انتخاب پلاستیک مقاوم به حرارت و ضربه برای قطعات صنعتی و جایگزینی فلز | ترنج پلاستیک",
+        "metaDescription": "راهنمای انتخاب پلیمر مهندسی مقاوم به حرارت و ضربه؛ مقایسه کاربردی PA66-GF30، PA6-GF30، PP-GF30، پلی‌کربنات و POM-H بدون ادعای دیتاشیت ساختگی.",
+        "canonicalURL": "https://toranjplastic.ir/articles/heat-impact-resistant-engineering-plastics-metal-replacement"
+      },
+      "image_alt": "انتخاب پلاستیک مهندسی مقاوم به حرارت و ضربه برای جایگزینی قطعات فلزی",
+      "faq": [
+        {
+          "question": "آیا می‌توان هر قطعه فلزی را با پلاستیک مهندسی جایگزین کرد؟",
+          "answer": "خیر. جایگزینی فلز زمانی منطقی است که بار مکانیکی، دمای کاری پیوسته، تماس شیمیایی و تلرانس ابعادی در محدوده عملکرد گرید پلیمری باشد و تیراژ تولید هزینه ساخت قالب تزریق را توجیه کند."
+        },
+        {
+          "question": "برای قطعات زیر کاپوت و نزدیک حرارت موتور معمولاً کدام گریدها بررسی می‌شوند؟",
+          "answer": "پلی‌آمیدهای تقویت‌شده با الیاف شیشه مانند PA66-GF30 و PA6-GF30 و در بخش‌های با تنش حرارتی پایین‌تر PP-GF30 از گزینه‌های رایج برای بررسی مهندسی هستند."
+        },
+        {
+          "question": "تفاوت مقاومت حرارتی پیوسته با مقاومت لحظه‌ای چیست؟",
+          "answer": "مقاومت لحظه‌ای ممکن است در دماهای بالا فقط برای چند ثانیه یا در آزمون استاندارد HDT اندازه‌گیری شود، اما دمای کاری پیوسته مشخص می‌کند قطعه در طول عمر خود در حرارت پایدار می‌ماند یا نه."
+        },
+        {
+          "question": "برای استعلام دقیق گرید مهندسی چه اطلاعاتی باید ارسال کنیم؟",
+          "answer": "دمای کاری پیوسته و پیک، نوع بار (ضربه‌ای یا استاتیک)، محیط شیمیایی (روغن، سوخت، آب داغ)، وزن تقریبی و تیراژ موردنیاز بهترین اطلاعات برای پیشنهاد گرید دقیق هستند."
+        }
+      ],
+      "references": [
+        {
+          "title": "BASF — Engineering Plastics Metal Replacement Guide",
+          "url": "https://plastics-rubber.basf.com/"
+        },
+        {
+          "title": "Ensinger — Engineering Plastics Overview",
+          "url": "https://www.ensingerplastics.com/"
+        },
+        {
+          "title": "ISO 75 — Plastics: Determination of temperature of deflection under load",
+          "url": "https://www.iso.org/standard/73014.html"
+        }
+      ],
+      "bodyBlocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "چرا بسیاری از قطعات صنعتی به سمت جایگزینی فلز با پلاستیک می‌روند؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در صنایع خودرو، لوازم خانگی، تأسیسات و ماشین‌آلات سبک، جایگزینی هوشمندانه برخی قطعات فلزی (مثل آلومینیوم دایکست یا ورق‌های فرم‌داده‌شده) با "
+            },
+            {
+              "type": "text",
+              "text": "پلاستیک‌های مهندسی تزریقی",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " می‌تواند سه مزیت جدی ایجاد کند: کاهش وزن، مقاومت طبیعی در برابر خوردگی و حذف عملیات ماشین‌کاری پس از تولید."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "با این حال، انتخاب اشتباه گرید می‌تواند به تغییر شکل حرارتی، خزش (Creep) یا شکست ترد منجر شود. به همین دلیل انتخاب پلیمر باید بر اساس "
+            },
+            {
+              "type": "text",
+              "text": "شرایط واقعی کارکرد قطعه",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " انجام شود."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "مقایسه کاربردی گریدهای رایج برای حرارت و ضربه"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "جدول زیر مقایسه کیفی و کاربردی گریدهایی را نشان می‌دهد که در سبد "
+            },
+            {
+              "type": "link",
+              "url": "/materials",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "مواد اولیه پلیمری ترنج پلاستیک"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " قابل بررسی و استعلام هستند:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "گرید مهندسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "[PA66-GF30](/materials/polyamide-pa66-gf30)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نقطه قوت اصلی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "استحکام مکانیکی بالا و تحمل حرارتی بهتر نسبت به PA6"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج صنعتی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "براکت‌ها، هوزینگ‌های نزدیک موتور، قطعات تحت بار"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته فنی مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "پیش از تزریق نیاز به خشک‌کردن دقیق و بررسی جذب رطوبت دارد"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "گرید مهندسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "[PA6-GF30](/materials/polyamide-pa6-gf30)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نقطه قوت اصلی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "چقرمگی خوب و تعادل مناسب قیمت و کارایی"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج صنعتی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "قاب‌های صنعتی، قطعات خودرویی و پایه‌های مکانیکی"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته فنی مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "فرآیندپذیری آسان‌تر نسبت به PA66"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "گرید مهندسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "[PP-GF30](/materials/polypropylene-pp-gf30)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نقطه قوت اصلی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "مقاومت شیمیایی عالی و وزن کمتر با قیمت اقتصادی‌تر"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج صنعتی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "قطعات پمپ، هوزینگ‌های مقاوم به رطوبت و مواد شوینده"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته فنی مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "مقاومت حرارتی پایین‌تر از PA66-GF30 دارد"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "گرید مهندسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "[PC (پلی‌کربنات)](/materials/polycarbonate-pc)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نقطه قوت اصلی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "مقاومت ضربه‌ای بسیار بالا و پایداری خوب"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج صنعتی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "کاورهای محافظ، قطعات نیازمند ضربه‌پذیری بالا یا شفافیت"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته فنی مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "در برابر برخی حلال‌ها حساس است و باید کاملاً خشک تزریق شود"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "گرید مهندسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "[POM-H (پلی‌استال هموپلیمر)](/materials/polyacetal-pom-h)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نقطه قوت اصلی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "سختی، پایداری اصطکاکی و مقاومت خستگی بالا"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج صنعتی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "چرخ‌دنده‌ها، بوش‌ها و مکانیزم‌های حرکتی"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نکته فنی مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "جایگزین رایج قطعات کوچک فلزی در تماس لغزشی"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "پنج سؤال کلیدی پیش از انتخاب نهایی گرید"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "برای جلوگیری از انتخاب گرید گران‌تر از نیاز یا ضعیف‌تر از شرایط کاری، این ۵ مورد را مشخص کنید:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "دمای کاری پیوسته در برابر پیک حرارتی:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " قطعه در بیشتر عمر خود در چه دمایی کار می‌کند و حداکثر دمای لحظه‌ای چقدر است؟"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "نوع بارگذاری:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " آیا قطعه ضربه ناگهانی می‌خورد یا تحت بار ثابت و خزش طولانی‌مدت است؟"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تماس با سیالات و محیط:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " تماس با روغن موتور، سوخت، آب داغ، اسید/باز یا اشعه UV انتخاب پلیمر را کاملاً تغییر می‌دهد."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "نیاز به تلرانس ابعادی دقیق:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " در قطعات دقیق و گیربکسی، رفتار جمع‌شدگی و جذب رطوبت بسیار تعیین‌کننده است."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "امکان‌پذیری بازطراحی برای تزریق:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " قطعه جایگزین فلز نباید دقیقاً کپی هندسه فلز باشد؛ افزودن دنده (Rib)، گوشه‌گردی (Fillet) و یکنواخت‌کردن ضخامت دیواره کلید عملکرد موفق است."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "جمع‌بندی و ثبت استعلام فنی"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "هیچ پلیمر واحدی برای همه شرایط بهترین نیست. بهترین مسیر، تطبیق شرایط واقعی قطعه با برگه فنی گریدهای موجود و بررسی امکان تولید در تیراژ موردنظر است. برای دریافت راهنمایی فنی و پیشنهاد گرید متناسب با قطعه خود می‌توانید از صفحه "
+            },
+            {
+              "type": "link",
+              "url": "/inquiry/material",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "استعلام تأمین مواد اولیه"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " یا بخش "
+            },
+            {
+              "type": "link",
+              "url": "/injection-molding",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خدمات تزریق پلاستیک"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " اقدام کنید."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
