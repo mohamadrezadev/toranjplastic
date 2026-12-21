@@ -36,6 +36,7 @@ export function DetailHeroMedia({ images }: { images: PublicImage[] }) {
           width={current.width}
           height={current.height}
           fetchPriority="high"
+          showSkeleton={false}
         />
         {images.length > 1 ? (
           <button

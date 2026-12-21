@@ -10,11 +10,11 @@ The public application shell SHALL declare Persian language and right-to-left di
 - **THEN** its header, main content, breadcrumb region, and footer SHALL inherit Persian RTL behavior without route-specific direction overrides
 
 ### Requirement: Desktop public navigation
-At desktop width, the public header SHALL provide valid destinations for خانه، محصولات، خدمات تزریق، تأمین مواد اولیه، مقالات، درباره ما، and تماس با ما, plus distinct «استعلام قیمت» and «ورود / ثبت‌نام» actions.
+At desktop width (`>= 64rem` / `1024px`), the public header SHALL provide valid destinations for خانه، محصولات، خدمات تزریق، تأمین مواد اولیه، مقالات، درباره ما، and تماس با ما, plus distinct «استعلام قیمت» and «ورود / ثبت‌نام» actions on a single non-wrapping row (`header.height < 100px`) without horizontal overflow, collapsing to the mobile navigation drawer only below `64rem` (`max-width: 63.9375rem`).
 
 #### Scenario: Desktop navigation is rendered
-- **WHEN** the viewport supports the desktop header layout
-- **THEN** all approved navigation items SHALL be visible, keyboard operable, and identify the current page where applicable
+- **WHEN** the viewport supports the desktop header layout (`1024px`, `1056px`, or `1280px`)
+- **THEN** all approved navigation items SHALL be visible on a single row (`header.height < 100px`), keyboard operable, without horizontal overflow, and identify the current page where applicable
 
 #### Scenario: Destination is not implemented
 - **WHEN** a planned route does not yet have a valid destination

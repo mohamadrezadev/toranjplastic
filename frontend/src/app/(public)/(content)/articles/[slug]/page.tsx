@@ -110,6 +110,7 @@ export default async function ArticleDetailPage({ params }: Props) {
   ]);
 
   const hasBlocks = Array.isArray(item.bodyBlocks) && item.bodyBlocks.length > 0;
+  const blocksHaveHeading = hasBlocks && item.bodyBlocks!.some((block) => block.type === "heading");
   const tocItems = hasBlocks ? extractTocFromBlocks(item.bodyBlocks) : [];
   const faqItems = item.faq ?? [];
   const authorLabel = item.author?.name || "تیم فنی ترنج پلاستیک";
@@ -158,7 +159,7 @@ export default async function ArticleDetailPage({ params }: Props) {
             <>
               <ArticleToc items={tocItems} />
               <StrapiRichContent
-                title="متن مقاله"
+                title={blocksHaveHeading ? "" : "متن مقاله"}
                 blocks={item.bodyBlocks}
               />
             </>

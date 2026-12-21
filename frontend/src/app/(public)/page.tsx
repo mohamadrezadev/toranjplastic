@@ -17,6 +17,7 @@ import { siteOrigin } from "@/lib/site";
 import { listStrapiArticles, type StrapiArticle } from "@/lib/strapi";
 import { ArticleMeta, ContentCard, ContentGrid, Eyebrow, SectionTitle } from "@/components/content";
 import { Button } from "@/components/ui";
+import homeHeroBanner from "../../../public/branding/banners/home-hero.webp";
 import styles from "./page.module.css";
 
 /*
@@ -181,11 +182,14 @@ export default function Home() {
             <AspectRatio ratio={6 / 5} fit="cover" className={styles.campaignMedia}>
               <Image
                 className={styles.campaignImage}
-                src="/branding/banners/home-hero.webp"
+                src={homeHeroBanner}
                 alt="نمونه محصولات پلاستیکی ترنج"
                 width={1440}
                 height={1200}
                 sizes="(max-width: 48rem) 100vw, 50vw"
+                {...(typeof homeHeroBanner === "string" ? {} : { placeholder: "blur" as const })}
+                loading="eager"
+                decoding="sync"
                 preload
                 fetchPriority="high"
               />

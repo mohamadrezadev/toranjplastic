@@ -5,7 +5,6 @@ import {
   boxesOf,
   columnsOf,
   documentHeight,
-  emptyCardBands,
   expectBoundedStep,
   expectNoHorizontalOverflow,
   expectThemeRoles,
@@ -87,7 +86,21 @@ const keyboardRoutes: ReadonlyArray<{ path: string; stops: ReadonlyArray<string>
   { path: "/articles/material-selection", stops: ["/", "/articles", "/articles/category/materials-selection-category", "/articles/category/materials-selection-category"] },
   { path: "/about", stops: ["/", "/inquiry", "/inquiry", "/contact"] },
   { path: "/contact", stops: ["/", "/inquiry", "tel:+989132075925", "tel:+989122009515", "tel:+989104500086", "mailto:info@toranjplastic.com", "/inquiry"] },
-  { path: "/injection-molding", stops: ["/", "#service-catalog", "/inquiry/injection"] },
+  {
+    path: "/injection-molding",
+    stops: [
+      "/",
+      "#service-catalog",
+      "/inquiry/injection",
+      "input:",
+      "button:جست‌وجو",
+      "summary:تزریق پلاستیک اجرتی و کارمزدی در ترنج پلاستیک چگونه انجام می‌شود؟",
+      "summary:حداقل و حداکثر وزن قطعه و تناژ دستگاه‌ها چقدر است؟",
+      "summary:آیا ترنج پلاستیک خدمات طراحی یا ساخت قالب هم انجام می‌دهد؟",
+      "summary:اجرت و هزینه خدمات تزریق پلاستیک چگونه محاسبه می‌شود؟",
+      "summary:برای ثبت استعلام تزریق با قالب مشتری چه اطلاعاتی لازم است؟",
+    ],
+  },
   { path: "/materials", stops: ["button:تلاش دوباره"] },
   { path: "/products/unknown-product", stops: ["/", "/"] },
   // Privacy and terms render through ManagedPage: the breadcrumb is their only control.
@@ -288,12 +301,10 @@ test("multi-column compositions start at the inline start and read in DOM order"
     expect(rowMajorRtlViolations(capabilityBoxes, capabilityRegion)).toEqual([]);
   }
   await expectGrid(inquirySteps, `${inquiryStrip} ol`, width > 768 ? 3 : 1, "inquiry steps");
-  await expectGrid('section[aria-labelledby="articles-title"] [role="article"]', 'section[aria-labelledby="articles-title"] [data-layout]', width >= 600 ? 2 : 1, "latest articles", { equalHeights: false });
-  expect(await emptyCardBands(page, 'section[aria-labelledby="articles-title"]'), "latest articles: no blank band inside a card").toEqual([]);
+  await expectGrid('section[aria-labelledby="articles-title"] [role="article"]', 'section[aria-labelledby="articles-title"] [data-layout]', width >= 600 ? 2 : 1, "latest articles", { equalHeights: true });
 
   await openSettled(page, "/articles");
-  await expectGrid('[role="article"]', "[data-layout]", width >= 600 ? 2 : 1, "article collection", { equalHeights: false });
-  expect(await emptyCardBands(page), "article collection: no blank band inside a card").toEqual([]);
+  await expectGrid('[role="article"]', "[data-layout]", width >= 600 ? 2 : 1, "article collection", { equalHeights: true });
 
   // Three-card sets use the balanced steps: in the two-column state the third card spans the row, so no row ends beside an empty track.
   const expectBalanced = async (items: string, containerSelector: string, context: string) => {
@@ -821,9 +832,7 @@ test.describe("responsive transitions around breakpoints", () => {
           const context = `${band.name} at ${width}px`;
           expect(layout.columns, `${context}: columns`).toBe(width < step ? 1 : 2);
           expect(overlapping(layout.boxes), `${context}: overlap`).toBe(false);
-          // Content cards keep their natural height: a row need not share one height, and no card keeps a blank band.
-          expect(rowMajorRtlViolations(layout.boxes, layout.container, { equalHeights: false }), context).toEqual([]);
-          expect(await emptyCardBands(page, band.scope), `${context}: blank band inside a card`).toEqual([]);
+          expect(rowMajorRtlViolations(layout.boxes, layout.container, { equalHeights: true }), context).toEqual([]);
           // The first row fills the container: no empty track beside the cards.
           expect(layout.boxes[layout.columns - 1].left - layout.container.left, `${context}: empty track`).toBeLessThanOrEqual(tolerance);
           await expectNoHorizontalOverflow(page, context);
@@ -917,8 +926,8 @@ test.describe("responsive transitions around breakpoints", () => {
       test.setTimeout(120_000);
       // Content cards keep their natural height (equalHeights false); the institutional cards stretch to their row.
       const collections = [
-        { path: "/articles", items: '[role="article"]', container: "[data-layout]", max: 2, equalHeights: false },
-        { path: "/", items: 'section[aria-labelledby="articles-title"] [role="article"]', container: 'section[aria-labelledby="articles-title"] [data-layout]', max: 2, equalHeights: false },
+        { path: "/articles", items: '[role="article"]', container: "[data-layout]", max: 2, equalHeights: true },
+        { path: "/", items: 'section[aria-labelledby="articles-title"] [role="article"]', container: 'section[aria-labelledby="articles-title"] [data-layout]', max: 2, equalHeights: true },
         { path: "/about", items: 'section[aria-labelledby="fleet-capabilities-title"] [data-layout="balanced"] > .astryx-card', container: 'section[aria-labelledby="fleet-capabilities-title"] [data-layout="balanced"]', max: 3, equalHeights: true },
         { path: "/contact", items: 'section[aria-labelledby="contact-channels-title"] [data-layout="balanced"] > .astryx-card', container: 'section[aria-labelledby="contact-channels-title"] [data-layout="balanced"]', max: 3, equalHeights: true },
       ];

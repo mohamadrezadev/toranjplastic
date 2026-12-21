@@ -12,6 +12,7 @@ import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 import { ArticleMeta, formatArticleDate } from "./ArticleMeta";
 import { CampaignBanner } from "./CampaignBanner";
 import { BalancedGrid, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentPageHeading, ContentTag, DetailHero, DetailInquiryCard, Eyebrow, ImageGallery, Pagination, PreservedText, SectionTitle, Specifications, contentStyles } from "./ContentPage";
+import { ArticleFaq, ArticleToc, StrapiRichContent, extractTocFromBlocks } from "./StrapiRichContent";
 
 function PersianAstryx({ children }: { children: ReactNode }) {
   return <InternationalizationProvider locale="fa-IR" dir="rtl" overrides={astryxPersianOverrides}>{children}</InternationalizationProvider>;
@@ -418,5 +419,157 @@ describe("public content presentation", () => {
     }
     // Colours come from Toranj tokens or mapped Astryx roles only.
     expect(stylesheet).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+    // M4 card, hero scale, and media ratio invariants.
+    expect(stylesheet).not.toMatch(/\.card\s*\{[^}]*align-self:\s*start/);
+    expect(stylesheet).toMatch(/\.card\s*\{[^}]*height:\s*100%/);
+    expect(stylesheet).toMatch(/\.cardMedia\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/);
+    expect(stylesheet).toMatch(/\.cardPlaceholder\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9/);
+    expect(stylesheet).toMatch(/\.cardLink\s*\{[^}]*margin-block-start:\s*auto/);
+    expect(stylesheet).toMatch(/\.ltrInline\s*\{[^}]*direction:\s*ltr;[^}]*unicode-bidi:\s*isolate/);
+  });
+
+  it("isolates short LTR grade codes like PA66-GF30 inside bdi elements in ContentCard titles and summaries", () => {
+    const { container } = renderContent(
+      <ContentCard
+        title="مقایسه گرید PA66-GF30 در قطعات"
+        summary="انتخاب پلاستیک مقاوم به حرارت برای گرید PA66-GF30 در قطعات صنعتی"
+        href="/articles/heat-resistant-plastic"
+        image={null}
+      />,
+    );
+    const titleBdi = container.querySelector("h2 a bdi");
+    expect(titleBdi).not.toBeNull();
+    expect(titleBdi).toHaveAttribute("dir", "ltr");
+    expect(titleBdi).toHaveTextContent("PA66-GF30");
+
+    const summaryBdi = container.querySelector("p bdi");
+    expect(summaryBdi).not.toBeNull();
+    expect(summaryBdi).toHaveAttribute("dir", "ltr");
+    expect(summaryBdi).toHaveTextContent("PA66-GF30");
+    expect(screen.getByText(/انتخاب پلاستیک مقاوم به حرارت برای گرید/)).toHaveTextContent(
+      "انتخاب پلاستیک مقاوم به حرارت برای گرید PA66-GF30 در قطعات صنعتی",
+    );
+  });
+
+  it("keeps digit-leading, single-space, plus-joined codes in single bdi runs while skipping URLs and >24 char tokens", () => {
+    const { container, rerender } = renderContent(
+      <ContentCard
+        title="نصب 3M-90 با PA66 GF30 و ABS+PC"
+        summary="استاندارد ISO 9001 و گرید PA66-GF30 در کنار https://toranjplastic.ir/materials/polyamide-pa66-gf30"
+        href="/materials/pa66"
+        image={null}
+      />,
+    );
+    const titleBdis = Array.from(container.querySelectorAll("h2 a bdi")).map((el) => el.textContent);
+    expect(titleBdis).toEqual(["3M-90", "PA66 GF30", "ABS+PC"]);
+    for (const el of container.querySelectorAll("h2 a bdi")) {
+      expect(el).toHaveAttribute("dir", "ltr");
+    }
+
+    const summaryBdis = Array.from(container.querySelectorAll("p bdi")).map((el) => el.textContent);
+    expect(summaryBdis).toEqual(["ISO 9001", "PA66-GF30"]);
+    expect(summaryBdis).not.toContain("https");
+
+    rerender(
+      <ContentCard
+        title="کد دقیق ABCDEFGHIJKLMNOPQRSTUVWX"
+        summary="شناسه بلند PA66-GF30-ULTRA-LONG-GRADE-2026 و ABCDEFGHIJKLMNOPQRSTUVWXY"
+        href="/materials/boundary"
+        image={null}
+      />,
+    );
+    expect(Array.from(container.querySelectorAll("h2 a bdi")).map((el) => el.textContent)).toEqual([
+      "ABCDEFGHIJKLMNOPQRSTUVWX",
+    ]);
+    expect(container.querySelectorAll("p bdi")).toHaveLength(0);
+  });
+
+  it("defines every CSS custom property referenced in Content.module.css", () => {
+    const stylesheet = readFileSync(join(process.cwd(), "src", "components", "content", "Content.module.css"), "utf8");
+    const sources = [
+      join(process.cwd(), "src", "design-system", "tokens.css"),
+      join(process.cwd(), "src", "design-system", "astryx-theme.css"),
+      join(process.cwd(), "node_modules", "@astryxdesign", "core", "dist", "astryx.css"),
+      join(process.cwd(), "node_modules", "@astryxdesign", "theme-neutral", "dist", "theme.css"),
+    ];
+    const definedVars = new Set<string>();
+    for (const file of sources) {
+      const content = readFileSync(file, "utf8");
+      for (const match of content.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)) {
+        definedVars.add(match[1]);
+      }
+    }
+    const usedVars = new Set<string>();
+    for (const match of stylesheet.matchAll(/var\((--[a-zA-Z0-9_-]+)/g)) {
+      usedVars.add(match[1]);
+    }
+    const undefinedVars = Array.from(usedVars).filter((name) => !definedVars.has(name));
+    expect(undefinedVars).toEqual([]);
+    expect(stylesheet).toMatch(/\.kpiValue\s*\{[^}]*font-size:\s*clamp\(1\.25rem,/);
+  });
+
+  it("skips initial skeleton shimmer on priority DetailHeroMedia images", () => {
+    const image = { url: "/media/product.webp", alt: "تصویر شاخص", width: 1200, height: 800 };
+    renderContent(<DetailHero eyebrow="محصول" title="سبد صنعتی" image={image} />);
+    const heroImg = screen.getByRole("img", { name: "تصویر شاخص" });
+    expect(heroImg).toHaveAttribute("fetchpriority", "high");
+    expect(heroImg.className).not.toMatch(/mediaLoading/);
+  });
+
+  it("renders ArticleFaq as a semantic details accordion with the first item open and passes axe", async () => {
+    const { container } = renderContent(
+      <ArticleFaq
+        items={[
+          { question: "سؤال اول", answer: "پاسخ اول" },
+          { question: "سؤال دوم", answer: "پاسخ دوم" },
+        ]}
+      />,
+    );
+    const details = Array.from(container.querySelectorAll("details"));
+    expect(details).toHaveLength(2);
+    expect(details[0]).toHaveAttribute("open");
+    expect(details[1]).not.toHaveAttribute("open");
+    expect(screen.getByText("سؤال اول").tagName).toBe("SUMMARY");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("renders compact collapsible ArticleToc and converts structured comparison lists into tables", async () => {
+    const blocks = [
+      { type: "heading" as const, level: 2 as const, children: [{ type: "text" as const, text: "مقایسه پلیمرها" }] },
+      {
+        type: "list" as const,
+        format: "unordered" as const,
+        children: [
+          {
+            type: "list-item" as const,
+            children: [{ type: "text" as const, text: "پلیمر: ABS — ساختار مولکولی: آمورف — جمع‌شدگی: پایین" }],
+          },
+          {
+            type: "list-item" as const,
+            children: [{ type: "text" as const, text: "پلیمر: PP — ساختار مولکولی: نیمه‌بلوری — جمع‌شدگی: بالا" }],
+          },
+        ],
+      },
+      { type: "heading" as const, level: 2 as const, children: [{ type: "text" as const, text: "جمع‌بندی" }] },
+    ];
+    const tocItems = extractTocFromBlocks(blocks);
+    const { container } = renderContent(
+      <>
+        <ArticleToc items={tocItems} />
+        <StrapiRichContent title="" blocks={blocks} />
+      </>,
+    );
+    const tocNav = screen.getByRole("navigation", { name: "فهرست مطالب" });
+    expect(tocNav.querySelector("details")).toHaveAttribute("open");
+    expect(screen.queryByRole("heading", { level: 2, name: "متن مقاله" })).not.toBeInTheDocument();
+    const table = screen.getByRole("table", { name: "جدول مقایسه فنی" });
+    expect(within(table).getAllByRole("columnheader").map((th) => th.textContent)).toEqual([
+      "پلیمر",
+      "ساختار مولکولی",
+      "جمع‌شدگی",
+    ]);
+    expect(within(table).getByText("ABS").closest("bdi")).toHaveAttribute("dir", "ltr");
+    expect(within(table).getByText("نیمه‌بلوری")).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

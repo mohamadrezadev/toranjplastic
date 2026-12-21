@@ -147,6 +147,30 @@ export function ContentGrid({ children, featured = false }: { children: ReactNod
   );
 }
 
+const LTR_RUN_TOKEN =
+  "https?:\\/\\/\\S+|[A-Za-z][A-Za-z0-9]*(?:(?:[-./_+]| )[A-Za-z0-9]+)*|[0-9]+[A-Za-z][A-Za-z0-9]*(?:(?:[-./_+]| )[A-Za-z0-9]+)*|[0-9]+(?:[-./_+][A-Za-z0-9]+)+";
+const LTR_TOKEN_PATTERN = new RegExp(`(${LTR_RUN_TOKEN})`, "g");
+
+function formatBidiSummary(text: string): ReactNode {
+  const parts = text.split(LTR_TOKEN_PATTERN);
+  if (parts.length <= 1) return text;
+  return parts.map((part, index) => {
+    if (
+      index % 2 === 1 &&
+      part.length <= 24 &&
+      !part.includes("://") &&
+      /[A-Za-z]/.test(part)
+    ) {
+      return (
+        <bdi key={`ltr-${index}`} dir="ltr" className={styles.ltrInline}>
+          {part}
+        </bdi>
+      );
+    }
+    return part;
+  });
+}
+
 /*
  * `titleLevel` sets only the outline rank: a caller that already gives the
  * collection its own level-two heading passes 3. The title keeps one visual
@@ -158,13 +182,13 @@ export function ContentCard({ title, summary, href, image, meta, titleLevel = 2,
       {/* A pointer shortcut only: the title and the detail action are the named links. */}
       {image || !hideEmptyMedia ? (
         <NextLink className={styles.cardMediaLink} href={href} tabIndex={-1} aria-hidden="true">
-          {image ? <SkeletonImage className={styles.cardMedia} src={image.url} alt="" width={image.width} height={image.height} loading="lazy" decoding="async" /> : <Text className={styles.cardPlaceholder}>تصویر ثبت نشده</Text>}
+          {image ? <SkeletonImage className={styles.cardMedia} src={image.thumbnailUrl ?? image.url} alt="" width={image.width} height={image.height} loading="lazy" decoding="async" /> : <Text className={styles.cardPlaceholder}>تصویر ثبت نشده</Text>}
         </NextLink>
       ) : null}
       <VStack gap={3} hAlign="start" className={styles.cardBody}>
         {meta ? <HStack gap={2} wrap="wrap" vAlign="center" className={styles.meta}>{meta}</HStack> : null}
-        <Heading level={titleLevel} color="inherit" className={`${styles.title} ${styles.cardTitle}`}><Link href={href} color="inherit" type="inherit">{title}</Link></Heading>
-        {summary ? <Text as="p" color="secondary" maxLines={3} hasTruncateTooltip={false}>{summary}</Text> : null}
+        <Heading level={titleLevel} color="inherit" maxLines={2} hasTruncateTooltip={false} className={`${styles.title} ${styles.cardTitle}`}><Link href={href} color="inherit" type="inherit">{formatBidiSummary(title)}</Link></Heading>
+        {summary ? <Text as="p" color="secondary" maxLines={2} hasTruncateTooltip={false}>{formatBidiSummary(summary)}</Text> : null}
         <Link href={href} weight="bold" label={`مشاهده جزئیات ${title}`} className={styles.cardLink}>مشاهده جزئیات <span aria-hidden="true">←</span></Link>
       </VStack>
     </Card>
@@ -331,4 +355,17 @@ export const contentStyles = {
   managed: styles.managed,
   catalogSection: styles.catalogSection,
   detailContent: styles.detailContent,
+};
+
+export const landingStyles = {
+  title: styles.title,
+  sectionTitle: styles.sectionTitle,
+  kpiGrid: styles.kpiGrid,
+  kpiCard: styles.kpiCard,
+  kpiValue: styles.kpiValue,
+  familyGrid: styles.familyGrid,
+  familyCard: styles.familyCard,
+  familyCardBody: styles.familyCardBody,
+  familyCardLink: styles.familyCardLink,
+  filterNav: styles.filterNav,
 };

@@ -66,6 +66,9 @@ describe("products collection route", () => {
     expect(inquiryLink).toHaveAttribute("href", "/inquiry/product");
     expect(inquiryLink).toHaveAttribute("rel", "nofollow");
     expect(screen.getByRole("heading", { level: 2, name: "سفارش عمده مستقیم از کارخانه" })).toBeInTheDocument();
+    const wholesaleLink = screen.getByRole("link", { name: "ثبت استعلام سفارش عمده" });
+    expect(wholesaleLink).toHaveAttribute("href", "/inquiry/product");
+    expect(wholesaleLink).toHaveAttribute("rel", "nofollow");
     expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();
     const jsonLdScripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
       JSON.parse(node.textContent ?? "{}") as { "@type"?: string; mainEntity?: unknown[]; itemListElement?: unknown[] },

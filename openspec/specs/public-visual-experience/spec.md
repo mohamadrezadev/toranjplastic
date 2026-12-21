@@ -27,7 +27,7 @@ The home page SHALL present Toranj Plastic as a product, injection-service, and 
 - **THEN** the page SHALL display the multi-step inquiry workflow (specifications submission, engineering review, formal quotation) with an accessible action directing the visitor to `/inquiry`
 
 ### Requirement: Consistent public visual language
-The public header, footer, collection pages, detail pages, and feedback states SHALL share a coherent, distinctive responsive visual hierarchy and preserve all API-sourced titles, summaries, images, and metadata without fabricating content. Public catalog landing pages for products, injection molding services, and raw materials SHALL compose semantic copy, operable actions, and bounded supporting campaign media within a structured landing hero. Collection cards and detail surfaces SHALL use predictable natural sizing, engineered specification badges, and technical spec-sheet formatting without creating artificial empty card regions or unverified ecommerce claims. Reassurance cards on detail pages SHALL strictly align with the domain offering: manufactured products focus on batch production, coloration, and quotation; injection services focus on CAD/mold inspection; materials focus on polymer datasheets.
+The public header, footer, collection pages, detail pages, and feedback states SHALL share a coherent, distinctive responsive visual hierarchy and preserve all API-sourced titles, summaries, images, and metadata without fabricating content. Public catalog landing pages for products, injection molding services, and raw materials SHALL compose semantic copy, operable actions, and bounded supporting campaign media within a structured landing hero (`1.15fr` copy / `0.85fr` media on desktop), while detail heroes SHALL present balanced media-to-copy proportions (`0.85fr` media / `1.15fr` copy in DOM order). Multi-column collection and related-article `ContentCard` grids SHALL equalize card row heights (`height: 100%`), align card actions to the card bottom via `margin-block-start: auto`, use a `16:9` media footprint (`.cardMedia` and `.cardPlaceholder`), and preserve engineered specification badges and technical spec-sheet formatting without unverified ecommerce claims. Reassurance cards on detail pages SHALL strictly align with the domain offering: manufactured products focus on batch production, coloration, and quotation; injection services focus on CAD/mold inspection; materials focus on polymer datasheets.
 
 #### Scenario: Public collection has one published item
 - **WHEN** a public catalog responds with one published item
@@ -118,7 +118,7 @@ Public detail carousels (`DetailHeroMedia`, `InteractiveGallery`) SHALL render e
 - **THEN** `.detailMedia` uses `min-height: 0` so the landscape cover image renders without excessive empty gray bands above or below.
 
 ### Requirement: Prioritized LCP hero media and GPU-composited loading skeletons
-The public home hero image SHALL declare `preload` and `fetchPriority="high"` and MUST NOT lazy-load, and capability card images SHALL declare accurate natural `width` and `height` dimensions matching their source assets. Card image loading skeletons (`.mediaLoading`) SHALL animate only GPU-composited properties (`opacity` or `transform`) rather than `background-position` and SHALL respect `prefers-reduced-motion: reduce`.
+The public home hero image SHALL use static asset importing with `placeholder="blur"`, `preload`, `loading="eager"`, `decoding="sync"`, and `fetchPriority="high"`, and MUST NOT lazy-load, while priority detail hero images (`fetchPriority="high"`) SHALL render immediately without an initial `.mediaLoading` shimmer overlay. Capability card images SHALL declare accurate natural `width` and `height` dimensions matching their source assets. Lazy card image loading skeletons (`.mediaLoading`) SHALL animate only GPU-composited properties (`opacity` or `transform`) rather than `background-position` and SHALL respect `prefers-reduced-motion: reduce`.
 
 #### Scenario: Visitor loads the public home page on a constrained mobile network
 - **WHEN** the home page renders its primary campaign hero artwork and three capability banners at 360, 390, 768, or 1280 pixels
@@ -137,4 +137,36 @@ Every `ContentCard` detail link (`مشاهده جزئیات`) SHALL expose an ac
 - **WHEN** two or more `ContentCard` components render with different titles and destinations
 - **THEN** each card's detail link SHALL remain visibly labeled `مشاهده جزئیات ←`
 - **AND** its accessible name SHALL be `مشاهده جزئیات <title>` so assistive technology and accessibility audits distinguish every destination.
+
+### Requirement: Optimized Static Banner Asset Budget
+Static raster banner assets under `frontend/public/branding/banners/` used in homepage cards (including `materials.webp`) MUST be sized and compressed appropriately (< 40 KB for `materials.webp`) so cold-load card images remain lightweight across mobile (`360px`, `390px`) and desktop (`768px`, `1280px`) viewports.
+
+#### Scenario: Verifying materials.webp asset weight
+- **WHEN** `frontend/public/branding/banners/materials.webp` is inspected on disk
+- **THEN** its file size is under `40 KB` (`40960` bytes) and it remains a valid WebP image.
+
+### Requirement: Compact FAQ Accordion
+Frequently asked questions rendered by `ArticleFaq` across `/products`, `/injection-molding`, `/materials`, `/materials/family/[slug]`, and `/articles/[slug]` SHALL use semantic `<details>` and `<summary>` disclosure elements with the first item expanded by default, a `>= 44px` (`var(--control-min-height)`) touch target on `<summary>`, tokenized `+`/`−` state indicators, visible keyboard focus treatment, and `>= 4.5:1` text contrast in both Light and Dark themes.
+
+#### Scenario: Visitor interacts with the FAQ accordion in either theme
+- **WHEN** a visitor views `/products`, `/injection-molding`, `/materials`, `/materials/family/[slug]`, or `/articles/[slug]` at `360`, `390`, `768`, or `1280` pixels in Light or Dark theme
+- **THEN** the first FAQ `<details>` item is expanded while subsequent items start collapsed
+- **AND** each `<summary>` has at least `44px` height and toggles its answer cleanly via pointer or keyboard without page-level horizontal overflow.
+
+### Requirement: Balanced Landing KPI and Polymer Family Grids
+The `/injection-molding` landing page SHALL present its verified capabilities (`۸۰ تا ۴۵۰ تن`, `۵ تا ۱۵۰۰ گرم`, `قالب مشتری`, `کهریزک، تهران`) as 4 scannable Astryx KPI `<Card>`s in a responsive `<Grid>` alongside a concise verified cooperation note preserving all required facts (customer/Toranj polymer, no mold-making, formal proforma quote). The `/materials` landing page SHALL display the 5 polymer families in a balanced responsive `<Grid>` (`5` columns above `68rem`, `2` columns with the 5th card spanning the row at or below `68rem`, `1` column at or below `38rem`) with equal-height cards, bottom-aligned family links, and clear spacing beneath the polymer filter buttons. The `/products` wholesale highlights card SHALL include an accessible inquiry CTA button.
+
+#### Scenario: Visitor scans landing capability KPIs and polymer family grids
+- **WHEN** a visitor loads `/injection-molding`, `/materials`, or `/products` at `360`, `390`, `768`, or `1280` pixels
+- **THEN** `/injection-molding` renders 4 aligned KPI cards plus the verified non-mold-making and proforma note
+- **AND** `/materials` renders 5 equal-height polymer family cards with bottom-aligned links and zero orphan desktop row slots
+- **AND** `/products` exposes an inquiry CTA action inside the wholesale highlights card.
+
+### Requirement: Scaled Inner Page Heading and BiDi Card Clamp
+Inner collection and detail `h1` headings (`.heading h1`, `.landingTitle`, `.detailHero h1`) SHALL scale via `clamp(1.625rem, 2.6vw, 2.25rem)` with `line-height: 1.4` (`26px–36px`) while `.sectionTitle` (`h2`) scales via `clamp(1.35rem, 2vw, 1.75rem)` (`21.6px–28px`) so `h1 > h2 > h3` holds at every viewport without altering the Home `#home-title` scale. Card titles and summaries in `ContentCard` SHALL clamp to two lines (`maxLines={2}` without truncation tooltips), and short ASCII/LTR technical codes (`<= 24` characters, such as `PA66-GF30`) inside Persian RTL card summaries SHALL be isolated in `<bdi dir="ltr">` with `white-space: nowrap` so line-clamping never splits or reverses them.
+
+#### Scenario: Inner headings and BiDi-safe card summaries render at all viewports
+- **WHEN** inner collection or detail pages and related-article cards render at `360`, `390`, `768`, or `1280` pixels
+- **THEN** inner `h1` computed font-size stays within `26px` to `36px` and remains strictly larger than section `h2` headings
+- **AND** technical codes such as `PA66-GF30` remain wrapped in `<bdi dir="ltr">` and display intact without reversed `-66...` artifacts.
 

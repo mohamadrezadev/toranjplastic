@@ -2,6 +2,8 @@ import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ReactElement } from "react";
 import { beforeAll, describe, expect, it } from "vitest";
 import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
@@ -101,5 +103,14 @@ describe("public navigation", () => {
     expect(within(mobileLinks).getByRole("link", { name: "سامانه استعلام آنلاین" })).toHaveAttribute("rel", "nofollow");
     expect(screen.getByRole("button", { name: "دسترسی و راهنما" })).toHaveAttribute("aria-expanded", "false");
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("collapses desktop navigation only below 64rem (1024px) and keeps token-only CSS", () => {
+    const stylesheet = readFileSync(join(process.cwd(), "src", "components", "navigation", "Navigation.module.css"), "utf8");
+    expect(stylesheet).not.toMatch(/72rem/);
+    expect(stylesheet).toMatch(/@media \(max-width: 63\.9375rem\)/);
+    expect(stylesheet).toMatch(/@media \(min-width: 64rem\)/);
+    expect(stylesheet).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+    expect(stylesheet).not.toMatch(/\.x[0-9a-z]{5,}\b/);
   });
 });

@@ -8,7 +8,7 @@ import { Section } from "@astryxdesign/core/Section";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
-import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles } from "@/components/content";
+import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles, landingStyles } from "@/components/content";
 import { Button } from "@/components/ui";
 import { breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { PRODUCTS_HUB_FAQ, PRODUCTS_WHOLESALE_HIGHLIGHTS } from "@/lib/products-landing";
@@ -16,7 +16,7 @@ import { getOptionalManagedPage, listProducts, listPublicCategories, parsePageNu
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const pageTitle = "فروش عمده محصولات پلاستیکی مستقیم از کارخانه";
-const description = "فروش عمده محصولات پلاستیکی و لوازم آشپزخانه مستقیم از کارخانه ترنج پلاستیک؛ ویژه بنکداران، پخش‌کننده‌ها و فروشگاه‌ها با ثبت استعلام و صدور پیش‌فاکتور رسمی، بدون نمایش قیمت یا موجودی تأییدنشده.";
+const description = "فروش عمده محصولات پلاستیکی و لوازم آشپزخانه مستقیم از کارخانه ترنج پلاستیک؛ ویژه بنکداران و پخش‌کننده‌ها با ثبت استعلام و صدور پیش‌فاکتور رسمی.";
 export const instant = false;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[]; category?: string | string[] }> }) {
@@ -104,7 +104,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <Section variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <Card elevation="low">
             <VStack gap={3} hAlign="start">
-              <Heading level={2} color="inherit">
+              <Heading level={2} color="inherit" className={`${landingStyles.title} ${landingStyles.sectionTitle}`}>
                 سفارش عمده مستقیم از کارخانه
               </Heading>
               <List listStyle="disc" density="compact" edge="flush">
@@ -112,6 +112,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   <ListItem key={item} align="first-line" label={item} />
                 ))}
               </List>
+              <Button href="/inquiry/product" variant="secondary" rel="nofollow" wrapLabel>
+                ثبت استعلام سفارش عمده
+              </Button>
             </VStack>
           </Card>
         </Section>

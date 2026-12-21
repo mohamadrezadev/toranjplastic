@@ -10,7 +10,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
-import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles } from "@/components/content";
+import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, ContentTag, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles, landingStyles } from "@/components/content";
 import { Button } from "@/components/ui";
 import { breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { MATERIAL_FAMILIES, MATERIAL_HUB_FAQ, MATERIAL_HUB_HOW_TO_INQUIRE, findMaterialFamilyByLabel, getMaterialFamilyBySlug } from "@/lib/material-families";
@@ -50,31 +50,37 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
   const familyParam = Array.isArray(resolvedParams.family) ? resolvedParams.family[0] : resolvedParams.family;
   const activeFamily = familyParam ? getMaterialFamilyBySlug(familyParam.trim()) : undefined;
 
-  const [allMaterials, bannerPage] = await Promise.all([
-    listAllPublishedMaterials(q || undefined),
+  const useDirectPage = !activeFamily && page > 1;
+  const [directResult, allMaterialsForCounts, bannerPage] = await Promise.all([
+    useDirectPage ? (q ? listMaterials(page, q) : listMaterials(page)) : Promise.resolve(null),
+    useDirectPage
+      ? listAllPublishedMaterials(q || undefined).catch(() => null)
+      : listAllPublishedMaterials(q || undefined),
     getOptionalManagedPage("materials"),
   ]);
 
+  const allMaterials = allMaterialsForCounts ?? [];
+  const filterMaterials = allMaterialsForCounts ?? directResult?.items ?? [];
   const familyCounts = new Map<string, number>();
-  for (const item of allMaterials) {
+  for (const item of filterMaterials) {
     const matched = findMaterialFamilyByLabel(item.family);
     if (matched) {
       familyCounts.set(matched.slug, (familyCounts.get(matched.slug) ?? 0) + 1);
     }
   }
 
-  const filteredItems = activeFamily
-    ? allMaterials.filter((item) => findMaterialFamilyByLabel(item.family)?.slug === activeFamily.slug)
-    : allMaterials;
-
-  const pageSize = 12;
-  const totalPages = filteredItems.length ? Math.ceil(filteredItems.length / pageSize) : 0;
-  const safePage = totalPages ? Math.min(page, totalPages) : 1;
-  const pageItems = filteredItems.slice((safePage - 1) * pageSize, safePage * pageSize);
-  const result = {
-    items: pageItems,
-    pageInfo: { page: safePage, pageSize, total: filteredItems.length, totalPages },
-  };
+  const result = directResult ?? (() => {
+    const filteredItems = activeFamily
+      ? allMaterials.filter((item) => findMaterialFamilyByLabel(item.family)?.slug === activeFamily.slug)
+      : allMaterials;
+    const pageSize = 12;
+    const totalPages = filteredItems.length ? Math.ceil(filteredItems.length / pageSize) : 0;
+    const safePage = totalPages ? Math.min(page, totalPages) : 1;
+    return {
+      items: filteredItems.slice((safePage - 1) * pageSize, safePage * pageSize),
+      pageInfo: { page: safePage, pageSize, total: filteredItems.length, totalPages },
+    };
+  })();
   const paginationQuery = new URLSearchParams();
   if (q) paginationQuery.set("q", q);
   if (activeFamily) paginationQuery.set("family", activeFamily.slug);
@@ -125,18 +131,18 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
             title="خانواده‌های پلیمری"
             description="برای بررسی ویژگی‌ها، زیرگریدها و راهنمای انتخاب هر خانواده پلیمری، صفحه اختصاصی آن را باز کنید."
           />
-          <Grid columns={{ minWidth: 240, max: 3 }} gap={4}>
+          <Grid columns={5} gap={3} className={landingStyles.familyGrid}>
             {MATERIAL_FAMILIES.map((family) => (
-              <Card key={family.slug} elevation="low">
-                <VStack gap={3} hAlign="start">
-                  <Heading level={3} color="inherit">
+              <Card key={family.slug} elevation="low" className={landingStyles.familyCard}>
+                <VStack gap={3} hAlign="start" className={landingStyles.familyCardBody}>
+                  <Heading level={3} color="inherit" className={landingStyles.title}>
                     {family.name}
                   </Heading>
-                  <Text as="p" size="sm" color="secondary">
+                  <Text as="p" size="sm" color="secondary" maxLines={3} hasTruncateTooltip={false}>
                     {family.summary}
                   </Text>
-                  <Link href={`/materials/family/${family.slug}`}>
-                    مشاهده خانواده و زیرگریدها ←
+                  <Link href={`/materials/family/${family.slug}`} className={landingStyles.familyCardLink}>
+                    مشاهده خانواده و زیرگریدها <span aria-hidden="true">←</span>
                   </Link>
                 </VStack>
               </Card>
@@ -146,10 +152,12 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
         <Section id="material-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <CatalogSectionHeading eyebrow="کاتالوگ منتشرشده" title="مواد اولیه" description={description} />
           <PublicSearchBar action="/materials" defaultValue={q} placeholder="جست‌وجو در مواد اولیه…" />
-          {allMaterials.length > 0 ? (
-            <HStack as="nav" aria-label="فیلتر خانواده پلیمری" gap={2} wrap="wrap">
+          {filterMaterials.length > 0 || page > 1 || Boolean(activeFamily) ? (
+            <HStack as="nav" aria-label="فیلتر خانواده پلیمری" gap={2} wrap="wrap" className={landingStyles.filterNav}>
               <Button href={q ? `/materials?q=${encodeURIComponent(q)}#material-catalog` : "/materials#material-catalog"} variant={!activeFamily ? "primary" : "secondary"}>
-                همه خانواده‌ها ({persianNumber(allMaterials.length)})
+                {filterMaterials.length > 0
+                  ? `همه خانواده‌ها (${persianNumber(filterMaterials.length)})`
+                  : "همه خانواده‌ها"}
               </Button>
               {MATERIAL_FAMILIES.map((family) => {
                 const count = familyCounts.get(family.slug) ?? 0;
@@ -192,14 +200,29 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
           </>
         ) : (
           <Center className={contentStyles.section}>
-            <EmptyState title="ماده منتشرشده‌ای وجود ندارد" description="فهرست مواد پس از تأیید اطلاعات و انتشار رسمی در این بخش نمایش داده می‌شود." />
+            <EmptyState
+              title={page > 1 || Boolean(activeFamily) || Boolean(q) ? "در این صفحه ماده‌ای یافت نشد" : "ماده منتشرشده‌ای وجود ندارد"}
+              description={
+                page > 1 || Boolean(activeFamily) || Boolean(q)
+                  ? "شماره صفحه یا فیلتر انتخاب‌شده خارج از فهرست مواد منتشرشده است. می‌توانید به صفحه اول مواد اولیه بازگردید."
+                  : "فهرست مواد پس از تأیید اطلاعات و انتشار رسمی در این بخش نمایش داده می‌شود."
+              }
+              action={
+                page > 1 || Boolean(activeFamily) || Boolean(q)
+                  ? {
+                      label: "بازگشت به صفحه اول مواد اولیه",
+                      href: q && page > 1 && !activeFamily ? `/materials?q=${encodeURIComponent(q)}` : "/materials",
+                    }
+                  : undefined
+              }
+            />
           </Center>
         )}
         </Section>
         <Section variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <Card elevation="low">
             <VStack gap={3} hAlign="start">
-              <Heading level={2} color="inherit">
+              <Heading level={2} color="inherit" className={`${landingStyles.title} ${landingStyles.sectionTitle}`}>
                 روند استعلام مواد اولیه
               </Heading>
               <List listStyle="decimal" density="compact" edge="flush">

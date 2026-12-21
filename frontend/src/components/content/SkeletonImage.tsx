@@ -8,19 +8,21 @@ export function SkeletonImage({
   onLoad,
   onError,
   alt = "",
+  showSkeleton = true,
   ...props
-}: ImgHTMLAttributes<HTMLImageElement>) {
+}: ImgHTMLAttributes<HTMLImageElement> & { showSkeleton?: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
+    if (!showSkeleton) return;
     const el = imgRef.current;
     if (el && el.complete) {
       setLoaded(true);
     }
-  }, [props.src]);
+  }, [props.src, showSkeleton]);
 
-  const combinedClassName = [className, !loaded ? styles.mediaLoading : undefined].filter(Boolean).join(" ");
+  const combinedClassName = [className, showSkeleton && !loaded ? styles.mediaLoading : undefined].filter(Boolean).join(" ");
 
   return (
     // eslint-disable-next-line @next/next/no-img-element

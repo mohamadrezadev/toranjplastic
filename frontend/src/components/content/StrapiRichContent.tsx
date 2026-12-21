@@ -2,6 +2,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Fragment, type ReactNode } from "react";
@@ -117,12 +118,12 @@ function renderInlineNodes(nodes: StrapiInlineNode[] | undefined, prefix: string
 export function ArticleToc({ items }: { items: TocItem[] }) {
   if (items.length < 2) return null;
   return (
-    <nav aria-label="فهرست مطالب" className={styles.inquirySection}>
-      <Card elevation="low" className={styles.inquiryCard}>
-        <VStack gap={3} hAlign="start">
-          <Heading level={2} id="article-toc-title" color="inherit" className={styles.title}>
-            فهرست مطالب
-          </Heading>
+    <nav aria-label="فهرست مطالب" className={styles.tocSection}>
+      <Card elevation="low" className={styles.tocCard}>
+        <details open className={styles.tocDetails}>
+          <summary className={styles.tocSummary}>
+            <span id="article-toc-title">فهرست مطالب</span>
+          </summary>
           <List listStyle="disc" density="compact" edge="flush" className={styles.tocList}>
             {items.map((item) => (
               <ListItem
@@ -136,11 +137,134 @@ export function ArticleToc({ items }: { items: TocItem[] }) {
               />
             ))}
           </List>
-        </VStack>
+        </details>
       </Card>
     </nav>
   );
 }
+
+interface ParsedComparisonCell {
+  plain: string;
+  nodes: StrapiInlineNode[];
+  hasLink: boolean;
+}
+
+interface ParsedComparisonTable {
+  headers: string[];
+  rows: ParsedComparisonCell[][];
+}
+
+function sliceInlineNodes(nodes: StrapiInlineNode[], start: number, end: number): StrapiInlineNode[] | null {
+  const sliced: StrapiInlineNode[] = [];
+  let cursor = 0;
+  for (const node of nodes) {
+    if (node.type === "text") {
+      const len = node.text.length;
+      const nodeStart = cursor;
+      const nodeEnd = cursor + len;
+      cursor = nodeEnd;
+      if (nodeEnd <= start || nodeStart >= end) continue;
+      const text = node.text.slice(Math.max(0, start - nodeStart), Math.min(len, end - nodeStart));
+      if (text.length > 0) sliced.push({ ...node, text });
+    } else if (node.type === "link") {
+      const len = node.children.map((c) => c.text).join("").length;
+      const nodeStart = cursor;
+      const nodeEnd = cursor + len;
+      cursor = nodeEnd;
+      if (nodeEnd <= start || nodeStart >= end) continue;
+      if (nodeStart < start || nodeEnd > end) return null;
+      sliced.push(node);
+    }
+  }
+  return sliced;
+}
+
+function parseComparisonTable(block: Extract<StrapiBlock, { type: "list" }>): ParsedComparisonTable | null {
+  if (block.children.length < 2) return null;
+  let expectedHeaders: string[] | null = null;
+  const rows: ParsedComparisonCell[][] = [];
+
+  for (const item of block.children) {
+    if (!Array.isArray(item.children) || item.children.length === 0) return null;
+
+    let raw = "";
+    const linkRanges: Array<[number, number]> = [];
+    for (const node of item.children) {
+      if (node.type === "text") {
+        raw += node.text;
+      } else if (node.type === "link") {
+        const start = raw.length;
+        raw += node.children.map((c) => c.text).join("");
+        linkRanges.push([start, raw.length]);
+      }
+    }
+    if (!raw.trim()) return null;
+
+    const overlapsLink = (start: number, end: number) =>
+      linkRanges.some(([ls, le]) => start < le && end > ls);
+
+    const segmentBounds: Array<[number, number]> = [];
+    let segCursor = 0;
+    for (const sepMatch of raw.matchAll(/\s+[—–]\s+/g)) {
+      const matchStart = sepMatch.index ?? 0;
+      const matchEnd = matchStart + sepMatch[0].length;
+      if (!overlapsLink(matchStart, matchEnd)) {
+        segmentBounds.push([segCursor, matchStart]);
+        segCursor = matchEnd;
+      }
+    }
+    segmentBounds.push([segCursor, raw.length]);
+    if (segmentBounds.length < 2) return null;
+
+    const headers: string[] = [];
+    const cells: ParsedComparisonCell[] = [];
+
+    for (const [rawStart, rawEnd] of segmentBounds) {
+      let start = rawStart;
+      let end = rawEnd;
+      while (start < end && /\s/.test(raw[start])) start += 1;
+      while (end > start && /\s/.test(raw[end - 1])) end -= 1;
+      if (start >= end) return null;
+
+      const segText = raw.slice(start, end);
+      const match = segText.match(/^([^:：]{1,40})(:[ \t]+|：\s*)([\s\S]+)$/);
+      if (!match) return null;
+
+      const header = match[1].trim();
+      const valuePlain = match[3].trim();
+      if (!header || !valuePlain) return null;
+
+      const prefixLen = match[1].length + match[2].length;
+      if (overlapsLink(start, start + prefixLen)) return null;
+
+      const valueNodes = sliceInlineNodes(item.children, start + prefixLen, end);
+      if (!valueNodes || valueNodes.length === 0) return null;
+
+      headers.push(header);
+      cells.push({
+        plain: valuePlain,
+        nodes: valueNodes,
+        hasLink: valueNodes.some((n) => n.type === "link"),
+      });
+    }
+
+    if (new Set(headers).size !== headers.length) return null;
+
+    if (!expectedHeaders) {
+      expectedHeaders = headers;
+    } else if (
+      headers.length !== expectedHeaders.length ||
+      headers.some((h, idx) => h !== expectedHeaders![idx])
+    ) {
+      return null;
+    }
+    rows.push(cells);
+  }
+
+  return expectedHeaders ? { headers: expectedHeaders, rows } : null;
+}
+
+const SHORT_LTR_CELL_PATTERN = /^[A-Za-z][A-Za-z0-9]*(?:[-./_][A-Za-z0-9]+)*$/;
 
 function renderSingleBlock(block: StrapiBlock, index: number): ReactNode {
   const key = `block-${index}`;
@@ -165,6 +289,57 @@ function renderSingleBlock(block: StrapiBlock, index: number): ReactNode {
       );
     }
     case "list": {
+      const comparisonTable = parseComparisonTable(block);
+      if (comparisonTable) {
+        return (
+          <Card key={key} padding={0} elevation="low" className={styles.tableWrap}>
+            <Table aria-label="جدول مقایسه فنی" density="compact" dividers="grid" isStriped>
+              <TableHeader>
+                <TableRow>
+                  {comparisonTable.headers.map((header, colIndex) => (
+                    <TableHeaderCell key={`${key}-th-${colIndex}`}>{header}</TableHeaderCell>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {comparisonTable.rows.map((row, rowIdx) => (
+                  <TableRow key={`${key}-row-${rowIdx}`}>
+                    {row.map((cell, cellIdx) => {
+                      const isShortLtr =
+                        !cell.hasLink &&
+                        SHORT_LTR_CELL_PATTERN.test(cell.plain) &&
+                        cell.plain.length <= 24;
+                      const isPlainUnstyled = cell.nodes.every(
+                        (n) =>
+                          n.type === "text" &&
+                          !n.bold &&
+                          !n.italic &&
+                          !n.underline &&
+                          !n.strikethrough &&
+                          !n.code,
+                      );
+                      const content = isPlainUnstyled
+                        ? cell.plain
+                        : renderInlineNodes(cell.nodes, `${key}-row-${rowIdx}-cell-${cellIdx}`);
+                      return (
+                        <TableCell key={`${key}-row-${rowIdx}-cell-${cellIdx}`}>
+                          {isShortLtr ? (
+                            <bdi dir="ltr" className={styles.ltrInline}>
+                              {content}
+                            </bdi>
+                          ) : (
+                            content
+                          )}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        );
+      }
       return (
         <List
           key={key}
@@ -243,8 +418,8 @@ export function StrapiRichContent({
   }
 
   return (
-    <VStack as="section" gap={4} className={styles.contentBody}>
-      {title ? <Heading level={2} color="inherit" className={styles.title}>{title}</Heading> : null}
+    <VStack as="section" gap={4} aria-label={title || "متن مقاله"} className={styles.contentBody}>
+      {title ? <Heading level={2} color="inherit" className={`${styles.title} ${styles.sectionTitle}`}>{title}</Heading> : null}
       {blocks.map((block, index) => (
         <Fragment key={`block-wrap-${index}`}>
           {renderSingleBlock(block, index)}
@@ -260,21 +435,19 @@ export function ArticleFaq({ items }: { items?: StrapiFaqItem[] }) {
   return (
     <section aria-labelledby="article-faq-title" className={styles.inquirySection}>
       <VStack gap={4} hAlign="start">
-        <Heading level={2} id="article-faq-title" color="inherit" className={styles.title}>
+        <Heading level={2} id="article-faq-title" color="inherit" className={`${styles.title} ${styles.sectionTitle}`}>
           سؤالات متداول
         </Heading>
-        {items.map((item, idx) => (
-          <Card key={`faq-${idx}`} elevation="low" className={styles.inquiryCard}>
-            <VStack gap={2} hAlign="start">
-              <Heading level={3} color="inherit" className={styles.title}>
-                {item.question}
-              </Heading>
-              <Text as="p" color="secondary" className={styles.preserved}>
+        <VStack gap={2} hAlign="start" className={styles.faqList}>
+          {items.map((item, idx) => (
+            <details key={`faq-${idx}`} open={idx === 0} className={styles.faqItem}>
+              <summary className={styles.faqSummary}>{item.question}</summary>
+              <Text as="p" color="secondary" className={`${styles.preserved} ${styles.faqAnswer}`}>
                 {item.answer}
               </Text>
-            </VStack>
-          </Card>
-        ))}
+            </details>
+          ))}
+        </VStack>
       </VStack>
     </section>
   );

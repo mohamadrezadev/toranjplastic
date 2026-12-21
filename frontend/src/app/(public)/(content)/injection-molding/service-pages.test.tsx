@@ -61,6 +61,11 @@ describe("injection-service collection route", () => {
     expect(inquiryLink).toHaveAttribute("rel", "nofollow");
     expect(hero.textContent).not.toContain("PRODUCT CATALOG");
     expect(screen.getByRole("heading", { level: 2, name: "توان کارخانه و مدل همکاری تزریق اجرتی" })).toBeInTheDocument();
+    expect(screen.getByText("۸۰ تا ۴۵۰ تن")).toBeInTheDocument();
+    expect(screen.getByText("۵ تا ۱۵۰۰ گرم")).toBeInTheDocument();
+    expect(screen.getByText("قالب مشتری")).toBeInTheDocument();
+    expect(screen.getByText("کهریزک، تهران")).toBeInTheDocument();
+    expect(screen.getByText(/خدمات طراحی یا ساخت قالب ارائه نمی‌شود/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "خدمت منتشرشده‌ای وجود ندارد" })).toBeInTheDocument();
     expect(screen.getByText("اطلاعات خدمات پس از بررسی فنی و انتشار رسمی در این بخش قرار می‌گیرد.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();

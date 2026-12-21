@@ -27,7 +27,7 @@ test("public shell is responsive without horizontal overflow", async ({ page }, 
   const primaryDestination = desktopNavigation.getByRole("link", { name: "محصولات", exact: true });
   await expect(desktopNavigation).toBeVisible();
   await expect(desktopNavigation.getByRole("link", { name: "ترنج پلاستیک — صفحه اصلی" })).toBeVisible();
-  if ((viewport?.width ?? 0) > 1152) {
+  if ((viewport?.width ?? 0) > 1023) {
     await expect(primaryDestination).toBeVisible();
     await expect(mobileTrigger).toBeHidden();
     await expect(page.getByRole("navigation", { name: "محصولات و خدمات فوتر", exact: true })).toBeVisible();
@@ -55,7 +55,7 @@ test("public shell is responsive without horizontal overflow", async ({ page }, 
 });
 
 test("mobile drawer supports keyboard, focus return and an inert background", async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) > 1152, "mobile navigation flow");
+  test.skip((page.viewportSize()?.width ?? 0) > 1023, "mobile navigation flow");
   await page.goto("/products");
   const trigger = page.getByRole("button", { name: "بازکردن فهرست" });
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -83,17 +83,17 @@ test("mobile drawer supports keyboard, focus return and an inert background", as
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
 });
 
-test("header switches between inline links and the drawer at the 72rem breakpoint", async ({ page }, testInfo) => {
+test("header switches between inline links and the drawer at the 64rem breakpoint", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1280", "single deterministic breakpoint sweep");
   for (const theme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: theme });
-    for (const width of [1151, 1152, 1153]) {
+    for (const width of [1023, 1024, 1025, 1056]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/products");
       const navigation = page.getByRole("navigation", { name: "ناوبری اصلی" });
       const inlineLink = navigation.getByRole("link", { name: "محصولات", exact: true });
       const drawerTrigger = page.getByRole("button", { name: "بازکردن فهرست" });
-      if (width > 1152) {
+      if (width >= 1024) {
         await expect(inlineLink).toBeVisible();
         await expect(drawerTrigger).toBeHidden();
         await expect(navigation.getByRole("link", { name: "ثبت استعلام" })).toBeVisible();
@@ -116,7 +116,7 @@ test("primary navigation marks the current section and breadcrumbs stay semantic
   await expect(breadcrumb).toBeVisible();
   await expect(breadcrumb.getByRole("link", { name: "خانه" })).toHaveAttribute("href", "/");
   await expect(breadcrumb.locator('[aria-current="page"]')).toHaveCount(1);
-  if ((page.viewportSize()?.width ?? 0) > 1152) {
+  if ((page.viewportSize()?.width ?? 0) > 1023) {
     const navigation = page.getByRole("navigation", { name: "ناوبری اصلی" });
     await expect(navigation.getByRole("link", { name: "محصولات", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(navigation.getByRole("link", { name: "مقالات", exact: true })).not.toHaveAttribute("aria-current", "page");
@@ -138,7 +138,7 @@ test("theme follows the system, switches accessibly and persists", async ({ page
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.screenshot({ path: testInfo.outputPath("public-inner-dark.png"), fullPage: true });
 
-  if ((page.viewportSize()?.width ?? 0) <= 1152) {
+  if ((page.viewportSize()?.width ?? 0) <= 1023) {
     await page.getByRole("button", { name: "بازکردن فهرست" }).click();
   }
   const toggle = page.getByRole("button", { name: "فعال‌کردن حالت روشن" });
@@ -378,6 +378,7 @@ test("home campaign artwork is text-free and keeps its centred product group in 
   await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).complete && (element as HTMLImageElement).naturalWidth > 0)).toBe(true);
   for (const width of widths) {
     if (testInfo.project.name === "desktop-1280") await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).complete && (element as HTMLImageElement).naturalWidth > 0)).toBe(true);
     const share = await visibleShare();
     expect(share.objectFit, `${width}px`).toBe("cover");
     expect(share.start, `${width}px crop keeps the product group's left edge`).toBeLessThanOrEqual(0.3);

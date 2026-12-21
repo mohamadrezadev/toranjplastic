@@ -179,6 +179,8 @@ describe("Public Home Page", () => {
     expect(artwork).toHaveAttribute("height", "1200");
     expect(artwork).toHaveAttribute("sizes", "(max-width: 48rem) 100vw, 50vw");
     expect(artwork).toHaveAttribute("fetchpriority", "high");
+    expect(artwork).toHaveAttribute("loading", "eager");
+    expect(artwork).toHaveAttribute("decoding", "sync");
     // The campaign artwork is the above-the-fold image: never lazy-loaded.
     expect(artwork).not.toHaveAttribute("loading", "lazy");
 

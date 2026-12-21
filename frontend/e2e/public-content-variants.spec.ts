@@ -4,7 +4,6 @@ import {
   bodyLineLengths,
   boxOf,
   boxesOf,
-  emptyCardBands,
   expectBoundedStep,
   expectMediaBounded,
   expectNoClippedText,
@@ -406,20 +405,21 @@ for (const route of footprintPages) {
       expect(Math.abs(box.width - media[0].width), `card ${index + 1} media width`).toBeLessThanOrEqual(1);
       expect(Math.abs(box.height - media[0].height), `card ${index + 1} media height`).toBeLessThanOrEqual(1);
     }
-    // Six cards fill complete rows at every width: RTL row-major order and no overlap. Cards keep their
-    // natural heights, so a row is not required to share one; no card keeps a blank band instead.
+    // Six cards fill complete rows at every width: RTL row-major order, equal row heights, 16:9 media, and no overlap.
     expect(new Set(boxes.map((box) => Math.round(box.top))).size, "rows").toBe(6 / columnsAt(width));
-    expect(rowMajorRtlViolations(boxes, container, { equalHeights: false }), route.path).toEqual([]);
-    expect(await emptyCardBands(page), `${route.path}: a blank band inside a card`).toEqual([]);
+    expect(rowMajorRtlViolations(boxes, container, { equalHeights: true }), route.path).toEqual([]);
+    for (const [index, box] of media.entries()) {
+      expect(Math.abs(box.width / box.height - 16 / 9), `card ${index + 1} 16:9 media ratio`).toBeLessThanOrEqual(0.2);
+    }
     expect(overlapping(boxes)).toBe(false);
 
-    // Titles stay whole and summaries clamp to three lines instead of growing the card.
+    // Titles and summaries clamp to two lines instead of growing cards inconsistently.
     for (const card of await page.locator(cards).all()) {
       await expect(card.getByRole("heading")).toBeVisible();
       await expect(card.getByRole("link", { name: "مشاهده جزئیات" })).toBeVisible();
       const summary = card.locator("p").first();
       const metrics = await summary.evaluate((element) => ({ height: element.getBoundingClientRect().height, lineHeight: parseFloat(getComputedStyle(element).lineHeight) }));
-      expect(metrics.height, "summary height").toBeLessThanOrEqual(3 * metrics.lineHeight + 2);
+      expect(metrics.height, "summary height").toBeLessThanOrEqual(2 * metrics.lineHeight + 2);
     }
     await expectNoTextOverflow(page, route.path);
   });
@@ -434,20 +434,25 @@ const rowsOfBoxes = (boxes: Box[]) => boxes.reduce<Box[][]>((rows, box) => {
 }, []);
 
 for (const path of ["/products?page=2", "/materials?page=2", "/articles?page=3", "/articles/category/fixture-paginated"]) {
-  test(`${path}: cards keep their natural height, so a short card holds no blank band beside a taller neighbour`, async ({ page }) => {
+  test(`${path}: cards stretch to equal row heights with bottom-aligned actions`, async ({ page }) => {
     const width = projectWidth(page);
     await openSettled(page, path);
     await settleImages(page);
     await expect(page.locator(cards)).toHaveCount(6);
-    // Every card ends within its body padding of its action, however tall the cards beside it are.
-    expect(await emptyCardBands(page), `${path}: a blank band inside a card`).toEqual([]);
-    // Not vacuous: the cards really differ in height (a long title, tag or summary beside short ones) ...
     const boxes = await boxesOf(page, cards);
-    expect(new Set(boxes.map((box) => Math.round(box.height))).size, `${path}: the fixture cards differ in height`).toBeGreaterThan(1);
-    // ... and, where cards share a row, some row holds cards of different heights: the row did not stretch them to one.
     if (columnsAt(width) > 1) {
-      const unequal = rowsOfBoxes(boxes).filter((row) => row.length > 1 && Math.max(...row.map((box) => box.height)) - Math.min(...row.map((box) => box.height)) > tolerance);
-      expect(unequal.length, `${path}: a row whose cards keep their own heights`).toBeGreaterThan(0);
+      for (const row of rowsOfBoxes(boxes)) {
+        if (row.length > 1) {
+          expect(Math.max(...row.map((b) => b.height)) - Math.min(...row.map((b) => b.height)), `${path}: equal height row`).toBeLessThanOrEqual(tolerance);
+        }
+      }
+      // Action links sit aligned along the bottom of every row.
+      const actionBoxes = await boxesOf(page, `${cards} a[aria-label^="مشاهده جزئیات"]`);
+      for (const row of rowsOfBoxes(actionBoxes)) {
+        if (row.length > 1) {
+          expect(Math.max(...row.map((b) => b.bottom)) - Math.min(...row.map((b) => b.bottom)), `${path}: aligned card links`).toBeLessThanOrEqual(tolerance);
+        }
+      }
     }
   });
 }
@@ -1123,9 +1128,8 @@ test.describe("responsive transitions of six-card collections", () => {
             expect(layout.boxes, context).toHaveLength(6);
             expect(layout.columns, `${context}: columns`).toBe(columnsAt(width));
             expect(overlapping(layout.boxes), `${context}: overlap`).toBe(false);
-            // Six cards always fill complete rows: no empty track beside the last row. They keep natural heights.
-            expect(rowMajorRtlViolations(layout.boxes, layout.container, { equalHeights: false }), context).toEqual([]);
-            expect(await emptyCardBands(page), `${context}: a blank band inside a card`).toEqual([]);
+            // Six cards always fill complete rows and share row heights cleanly.
+            expect(rowMajorRtlViolations(layout.boxes, layout.container, { equalHeights: true }), context).toEqual([]);
             await expectNoHorizontalOverflow(page, context);
           }
           expectBoundedStep(steps[0], steps[2], `${path} ${threshold - 1} -> ${threshold + 1}px`);

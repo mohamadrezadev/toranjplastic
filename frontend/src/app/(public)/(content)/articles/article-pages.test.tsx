@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { StrapiRichContent } from "@/components/content";
 import { astryxPersianOverrides } from "@/design-system/astryx-i18n";
 import * as strapiClient from "@/lib/strapi";
 import ArticleDetailPage, { generateMetadata } from "./[slug]/page";
@@ -291,6 +292,11 @@ describe("article public pages and draft isolation", () => {
     expect(within(card).getByRole("link", { name: "راهنمای جامع تزریق پلاستیک در تیراژ بالا" })).toHaveAttribute("href", "/articles/injection-molding-guide");
     expect(within(card).getByRole("link", { name: "فنی و مهندسی" })).toHaveAttribute("href", "/articles/category/engineering");
     expect(within(card).getByRole("link", { name: "مشاهده جزئیات راهنمای جامع تزریق پلاستیک در تیراژ بالا" })).toHaveAttribute("href", "/articles/injection-molding-guide");
+    const scripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
+      JSON.parse(node.textContent ?? "{}") as { "@type"?: string },
+    );
+    expect(scripts.find((s) => s["@type"] === "BreadcrumbList")).toBeDefined();
+    expect(scripts.find((s) => s["@type"] === "CollectionPage")).toBeDefined();
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -634,8 +640,13 @@ describe("Phase 3 Strapi Blocks, TOC, Author, FAQ, and References", () => {
     // Single end-of-article CTA renders for Strapi Blocks (no duplicate mid-article CTA)
     expect(screen.getAllByRole("link", { name: "ثبت استعلام آنلاین" })).toHaveLength(1);
 
+    // Duplicate "متن مقاله" heading is omitted when Strapi Blocks already has headings.
+    expect(screen.queryByRole("heading", { level: 2, name: "متن مقاله" })).not.toBeInTheDocument();
+    expect(container.querySelector('section[aria-label="متن مقاله"]')).not.toBeNull();
+
     // FAQ, References, Related Links, and FAQPage JSON-LD
     expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();
+    expect(container.querySelector('section[aria-labelledby="article-faq-title"] details summary')?.textContent).toBe("آیا امکان تست قالب وجود دارد؟");
     expect(screen.getByRole("heading", { level: 2, name: "منابع و مراجع" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "خدمات تزریق کارمزدی" })).toHaveAttribute("href", "/injection-molding");
 
@@ -646,5 +657,104 @@ describe("Phase 3 Strapi Blocks, TOC, Author, FAQ, and References", () => {
     const articleSchema = jsonLdScripts.find((s) => s["@type"] === "Article");
     expect(articleSchema.author["@type"]).toBe("Person");
     expect(articleSchema.author.name).toBe("مهندس رضایی");
+  });
+
+  it("hardens comparison table parsing against bare URLs, clock times, duplicate headers, and preserves inline links", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    // 1. Bare URLs and clock times stay lists (no false-positive tables)
+    const { rerender } = renderPage(
+      <StrapiRichContent
+        title=""
+        blocks={[
+          {
+            type: "list",
+            format: "unordered",
+            children: [
+              { type: "list-item", children: [{ type: "text", text: "https://toranjplastic.ir/a — https://toranjplastic.ir/b" }] },
+              { type: "list-item", children: [{ type: "text", text: "https://toranjplastic.ir/c — https://toranjplastic.ir/d" }] },
+            ],
+          },
+          {
+            type: "list",
+            format: "unordered",
+            children: [
+              { type: "list-item", children: [{ type: "text", text: "8:30 — 12:00" }] },
+              { type: "list-item", children: [{ type: "text", text: "8:45 — 12:30" }] },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("list")).toHaveLength(2);
+
+    // 2. Duplicate header names are rejected cleanly without React duplicate-key warnings
+    rerender(
+      <StrapiRichContent
+        title=""
+        blocks={[
+          {
+            type: "list",
+            format: "unordered",
+            children: [
+              { type: "list-item", children: [{ type: "text", text: "ویژگی: اول — ویژگی: دوم" }] },
+              { type: "list-item", children: [{ type: "text", text: "ویژگی: سوم — ویژگی: چهارم" }] },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.getByRole("list")).toBeInTheDocument();
+    expect(consoleError).not.toHaveBeenCalled();
+
+    // 3. Inline <Link>, bold/code formatting, and full-width colon render intact inside table cells
+    rerender(
+      <StrapiRichContent
+        title=""
+        blocks={[
+          {
+            type: "list",
+            format: "unordered",
+            children: [
+              {
+                type: "list-item",
+                children: [
+                  { type: "text", text: "پلیمر： ", bold: true },
+                  { type: "link", url: "/materials/abs", children: [{ type: "text", text: "ABS", bold: true }] },
+                  { type: "text", text: " — استاندارد: " },
+                  { type: "text", text: "ISO-9001", code: true },
+                ],
+              },
+              {
+                type: "list-item",
+                children: [
+                  { type: "text", text: "پلیمر： ", bold: true },
+                  { type: "text", text: "PP", bold: true },
+                  { type: "text", text: " — استاندارد: " },
+                  { type: "text", text: "ASTM-D1238", code: true },
+                ],
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    const table = screen.getByRole("table", { name: "جدول مقایسه فنی" });
+    expect(within(table).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["پلیمر", "استاندارد"]);
+    expect(within(table).getByRole("link", { name: "ABS" })).toHaveAttribute("href", "/materials/abs");
+    expect(within(table).getByText("ISO-9001").tagName).toBe("CODE");
+    expect(within(table).getByText("PP").tagName).toBe("STRONG");
+
+    // 4. Real issue-25-articles-blocks.json comparison tables convert cleanly
+    const issue25Path = join(process.cwd(), "..", "docs", "seo", "drafts", "issue-25-articles-blocks.json");
+    const issue25 = JSON.parse(readFileSync(issue25Path, "utf8")) as {
+      articles: Array<{ bodyBlocks: strapiClient.StrapiBlock[] }>;
+    };
+    const comparisonBlocks = issue25.articles.flatMap((a) => a.bodyBlocks).filter((b) => b.type === "list");
+    rerender(<StrapiRichContent title="" blocks={comparisonBlocks} />);
+    expect(screen.getAllByRole("table", { name: "جدول مقایسه فنی" })).toHaveLength(3);
+    expect(consoleError).not.toHaveBeenCalled();
   });
 });

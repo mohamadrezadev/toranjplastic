@@ -17,6 +17,38 @@ export const INJECTION_CAPABILITIES: readonly string[] = [
   "استعلام و پیش‌فاکتور: هزینه هر سفارش پس از بررسی جنس مواد، وزن قطعه، سیکل تولید و تیراژ به‌صورت رسمی اعلام می‌شود.",
 ];
 
+export interface InjectionLandingKpi {
+  value: string;
+  label: string;
+  detail: string;
+}
+
+export const INJECTION_CAPABILITY_KPIS: readonly InjectionLandingKpi[] = [
+  {
+    value: "۸۰ تا ۴۵۰ تن",
+    label: "بازه دستگاه‌های تزریق",
+    detail: "پوشش قطعات کوچک تا نیمه‌سنگین صنعتی",
+  },
+  {
+    value: "۵ تا ۱۵۰۰ گرم",
+    label: "محدوده وزن قطعه",
+    detail: "بررسی و تنظیم سیکل متناسب با قالب",
+  },
+  {
+    value: "قالب مشتری",
+    label: "تولید اجرتی و کارمزدی",
+    detail: "با مواد ارسالی مشتری یا تأمین مواد توسط ترنج",
+  },
+  {
+    value: "کهریزک، تهران",
+    label: "محل کارخانه",
+    detail: "دسترسی سریع صنعتی در جنوب تهران",
+  },
+];
+
+export const INJECTION_CAPABILITY_NOTE =
+  "در این مرحله خدمات طراحی یا ساخت قالب ارائه نمی‌شود و تولید با قالب آماده مشتری انجام می‌گیرد؛ هزینه هر سفارش پس از بررسی جنس مواد، وزن قطعه، سیکل تولید و تیراژ با پیش‌فاکتور رسمی اعلام می‌شود.";
+
 export const INJECTION_HUB_FAQ: readonly InjectionLandingFaq[] = [
   {
     question: "تزریق پلاستیک اجرتی و کارمزدی در ترنج پلاستیک چگونه انجام می‌شود؟",

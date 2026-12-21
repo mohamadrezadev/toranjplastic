@@ -65,6 +65,8 @@ describe("materials collection route", () => {
     expect(within(hero).getByRole("img", { name: "معرفی تأمین مواد اولیه ترنج پلاستیک" })).toHaveAttribute("width", "1122");
     expect(hero.textContent).not.toContain("PRODUCT CATALOG");
     expect(container.querySelector("#material-catalog")).not.toBeNull();
+    expect(screen.getByRole("navigation", { name: "فیلتر خانواده پلیمری" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "خانواده‌های پلیمری" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "تأمین مواد اولیه پلیمری و گرانول تزریقی" })).toBeInTheDocument();
     expect(container.querySelector('[data-layout="single"]')).not.toBeNull();
     const card = screen.getByRole("article");
@@ -100,6 +102,7 @@ describe("materials collection route", () => {
     vi.mocked(listMaterials).mockResolvedValue(collection([]));
     const { container } = renderPage(await listPage());
 
+    expect(screen.getByRole("heading", { level: 2, name: "خانواده‌های پلیمری" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "تأمین مواد اولیه پلیمری و گرانول تزریقی" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "ماده منتشرشده‌ای وجود ندارد" })).toBeInTheDocument();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
@@ -110,6 +113,55 @@ describe("materials collection route", () => {
   it("does not present an unavailable API as an empty catalog", async () => {
     vi.mocked(listMaterials).mockRejectedValue(new PublicContentError("upstream", 503));
     await expect(listPage()).rejects.toBeInstanceOf(PublicContentError);
+  });
+
+  it("preserves full-catalog filter counts on page=2 when page 1 succeeds and falls back cleanly if page 1 fails", async () => {
+    const page1Items = Array.from({ length: 12 }, (_, idx) => ({
+      ...material,
+      family: "پلی‌پروپیلن (PP)",
+      id: `m-${idx + 1}`,
+      slug: `m-${idx + 1}`,
+      name: `ماده ${idx + 1}`,
+    }));
+    const page2Items = [
+      { ...material, family: "پلی‌پروپیلن (PP)", id: "m-13", slug: "m-13", name: "ماده ۱۳" },
+      { ...material, family: "پلی‌پروپیلن (PP)", id: "m-14", slug: "m-14", name: "ماده ۱۴" },
+    ];
+    vi.mocked(listMaterials).mockImplementation(async (page = 1) => {
+      if (page === 1) {
+        return { items: page1Items, pageInfo: { page: 1, pageSize: 12, total: 14, totalPages: 2 } };
+      }
+      return { items: page2Items, pageInfo: { page: 2, pageSize: 12, total: 14, totalPages: 2 } };
+    });
+
+    const { unmount } = renderPage(await MaterialsPage({ searchParams: Promise.resolve({ page: "2" }) }));
+    expect(screen.getByRole("link", { name: "همه خانواده‌ها (۱۴)" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /پلی‌پروپیلن \(PP\).*۱۴/ })).toBeInTheDocument();
+    unmount();
+
+    // Graceful fallback when page 1 returns upstream 503 (e.g. mock-content-server fixture)
+    vi.mocked(listMaterials).mockImplementation(async (page = 1) => {
+      if (page === 1) {
+        throw new PublicContentError("upstream", 503);
+      }
+      return { items: page2Items, pageInfo: { page: 2, pageSize: 12, total: 14, totalPages: 2 } };
+    });
+    renderPage(await MaterialsPage({ searchParams: Promise.resolve({ page: "2" }) }));
+    expect(screen.getByRole("link", { name: "همه خانواده‌ها (۲)" })).toBeInTheDocument();
+  });
+
+  it("keeps the family filter bar and renders a recovery link back to /materials on out-of-range pages", async () => {
+    vi.mocked(listMaterials).mockImplementation(async (page = 1) => {
+      if (page === 1) {
+        throw new PublicContentError("upstream", 503);
+      }
+      return { items: [], pageInfo: { page: 99, pageSize: 6, total: 17, totalPages: 3 } };
+    });
+
+    renderPage(await MaterialsPage({ searchParams: Promise.resolve({ page: "99" }) }));
+    expect(screen.getByRole("navigation", { name: "فیلتر خانواده پلیمری" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "در این صفحه ماده‌ای یافت نشد" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "بازگشت به صفحه اول مواد اولیه" })).toHaveAttribute("href", "/materials");
   });
 });
 
@@ -160,6 +212,20 @@ describe("material detail route", () => {
     const metadata = await generateMetadata({ params: Promise.resolve({ slug: "pp-homopolymer" }) });
     expect(metadata.alternates?.canonical).toBe("/materials/pp-homopolymer");
     expect(metadata.description).toBe("خلاصه منتشرشده ماده");
+  });
+
+  it("emits Product JSON-LD without offers, price, or availability on material detail", async () => {
+    vi.mocked(getMaterial).mockResolvedValue(material);
+    const { container } = renderPage(await MaterialDetailPage({ params: Promise.resolve({ slug: "pp-homopolymer" }) }));
+    const scripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
+      JSON.parse(node.textContent ?? "{}") as Record<string, unknown>,
+    );
+    const product = scripts.find((s) => s["@type"] === "Product");
+    expect(product).toBeDefined();
+    expect(product?.name).toBe("پلی‌پروپیلن هموپلیمر");
+    expect(product?.offers).toBeUndefined();
+    expect(product?.price).toBeUndefined();
+    expect(product?.availability).toBeUndefined();
   });
 });
 

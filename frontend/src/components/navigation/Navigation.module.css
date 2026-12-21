@@ -32,7 +32,22 @@
 .footerLegalLinks { display: flex; gap: 1.5rem; }
 .footerLegalLinks a:hover { color: var(--color-hero-ink); }
 .breadcrumb { padding-block: 1.3rem; }
-@media (max-width: 72rem) {
+@media (min-width: 64rem) and (max-width: 76rem) {
+  .brandSub { display: none; }
+  .brandTitle { font-size: 1.1rem; white-space: nowrap; }
+  .headerInner :global(.astryx-top-nav) { gap: var(--space-2); }
+  .headerInner :global(.astryx-top-nav-item) {
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+  }
+  .headerInner :global(a.astryx-button):not(.searchIconLink) {
+    padding-inline: var(--space-3);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 63.9375rem) {
   .desktopOnly { display: none; }
   .mobileRoot { display: inline-flex; }
   .footerGrid { grid-template-columns: repeat(2, 1fr); gap: 2.5rem; }

@@ -47,8 +47,13 @@
  * 56px there).
  */
 .sectionTitle {
-  font-size: calc((var(--font-size-heading-sm) + var(--font-size-heading-lg)) / 2);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
   line-height: var(--line-height-heading);
+}
+.ltrInline {
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
 }
 
 /* ---------- ContentPageHeading ---------- */
@@ -57,23 +62,30 @@
   padding-block-end: clamp(1rem, 3vw, 2rem);
   border-block-end: var(--border-width) solid var(--color-border-default);
 }
+.heading h1,
+.landingTitle,
+.detailHero h1 {
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  line-height: 1.4;
+}
 
 /* ---------- CatalogLandingHero ---------- */
 .landingHero {
-  min-height: 29rem;
+  min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, .92fr) minmax(24rem, 1.08fr);
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1.15fr) minmax(18rem, .85fr);
+  align-items: center;
 }
-.landingCopy { min-width: 0; padding: clamp(1.75rem, 4vw, 3.5rem); }
-.landingTitle { max-width: 11ch; }
-.landingLead { max-width: 34rem; }
+.landingCopy { min-width: 0; padding: clamp(1.5rem, 3.5vw, 2.75rem); }
+.landingTitle { max-width: 24ch; }
+.landingLead { max-width: 36rem; }
 .landingActions { margin-block-start: var(--space-2); }
 .landingMedia {
   position: relative;
   min-width: 0;
-  min-height: 29rem;
-  padding: clamp(1rem, 2.5vw, 2rem);
+  min-height: 0;
+  height: 100%;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -140,15 +152,13 @@
 
 /* ---------- ContentCard (an Astryx Card) ---------- */
 /*
- * Natural height (public-visual-experience: "predictable natural sizing ...
- * without creating artificial empty card regions"). The Astryx Grid stretches
- * its items to the tallest card of the row, which left a blank band between a
- * short card's summary and its action whenever a neighbour had a longer title,
- * tag or summary. A card keeps the height of its own content instead; the action
- * link still closes the card (.cardLink) and the media keeps one footprint.
+ * Equal-height rows in multi-column grids: cards stretch to share their row's
+ * height, media keeps a 16:9 footprint, titles and summaries clamp to 2 lines,
+ * and the action link (.cardLink) stays pinned to the bottom via
+ * `margin-block-start: auto`.
  */
 .card {
-  align-self: start;
+  height: 100%;
   display: flex;
   flex-direction: column;
   transition: transform var(--motion-normal) var(--motion-easing), box-shadow var(--motion-normal) var(--motion-easing), border-color var(--motion-normal) var(--motion-easing);
@@ -168,7 +178,7 @@
 .cardMedia {
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   display: block;
   object-fit: cover;
   border: var(--border-width) solid var(--color-border-default);
@@ -178,7 +188,7 @@
 }
 .card:hover .cardMedia { transform: scale(1.025); }
 .cardPlaceholder {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   display: grid;
   place-items: center;
   color: var(--color-brand-industrial);
@@ -191,14 +201,12 @@
 }
 .cardBody { flex: 1 1 auto; min-width: 0; padding: clamp(1rem, 2.5vw, 1.5rem); }
 /*
- * One card title size at either outline rank: a level-three title (a card
- * under its caller's own section heading) keeps the Astryx level-two type
- * scale instead of shrinking to the level-three step.
+ * Compact, uniform card title scale across level-two and level-three outlines.
  */
 .cardTitle {
-  font-size: var(--text-heading-2-size);
-  font-weight: var(--text-heading-2-weight);
-  line-height: var(--text-heading-2-leading);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
 }
 .meta { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 .cardLink {
@@ -267,8 +275,8 @@
 /* ---------- DetailHero (an Astryx Card) ---------- */
 .detailHero {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(20rem, .92fr);
-  align-items: stretch;
+  grid-template-columns: minmax(18rem, .85fr) minmax(0, 1.15fr);
+  align-items: center;
 }
 /*
  * The media panel keeps its own width. Its implicit grid track is pinned to the
@@ -279,8 +287,9 @@
  */
 .detailMedia {
   min-width: 0;
-  min-height: 20rem;
-  padding: clamp(1rem, 3vw, 2rem);
+  min-height: 0;
+  height: 100%;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
@@ -357,7 +366,7 @@
  * unbreakable run, so a long title, summary, category or note stays inside the
  * hero card at every width (see the shared type roles above).
  */
-.detailCopy { min-width: 0; padding: clamp(2rem, 5vw, 4rem); }
+.detailCopy { min-width: 0; padding: clamp(1.25rem, 3vw, 2.25rem); }
 .detailCopy > * { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
 /* No image and no placeholder: one column, with the ContentPageHeading measure. */
 .detailHeroTextOnly { grid-template-columns: minmax(0, 1fr); }
@@ -368,9 +377,42 @@
 }
 
 /* ---------- PreservedText, ImageGallery, Specifications ---------- */
-.contentBody { max-width: 52rem; margin-block-start: clamp(3rem, 7vw, 5rem); }
+.contentBody { max-width: 52rem; margin-block-start: clamp(1.5rem, 4vw, 2.75rem); }
 .contentBody a { color: var(--color-brand-action); text-decoration: underline; text-underline-offset: 0.28em; }
 .contentBody a:hover { text-decoration-thickness: 2px; }
+.tocSection { margin-block-start: var(--space-6); }
+.tocCard { --astryx-card-padding: var(--space-3) var(--space-4); }
+.tocDetails { width: 100%; }
+.tocSummary {
+  list-style: none;
+  cursor: pointer;
+  min-block-size: var(--control-min-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  border-radius: var(--radius-sm);
+}
+.tocSummary::-webkit-details-marker { display: none; }
+.tocSummary::after {
+  content: "+";
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--color-brand-primary);
+}
+.tocDetails[open] .tocSummary::after { content: "−"; }
+.tocSummary:focus-visible {
+  outline: 2px solid var(--color-brand-action);
+  outline-offset: 2px;
+}
+.tocDetails[open] .tocList {
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: var(--border-width) solid var(--color-border-default);
+}
 @media (min-width: 48rem) {
   .tocList {
     display: grid;
@@ -378,6 +420,101 @@
     column-gap: var(--space-8);
     row-gap: var(--space-1);
   }
+}
+.tableWrap {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.tableWrap table {
+  min-inline-size: 32rem;
+}
+.faqList { width: 100%; }
+.faqItem {
+  width: 100%;
+  background-color: var(--color-surface-card);
+  border: var(--border-width) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  padding-inline: var(--space-4);
+}
+.faqSummary {
+  list-style: none;
+  cursor: pointer;
+  min-block-size: var(--control-min-height);
+  padding-block: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  border-radius: var(--radius-sm);
+}
+.faqSummary::-webkit-details-marker { display: none; }
+.faqSummary::after {
+  content: "+";
+  flex: 0 0 auto;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--color-brand-primary);
+}
+.faqItem[open] .faqSummary::after { content: "−"; }
+.faqSummary:hover { color: var(--color-brand-primary); }
+.faqSummary:focus-visible {
+  outline: 2px solid var(--color-brand-action);
+  outline-offset: 2px;
+}
+.faqAnswer {
+  margin-block: 0 var(--space-4);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid var(--color-border-default);
+  font-size: var(--font-size-sm);
+  line-height: 1.75;
+}
+.kpiGrid {
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.kpiCard {
+  height: 100%;
+  --astryx-card-padding: var(--space-4);
+}
+.kpiValue {
+  color: var(--color-brand-primary);
+  font-size: clamp(1.25rem, 1.8vw, 1.375rem);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.35;
+}
+.familyGrid {
+  width: 100%;
+  margin-block-start: var(--space-6);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.familyCard {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  --astryx-card-padding: var(--space-4);
+}
+.familyCardBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.familyCardLink {
+  width: 100%;
+  min-height: var(--control-min-height);
+  margin-block-start: auto;
+  padding-block-start: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-block-start: var(--border-width) solid var(--color-border-default);
+}
+.filterNav {
+  margin-block-end: var(--space-6);
 }
 .preserved { white-space: pre-wrap; overflow-wrap: anywhere; }
 /*
@@ -607,11 +744,16 @@
  */
 .balancedGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
+@media (max-width: 68rem) {
+  .familyGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .familyGrid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 @media (max-width: 64rem) {
   .balancedGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* An odd last item spans the row instead of sitting beside an empty track. */
   .balancedGrid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  /* A spanning content card turns horizontal, like the featured card, instead of a row-wide 4:3 image. */
+  /* A spanning content card turns horizontal, like the featured card, instead of a row-wide 16:9 image. */
   .balancedGrid > .card:last-child:nth-child(odd) {
     display: grid;
     grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
@@ -641,7 +783,7 @@
   .balancedGrid > .card:last-child:nth-child(odd) :is(.cardMedia, .cardPlaceholder) {
     height: auto;
     min-height: 0;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
   }
 }
 
@@ -649,7 +791,7 @@
 @media (max-width: 56rem) {
   .landingHero { min-height: 0; grid-template-columns: minmax(0, 1fr); }
   .landingCopy { padding: clamp(1.5rem, 5vw, 2.5rem); }
-  .landingTitle { max-width: 14ch; }
+  .landingTitle { max-width: 24ch; }
   /*
    * A fixed-height artwork strip. The picture stretches into the strip's one
    * row, so the image's 100% height resolves and object-fit crops it from the
@@ -665,9 +807,10 @@
   .landingMedia picture { width: 100%; height: auto; display: flex; justify-content: center; }
   .landingMedia img { height: auto; max-height: 18rem; object-fit: contain; }
   .catalogHeading { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .kpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gridFeatured > .card { height: 20rem; grid-template-columns: minmax(16rem, .85fr) minmax(0, 1.15fr); }
   .detailHero { grid-template-columns: minmax(0, 1fr); }
-  .detailMedia { min-height: 25rem; }
+  .detailMedia { min-height: 0; }
 }
 
 /* ---------- Mobile (at or below 38rem) ---------- */
@@ -688,10 +831,12 @@
     border-block-end: var(--border-width) solid var(--color-border-default);
   }
   .gridFeatured .cardMedia,
-  .gridFeatured .cardPlaceholder { height: auto; aspect-ratio: 4 / 3; }
+  .gridFeatured .cardPlaceholder { height: auto; aspect-ratio: 16 / 9; }
   .cardBody { padding: var(--space-4); }
+  .familyGrid { grid-template-columns: minmax(0, 1fr); }
+  .familyGrid > :last-child:nth-child(odd) { grid-column: auto; }
   .detailMedia { min-height: 0; padding: .75rem; }
-  .detailCopy { padding: var(--space-6); }
+  .detailCopy { padding: var(--space-4); }
   /* One column: each label cell sits above its value as the row's band. */
   .specSheet dl { grid-template-columns: minmax(0, 1fr); }
   .specSheet dt {

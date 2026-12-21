@@ -1,21 +1,22 @@
 import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
+import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { LinkProvider } from "@astryxdesign/core/Link";
-import { List, ListItem } from "@astryxdesign/core/List";
 import { Section } from "@astryxdesign/core/Section";
+import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Breadcrumb } from "@/components/navigation";
 import { EmptyState } from "@/components/feedback";
-import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles } from "@/components/content";
+import { ArticleFaq, CatalogLandingHero, CatalogSectionHeading, ContentCard, ContentGrid, Pagination, PublicSearchBar, TrackedCatalogButton, contentStyles, landingStyles } from "@/components/content";
 import { Button } from "@/components/ui";
-import { INJECTION_CAPABILITIES, INJECTION_HUB_FAQ } from "@/lib/injection-molding-landing";
+import { INJECTION_CAPABILITY_KPIS, INJECTION_CAPABILITY_NOTE, INJECTION_HUB_FAQ } from "@/lib/injection-molding-landing";
 import { breadcrumbJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { getOptionalManagedPage, listServices, parsePageNumber, parseSearchQuery } from "@/lib/public-content";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const pageTitle = "خدمات تزریق پلاستیک اجرتی و کارمزدی";
-const description = "خدمات تزریق پلاستیک اجرتی و کارمزدی با قالب مشتری در کهریزک (دستگاه‌های ۸۰ تا ۴۵۰ تن، وزن قطعه ۵ تا ۱۵۰۰ گرم)؛ امکان تأمین مواد اولیه و صدور پیش‌فاکتور رسمی پس از بررسی فنی.";
+const description = "خدمات تزریق پلاستیک کارمزدی با قالب مشتری در کهریزک (۸۰ تا ۴۵۰ تن، وزن ۵ تا ۱۵۰۰ گرم) با امکان تأمین مواد اولیه و صدور پیش‌فاکتور رسمی.";
 export const instant = false;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {
@@ -82,18 +83,31 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
           </>}
         />
         <Section variant="transparent" padding={0} className={contentStyles.catalogSection}>
-          <Card elevation="low">
-            <VStack gap={3} hAlign="start">
-              <Heading level={2} color="inherit">
-                توان کارخانه و مدل همکاری تزریق اجرتی
-              </Heading>
-              <List listStyle="disc" density="compact" edge="flush">
-                {INJECTION_CAPABILITIES.map((item) => (
-                  <ListItem key={item} align="first-line" label={item} />
-                ))}
-              </List>
-            </VStack>
-          </Card>
+          <VStack gap={4} hAlign="start">
+            <Heading level={2} color="inherit" className={`${landingStyles.title} ${landingStyles.sectionTitle}`}>
+              توان کارخانه و مدل همکاری تزریق اجرتی
+            </Heading>
+            <Grid columns={4} gap={3} className={landingStyles.kpiGrid}>
+              {INJECTION_CAPABILITY_KPIS.map((kpi) => (
+                <Card key={kpi.value} elevation="low" className={landingStyles.kpiCard}>
+                  <VStack gap={2} hAlign="start">
+                    <Text as="p" className={landingStyles.kpiValue}>
+                      {kpi.value}
+                    </Text>
+                    <Heading level={3} color="inherit">
+                      {kpi.label}
+                    </Heading>
+                    <Text as="p" size="sm" color="secondary">
+                      {kpi.detail}
+                    </Text>
+                  </VStack>
+                </Card>
+              ))}
+            </Grid>
+            <Text as="p" size="sm" color="secondary">
+              {INJECTION_CAPABILITY_NOTE}
+            </Text>
+          </VStack>
         </Section>
         <Section id="service-catalog" tabIndex={-1} variant="transparent" padding={0} className={contentStyles.catalogSection}>
           <CatalogSectionHeading eyebrow="کاتالوگ منتشرشده" title="خدمات تزریق پلاستیک" description={description} />

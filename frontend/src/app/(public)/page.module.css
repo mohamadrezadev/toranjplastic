@@ -61,7 +61,7 @@
 /* The Astryx AspectRatio stretches with the copy; its 6:5 ratio is the floor. */
 .campaignMedia {
   align-self: stretch;
-  background-color: var(--color-surface-raised);
+  background: linear-gradient(145deg, var(--color-surface-subtle), var(--color-surface-raised));
   border-inline-start: var(--border-width) solid var(--color-border-default);
 }
 /* The artwork carries no rasterized copy; keep its centred product group in view. */
