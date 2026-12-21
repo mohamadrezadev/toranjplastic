@@ -43,8 +43,8 @@ export async function generateMetadata(): Promise<Metadata> {
       title: page.title,
       path: "/about",
       summary: page.summary,
-      metaTitle: page.metaTitle,
-      metaDescription: page.metaDescription,
+      metaTitle: page.metaTitle || "درباره کارخانه ترنج پلاستیک کهریزک | تولید، تزریق کارمزدی و مواد اولیه",
+      metaDescription: page.metaDescription || "آشنایی با کارخانه ترنج پلاستیک در کهریزک؛ تولید محصولات اختصاصی، خدمات تزریق پلاستیک کارمزدی ۸۰ تا ۴۵۰ تن و تأمین گرانول پلیمری.",
       images: page.images,
     });
   } catch (error) {

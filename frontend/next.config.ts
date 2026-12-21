@@ -317,7 +317,6 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: buildSecurityHeaders(process.env),
       },
-      ...buildPublicCacheHeaders(),
     ];
   },
   experimental: {

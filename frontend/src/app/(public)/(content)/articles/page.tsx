@@ -6,11 +6,13 @@ import { EmptyState } from "@/components/feedback";
 import { ArticleMeta, ContentCard, ContentGrid, ContentPageHeading, Pagination, PublicSearchBar, contentStyles } from "@/components/content";
 import { parseSearchQuery, parseStrictPageNumber } from "@/lib/public-content";
 import { listStrapiArticles, listStrapiCategories } from "@/lib/strapi";
+import { breadcrumbJsonLd, collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 import { ArticleCategoryTabs } from "./ArticleCategoryTabs";
 import styles from "./articles.module.css";
 
-const description = "مقاله‌ها و یادداشت‌های تخصصی و آموزشی ترنج پلاستیک در صنعت قالب‌گیری و تزریق پلاستیک.";
+const pageTitle = "مقالات و دانشنامه تزریق پلاستیک و مواد پلیمری";
+const description = "دانشنامه تخصصی ترنج پلاستیک؛ راهنمای انتخاب مواد اولیه پلیمری، عیب‌یابی فرآیند قالب‌گیری تزریقی و نکات فنی تولید قطعات پلاستیکی.";
 export const instant = false;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {
@@ -21,7 +23,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     return { title: "صفحه پیدا نشد", robots: { index: false, follow: false } };
   }
   const canonicalPath = !q && page > 1 ? `/articles?page=${page}` : "/articles";
-  return publicCollectionMetadata("مقالات", description, canonicalPath, Boolean(q));
+  return publicCollectionMetadata(pageTitle, description, canonicalPath, Boolean(q));
 }
 
 /*
@@ -57,6 +59,20 @@ export default async function ArticlesPage({
 
   return (
     <main className={contentStyles.main}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            breadcrumbJsonLd([{ name: "خانه", path: "/" }, { name: "مقالات", path: "/articles" }]),
+          ),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(collectionPageJsonLd({ name: pageTitle, description, path: "/articles" })),
+        }}
+      />
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "مقالات" }]} />
       <VStack as="section" gap={0} className={`${contentStyles.section} content-container`}>
         <ContentPageHeading eyebrow="دانشنامه" title="مقالات تخصصی" description={description} />

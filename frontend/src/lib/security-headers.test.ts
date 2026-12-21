@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildPublicCacheHeaders, buildSecurityHeaders, PUBLIC_CACHE_CONTROL } from "../../next.config";
+import nextConfig, { buildPublicCacheHeaders, buildSecurityHeaders, PUBLIC_CACHE_CONTROL } from "../../next.config";
 
 function headerMap(entries: Array<{ key: string; value: string }>): Record<string, string> {
   return Object.fromEntries(entries.map((entry) => [entry.key, entry.value]));
@@ -134,5 +134,13 @@ describe("buildPublicCacheHeaders", () => {
       const matched = rules.find((rule) => matchesNextSource(rule.source, path));
       expect(matched, path).toBeUndefined();
     }
+  });
+
+  it("does not attach unconditional Cache-Control: public in nextConfig.headers() so 5xx error responses are never cached", async () => {
+    const headerRules = await nextConfig.headers?.();
+    const hasPublicCache = (headerRules ?? []).some((rule) =>
+      rule.headers.some((h) => h.key.toLowerCase() === "cache-control" && h.value.includes("public")),
+    );
+    expect(hasPublicCache).toBe(false);
   });
 });

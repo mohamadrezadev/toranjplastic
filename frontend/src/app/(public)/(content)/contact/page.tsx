@@ -72,8 +72,8 @@ export async function generateMetadata(): Promise<Metadata> {
       title: page.title,
       path: "/contact",
       summary: page.summary,
-      metaTitle: page.metaTitle,
-      metaDescription: page.metaDescription,
+      metaTitle: page.metaTitle || "تماس با ترنج پلاستیک | استعلام و تماس مستقیم واحد فروش",
+      metaDescription: page.metaDescription || "راه‌های ارتباطی، نشانی کارخانه ترنج پلاستیک در کهریزک، ساعات کاری و تماس مستقیم با واحد فروش برای استعلام سفارش عمده و تزریق کارمزدی.",
       images: page.images,
     });
   } catch (error) {

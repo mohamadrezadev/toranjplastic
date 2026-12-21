@@ -113,8 +113,20 @@ export function shouldProxyCmsMediaUrl(rawUrl: string, env: CmsMediaEnv = proces
   return s3Origins.includes(validation.url.origin);
 }
 
-export function toCmsMediaProxyPath(url: string): string {
-  return `/api/cms-media?url=${encodeURIComponent(url)}`;
+export const ALLOWED_CMS_MEDIA_WIDTHS = [400, 600, 800, 1200] as const;
+export type CmsMediaWidth = (typeof ALLOWED_CMS_MEDIA_WIDTHS)[number];
+
+export function parseCmsMediaWidth(raw: string | null | undefined): CmsMediaWidth | null {
+  if (!raw?.trim()) return null;
+  const parsed = Number(raw.trim());
+  return (ALLOWED_CMS_MEDIA_WIDTHS as readonly number[]).includes(parsed)
+    ? (parsed as CmsMediaWidth)
+    : null;
+}
+
+export function toCmsMediaProxyPath(url: string, width?: CmsMediaWidth): string {
+  const base = `/api/cms-media?url=${encodeURIComponent(url)}`;
+  return width ? `${base}&w=${width}` : base;
 }
 
 export function resolveUpstreamCmsMediaUrl(validatedUrl: URL, env: CmsMediaEnv = process.env): string {

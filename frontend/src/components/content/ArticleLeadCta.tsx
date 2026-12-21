@@ -9,6 +9,8 @@ import { Button, DirectionalData } from "@/components/ui";
 import { trackUmamiEvent } from "@/lib/analytics";
 import styles from "./Content.module.css";
 
+const SALES_PHONES = ["09132075925", "09122009515"] as const;
+
 interface ArticleLeadCtaProps {
   slug: string;
   placement: "mid" | "end";
@@ -43,14 +45,17 @@ export function ArticleLeadCta({ slug, placement }: ArticleLeadCtaProps) {
             >
               ثبت استعلام آنلاین
             </Button>
-            <Button
-              href="tel:09132075925"
-              variant="secondary"
-              wrapLabel
-              onClick={() => trackUmamiEvent("article_cta_phone_click", { placement, slug })}
-            >
-              تماس با فروش: <DirectionalData>09132075925</DirectionalData>
-            </Button>
+            {SALES_PHONES.map((phone) => (
+              <Button
+                key={phone}
+                href={`tel:${phone}`}
+                variant="secondary"
+                wrapLabel
+                onClick={() => trackUmamiEvent("article_cta_phone_click", { placement, slug })}
+              >
+                تماس با فروش: <DirectionalData>{phone}</DirectionalData>
+              </Button>
+            ))}
             <Button
               href="https://wa.me/989132075925"
               variant="secondary"

@@ -12,6 +12,7 @@ export interface PageResult<T> {
 
 export interface PublicImage {
   url: string;
+  thumbnailUrl?: string;
   alt: string;
   width?: number;
   height?: number;
@@ -160,16 +161,25 @@ function pageParser<T>(itemParser: Parser<T>): Parser<PageResult<T>> {
 }
 
 async function request<T>(path: string, parser: Parser<T>): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(`${apiBaseUrl}/public/content/${path}`, {
-      next: { revalidate: 60, tags: ["public-content"] },
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(publicContentTimeoutMs),
-    });
-  } catch {
-    throw new PublicContentError("upstream");
+  let response: Response | undefined;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      response = await fetch(`${apiBaseUrl}/public/content/${path}`, {
+        next: { revalidate: 60, tags: ["public-content"] },
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(publicContentTimeoutMs),
+      });
+      if (response.status < 500 || attempt === 2) {
+        break;
+      }
+    } catch {
+      if (attempt === 2) {
+        throw new PublicContentError("upstream");
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
   }
+  if (!response) throw new PublicContentError("upstream");
   if (response.status === 404) throw new PublicContentError("not_found", 404);
   if (!response.ok) throw new PublicContentError("upstream", response.status);
   let payload: unknown;

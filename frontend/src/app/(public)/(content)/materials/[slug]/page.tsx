@@ -4,13 +4,31 @@ import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/navigation";
 import { ContentTag, DetailHero, DetailInquiryCard, ImageGallery, PreservedText, Specifications, contentStyles } from "@/components/content";
 import { Button } from "@/components/ui";
-import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/jsonld";
+import { breadcrumbJsonLd, materialProductJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { getMaterial, isNotFoundError } from "@/lib/public-content";
 import { publicContentMetadata } from "@/lib/content-metadata";
 
 type Props = { params: Promise<{ slug: string }> };
 export const instant = false;
-export async function generateMetadata({ params }: Props): Promise<Metadata> { try { const item = await getMaterial((await params).slug); return publicContentMetadata({ title: item.name, path: `/materials/${item.slug}`, summary: item.summary, metaTitle: item.metaTitle, metaDescription: item.metaDescription, images: item.images }); } catch (error) { if (isNotFoundError(error)) return { title: "ماده پیدا نشد", robots: { index: false, follow: false } }; throw error; } }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  try {
+    const item = await getMaterial((await params).slug);
+    const fallbackTitle = `${item.name} | گرانول و استعلام عمده مواد اولیه`;
+    const fallbackSummary =
+      item.summary || `مشخصات فنی ${item.name}، تأمین گرانول و ثبت استعلام عمده مواد اولیه پلیمری در ترنج پلاستیک.`;
+    return publicContentMetadata({
+      title: item.name,
+      path: `/materials/${item.slug}`,
+      summary: fallbackSummary,
+      metaTitle: item.metaTitle || fallbackTitle,
+      metaDescription: item.metaDescription,
+      images: item.images,
+    });
+  } catch (error) {
+    if (isNotFoundError(error)) return { title: "ماده پیدا نشد", robots: { index: false, follow: false } };
+    throw error;
+  }
+}
 
 /*
  * Material detail (OpenSpec change rebuild-ui-with-astryx, task 5.3).
@@ -36,6 +54,10 @@ export default async function MaterialDetailPage({ params }: Props) {
             ]),
           ),
         }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(materialProductJsonLd(item)) }}
       />
       <Breadcrumb items={[{ label: "خانه", href: "/" }, { label: "مواد اولیه", href: "/materials" }, { label: item.name }]} />
       <VStack as="article" gap={0} className={`${contentStyles.section} content-container`}>

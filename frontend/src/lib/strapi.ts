@@ -1,5 +1,5 @@
 import "server-only";
-import { shouldProxyCmsMediaUrl, toCmsMediaProxyPath } from "./cms-media";
+import { shouldProxyCmsMediaUrl, toCmsMediaProxyPath, type CmsMediaWidth } from "./cms-media";
 import { PageInfo, PageResult, PublicImage } from "./public-content";
 
 export interface StrapiCategory {
@@ -136,12 +136,25 @@ function getAuthHeaders(): HeadersInit {
   return headers;
 }
 
-function formatImageUrl(rawUrl: string, apiOrigin: string): string {
+function formatImageUrl(rawUrl: string, apiOrigin: string, width?: CmsMediaWidth): string {
   const resolved =
     rawUrl.startsWith("http://") || rawUrl.startsWith("https://")
       ? rawUrl
       : `${apiOrigin}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
-  return shouldProxyCmsMediaUrl(resolved) ? toCmsMediaProxyPath(resolved) : resolved;
+  return shouldProxyCmsMediaUrl(resolved) ? toCmsMediaProxyPath(resolved, width) : resolved;
+}
+
+function pickFormatUrl(formats: unknown): string | null {
+  if (!formats || typeof formats !== "object" || Array.isArray(formats)) return null;
+  const record = formats as Record<string, unknown>;
+  for (const key of ["medium", "small"] as const) {
+    const entry = record[key];
+    if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+      const url = (entry as Record<string, unknown>).url;
+      if (typeof url === "string" && url) return url;
+    }
+  }
+  return null;
 }
 
 function mapImage(raw: unknown, apiOrigin: string): PublicImage | null {
@@ -149,8 +162,17 @@ function mapImage(raw: unknown, apiOrigin: string): PublicImage | null {
   const record = raw as Record<string, unknown>;
   if (typeof record.url !== "string" || !record.url) return null;
 
+  const url = formatImageUrl(record.url, apiOrigin);
+  const formatUrl = pickFormatUrl(record.formats);
+  const thumbnailUrl = formatUrl
+    ? formatImageUrl(formatUrl, apiOrigin, 600)
+    : url.startsWith("/api/cms-media?")
+      ? formatImageUrl(record.url, apiOrigin, 600)
+      : undefined;
+
   return {
-    url: formatImageUrl(record.url, apiOrigin),
+    url,
+    ...(thumbnailUrl ? { thumbnailUrl } : {}),
     alt: typeof record.alternativeText === "string" && record.alternativeText ? record.alternativeText : (typeof record.name === "string" ? record.name : ""),
     ...(typeof record.width === "number" ? { width: record.width } : {}),
     ...(typeof record.height === "number" ? { height: record.height } : {}),
@@ -301,25 +323,43 @@ function mapArticle(raw: unknown, apiOrigin: string): StrapiArticle | null {
 async function fetchFromStrapi<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const baseUrl = getStrapiBaseUrl();
   const url = `${baseUrl}${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
-  const timeoutMs = getStrapiTimeoutMs();
-  const signal = options?.signal ?? AbortSignal.timeout(timeoutMs);
+  const method = (options?.method ?? "GET").toUpperCase();
+  const maxAttempts = method === "GET" ? 2 : 1;
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      ...options,
-      signal,
-      headers: {
-        ...getAuthHeaders(),
-        ...(options?.headers || {}),
-      },
-      next: {
-        revalidate: 3600,
-        tags: ["strapi-articles"],
-        ...(options?.next || {}),
-      },
-    });
-  } catch {
+  let response: Response | undefined;
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const timeoutMs = getStrapiTimeoutMs();
+    const signal = options?.signal ?? AbortSignal.timeout(timeoutMs);
+    try {
+      response = await fetch(url, {
+        ...options,
+        signal,
+        headers: {
+          ...getAuthHeaders(),
+          ...(options?.headers || {}),
+        },
+        next: {
+          revalidate: 3600,
+          tags: ["strapi-articles"],
+          ...(options?.next || {}),
+        },
+      });
+      if (response.status < 500 || attempt === maxAttempts) {
+        break;
+      }
+    } catch (error) {
+      lastError = error;
+      if (attempt === maxAttempts) {
+        throw new StrapiContentError("upstream");
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+
+  if (!response) {
+    void lastError;
     throw new StrapiContentError("upstream");
   }
 

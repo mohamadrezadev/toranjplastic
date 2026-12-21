@@ -1,4 +1,4 @@
-import type { PublicInjectionService, PublicManagedPage } from "./public-content";
+import type { PublicInjectionService, PublicManagedPage, PublicMaterial } from "./public-content";
 import type { StrapiArticle, StrapiFaqItem } from "./strapi";
 import { absoluteUrl, siteName } from "./site";
 
@@ -162,5 +162,35 @@ export function contactPageJsonLd(page: PublicManagedPage) {
         },
       ],
     },
+  };
+}
+
+export function collectionPageJsonLd(input: { name: string; description: string; path: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: input.name,
+    description: input.description,
+    url: absoluteUrl(input.path),
+    isPartOf: {
+      "@type": "WebSite",
+      name: siteName,
+      url: absoluteUrl("/"),
+    },
+  };
+}
+
+export function materialProductJsonLd(material: PublicMaterial) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: material.name,
+    description: material.summary || material.metaDescription || undefined,
+    url: absoluteUrl(`/materials/${material.slug}`),
+    ...(material.images.length ? { image: material.images.map((image) => absoluteUrl(image.url)) } : {}),
+    ...(material.family ? { category: material.family } : {}),
+    ...(material.grade ? { mpn: material.grade } : {}),
+    ...(material.manufacturer ? { brand: { "@type": "Brand", name: material.manufacturer } } : {}),
+    manufacturer: organizationJsonLd(),
   };
 }

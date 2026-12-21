@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import sharp from "sharp";
 import {
   isAllowedRasterImageType,
+  parseCmsMediaWidth,
   resolveUpstreamCmsMediaUrl,
   validateCmsMediaRequestUrl,
 } from "@/lib/cms-media";
@@ -15,6 +17,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse(null, { status: validation.status });
   }
 
+  const targetWidth = parseCmsMediaWidth(request.nextUrl.searchParams.get("w"));
   const upstreamUrl = resolveUpstreamCmsMediaUrl(validation.url);
 
   let upstream: Response;
@@ -23,6 +26,7 @@ export async function GET(request: NextRequest) {
       method: "GET",
       redirect: "error",
       signal: AbortSignal.timeout(CMS_MEDIA_TIMEOUT_MS),
+      next: { revalidate: 86400 },
       headers: {
         Accept: "image/avif,image/webp,image/*;q=0.8",
       },
@@ -53,6 +57,20 @@ export async function GET(request: NextRequest) {
   if (etag) headers.etag = etag;
   const lastModified = upstream.headers.get("last-modified");
   if (lastModified) headers["last-modified"] = lastModified;
+
+  if (targetWidth && verifiedMime !== "image/gif") {
+    try {
+      const source = Buffer.from(await upstream.arrayBuffer());
+      const resized = await sharp(source)
+        .resize({ width: targetWidth, withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toBuffer();
+      headers["content-type"] = "image/webp";
+      return new NextResponse(new Uint8Array(resized), { status: 200, headers });
+    } catch {
+      return new NextResponse(null, { status: 502 });
+    }
+  }
 
   return new NextResponse(upstream.body, {
     status: 200,
