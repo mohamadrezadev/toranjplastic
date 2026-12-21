@@ -21,9 +21,10 @@ async function openForSnapshot(page: Page, path: string, theme: Theme) {
     localStorage.setItem("toranj-theme", selectedTheme);
   }, { selectedTheme: theme });
   await page.goto(path);
-  await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  await expect(page.locator('div[data-astryx-theme="neutral"]')).toHaveAttribute("data-theme", theme);
+  await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 }
 
@@ -36,8 +37,13 @@ test("records the pre-Astryx representative visual matrix", async ({ page, conte
     await expect.soft(page).toHaveScreenshot(`public-home-${theme}.png`, { fullPage: true });
 
     await setSession(context);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await openForSnapshot(page, "/auth/login", theme);
-    await expect.soft(page).toHaveScreenshot(`auth-login-${theme}.png`, { fullPage: true });
+    await expect.soft(page).toHaveScreenshot(`auth-login-${theme}.png`, {
+      fullPage: true,
+      animations: "disabled",
+    });
+    await page.emulateMedia({ reducedMotion: null });
 
     await setSession(context, "customer-baseline-session");
     await openForSnapshot(page, "/inquiry/product", theme);

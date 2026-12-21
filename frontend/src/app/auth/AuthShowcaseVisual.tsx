@@ -51,14 +51,20 @@ export function AuthShowcaseVisual() {
     let width = 0;
     let height = 0;
 
-    const resize = () => {
+    const resize = (): boolean => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = aside.getBoundingClientRect();
       width = rect.width || 360;
       height = rect.height || 156;
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
+      const nextWidth = Math.max(1, Math.round(width * dpr));
+      const nextHeight = Math.max(1, Math.round(height * dpr));
+      const changed = canvas.width !== nextWidth || canvas.height !== nextHeight;
+      if (changed) {
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return changed;
     };
 
     const drawFrame = () => {
@@ -185,8 +191,7 @@ export function AuthShowcaseVisual() {
     };
 
     const handleResize = () => {
-      resize();
-      if (isReduced) drawFrame();
+      if (resize() && isReduced) drawFrame();
     };
 
     const handleMotionChange = (event: MediaQueryListEvent) => {
@@ -214,6 +219,14 @@ export function AuthShowcaseVisual() {
       attributeFilter: ["data-theme"],
     });
 
+    const resizeObserver =
+      typeof ResizeObserver === "function"
+        ? new ResizeObserver(() => {
+            handleResize();
+          })
+        : null;
+    resizeObserver?.observe(aside);
+
     aside.addEventListener("mousemove", handleMouseMove);
     aside.addEventListener("mouseleave", handleMouseLeave);
     aside.addEventListener("click", handlePulse);
@@ -237,6 +250,7 @@ export function AuthShowcaseVisual() {
       window.removeEventListener("resize", handleResize);
       reducedMotionQuery?.removeEventListener?.("change", handleMotionChange);
       themeObserver.disconnect();
+      resizeObserver?.disconnect();
     };
   }, []);
 
