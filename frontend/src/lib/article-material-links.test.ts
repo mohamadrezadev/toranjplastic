@@ -45,6 +45,14 @@ const WAVE3_ISSUE21_SLUGS = [
   "wholesale-plastic-kitchenware-factory-buying-guide",
 ] as const;
 
+const WAVE3_PUBLISHED_SLUGS = [
+  "injection-molding-per-shot-pricing-models",
+  "injection-mold-testing-and-customer-delivery-guide",
+  "heavy-plastic-injection-molding-300-450-ton",
+  "contract-injection-molding-kahrizak-south-tehran",
+  "wholesale-plastic-kitchenware-factory-guide",
+] as const;
+
 function isCanonicalTargetPath(path: string): boolean {
   if (VALID_EXACT_ROUTES.has(path)) {
     return true;
@@ -62,10 +70,10 @@ function isCanonicalTargetPath(path: string): boolean {
 }
 
 describe("article-material-links canonical internal routes", () => {
-  it("preserves all 21 existing entries and includes the 5 Wave 3 Issue #21 entries", () => {
+  it("preserves all 21 existing entries and includes both Wave 3 draft and published Strapi slugs", () => {
     const slugs = listMappedArticleSlugs();
-    expect(slugs).toHaveLength(26);
-    for (const slug of WAVE3_ISSUE21_SLUGS) {
+    expect(slugs).toHaveLength(31);
+    for (const slug of [...WAVE3_ISSUE21_SLUGS, ...WAVE3_PUBLISHED_SLUGS]) {
       expect(slugs).toContain(slug);
     }
   });

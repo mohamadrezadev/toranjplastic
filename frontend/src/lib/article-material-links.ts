@@ -5,6 +5,43 @@ interface ArticleLinkContext {
   categorySlug?: string | null;
 }
 
+const PER_SHOT_PRICING_LINKS: StrapiRelatedLink[] = [
+  { label: "خدمات تزریق پلاستیک کارمزدی (۸۰ تا ۴۵۰ تن)", path: "/injection-molding", kind: "service" },
+  { label: "ثبت استعلام خدمات تزریق پلاستیک", path: "/inquiry/injection", kind: "service" },
+  { label: "همه مواد اولیه پلیمری (۵ خانواده)", path: "/materials", kind: "material" },
+  { label: "استعلام تأمین مواد اولیه", path: "/inquiry/material", kind: "material" },
+];
+
+const MOLD_TRIAL_HANDOVER_LINKS: StrapiRelatedLink[] = [
+  { label: "خدمات تزریق پلاستیک کارمزدی (قالب مشتری)", path: "/injection-molding", kind: "service" },
+  { label: "ثبت استعلام تست و تولید با قالب مشتری", path: "/inquiry/injection", kind: "service" },
+  { label: "قوانین و ضوابط تحویل و نگهداری قالب", path: "/terms", kind: "service" },
+  { label: "تماس با کارخانه کهریزک", path: "/contact", kind: "service" },
+];
+
+const HEAVY_INJECTION_LINKS: StrapiRelatedLink[] = [
+  { label: "خدمات تزریق پلاستیک کارمزدی (۸۰ تا ۴۵۰ تن)", path: "/injection-molding", kind: "service" },
+  { label: "ثبت استعلام قطعات سنگین با قالب مشتری", path: "/inquiry/injection", kind: "service" },
+  { label: "خانواده پلی‌پروپیلن (PP)", path: "/materials/family/polypropylene", kind: "material" },
+  { label: "پلی‌پروپیلن پرشده با تالک (PP Talc)", path: "/materials/polypropylene-pp-talc", kind: "material" },
+  { label: "خانواده پلی‌آمید (PA)", path: "/materials/family/polyamide", kind: "material" },
+];
+
+const KAHRIZAK_LOGISTICS_LINKS: StrapiRelatedLink[] = [
+  { label: "خدمات تزریق پلاستیک کارمزدی در کهریزک", path: "/injection-molding", kind: "service" },
+  { label: "ثبت آنلاین استعلام تزریق پلاستیک", path: "/inquiry/injection", kind: "service" },
+  { label: "اطلاعات تماس، نشانی و ساعات کاری کارخانه", path: "/contact", kind: "service" },
+  { label: "محرمانگی نقشه‌ها و طرح‌های صنعتی", path: "/privacy", kind: "service" },
+];
+
+const WHOLESALE_KITCHENWARE_LINKS: StrapiRelatedLink[] = [
+  { label: "فروش عمده محصولات پلاستیکی مستقیم از کارخانه", path: "/products", kind: "product" },
+  { label: "مایع‌ریز همه‌کاره ترنج", path: "/products/all-purpose-liquid-dispenser", kind: "product" },
+  { label: "نمک‌پاش و ادویه‌پاش ترنج", path: "/products/spice-dispenser", kind: "product" },
+  { label: "نظم‌دهنده یخچال ترنج", path: "/products/refrigerator-organizer", kind: "product" },
+  { label: "ثبت استعلام خرید عمده محصول", path: "/inquiry/product", kind: "product" },
+];
+
 const BY_SLUG: Record<string, StrapiRelatedLink[]> = {
   "pp-vs-pe-injection-molding": [
     { label: "خانواده پلی‌پروپیلن (PP)", path: "/materials/family/polypropylene", kind: "material" },
@@ -147,38 +184,16 @@ const BY_SLUG: Record<string, StrapiRelatedLink[]> = {
     { label: "پلی‌استال هموپلیمر (POM-H)", path: "/materials/polyacetal-pom-h", kind: "material" },
     { label: "استعلام تأمین مواد اولیه", path: "/inquiry/material", kind: "material" },
   ],
-  "injection-molding-per-shot-rate-calculation": [
-    { label: "خدمات تزریق پلاستیک کارمزدی (۸۰ تا ۴۵۰ تن)", path: "/injection-molding", kind: "service" },
-    { label: "ثبت استعلام خدمات تزریق پلاستیک", path: "/inquiry/injection", kind: "service" },
-    { label: "همه مواد اولیه پلیمری (۵ خانواده)", path: "/materials", kind: "material" },
-    { label: "استعلام تأمین مواد اولیه", path: "/inquiry/material", kind: "material" },
-  ],
-  "injection-mold-trial-and-customer-handover-guide": [
-    { label: "خدمات تزریق پلاستیک کارمزدی (قالب مشتری)", path: "/injection-molding", kind: "service" },
-    { label: "ثبت استعلام تست و تولید با قالب مشتری", path: "/inquiry/injection", kind: "service" },
-    { label: "قوانین و ضوابط تحویل و نگهداری قالب", path: "/terms", kind: "service" },
-    { label: "تماس با کارخانه کهریزک", path: "/contact", kind: "service" },
-  ],
-  "heavy-plastic-injection-molding-300-to-450-ton": [
-    { label: "خدمات تزریق پلاستیک کارمزدی (۸۰ تا ۴۵۰ تن)", path: "/injection-molding", kind: "service" },
-    { label: "ثبت استعلام قطعات سنگین با قالب مشتری", path: "/inquiry/injection", kind: "service" },
-    { label: "خانواده پلی‌پروپیلن (PP)", path: "/materials/family/polypropylene", kind: "material" },
-    { label: "پلی‌پروپیلن پرشده با تالک (PP Talc)", path: "/materials/polypropylene-pp-talc", kind: "material" },
-    { label: "خانواده پلی‌آمید (PA)", path: "/materials/family/polyamide", kind: "material" },
-  ],
-  "south-tehran-kahrizak-contract-injection-logistics": [
-    { label: "خدمات تزریق پلاستیک کارمزدی در کهریزک", path: "/injection-molding", kind: "service" },
-    { label: "ثبت آنلاین استعلام تزریق پلاستیک", path: "/inquiry/injection", kind: "service" },
-    { label: "اطلاعات تماس، نشانی و ساعات کاری کارخانه", path: "/contact", kind: "service" },
-    { label: "محرمانگی نقشه‌ها و طرح‌های صنعتی", path: "/privacy", kind: "service" },
-  ],
-  "wholesale-plastic-kitchenware-factory-buying-guide": [
-    { label: "فروش عمده محصولات پلاستیکی مستقیم از کارخانه", path: "/products", kind: "product" },
-    { label: "مایع‌ریز همه‌کاره ترنج", path: "/products/all-purpose-liquid-dispenser", kind: "product" },
-    { label: "نمک‌پاش و ادویه‌پاش ترنج", path: "/products/spice-dispenser", kind: "product" },
-    { label: "نظم‌دهنده یخچال ترنج", path: "/products/refrigerator-organizer", kind: "product" },
-    { label: "ثبت استعلام خرید عمده محصول", path: "/inquiry/product", kind: "product" },
-  ],
+  "injection-molding-per-shot-rate-calculation": PER_SHOT_PRICING_LINKS,
+  "injection-molding-per-shot-pricing-models": PER_SHOT_PRICING_LINKS,
+  "injection-mold-trial-and-customer-handover-guide": MOLD_TRIAL_HANDOVER_LINKS,
+  "injection-mold-testing-and-customer-delivery-guide": MOLD_TRIAL_HANDOVER_LINKS,
+  "heavy-plastic-injection-molding-300-to-450-ton": HEAVY_INJECTION_LINKS,
+  "heavy-plastic-injection-molding-300-450-ton": HEAVY_INJECTION_LINKS,
+  "south-tehran-kahrizak-contract-injection-logistics": KAHRIZAK_LOGISTICS_LINKS,
+  "contract-injection-molding-kahrizak-south-tehran": KAHRIZAK_LOGISTICS_LINKS,
+  "wholesale-plastic-kitchenware-factory-buying-guide": WHOLESALE_KITCHENWARE_LINKS,
+  "wholesale-plastic-kitchenware-factory-guide": WHOLESALE_KITCHENWARE_LINKS,
 };
 
 const DEFAULT_MATERIAL_LINKS: StrapiRelatedLink[] = [
