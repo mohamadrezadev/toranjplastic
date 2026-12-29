@@ -7,6 +7,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useActionState, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Alert } from "@/components/feedback";
 import { Button, DirectionalData, Input, Select, Textarea, type SelectProps } from "@/components/ui";
+import { trackInquirySubmitEvent } from "@/lib/analytics";
 import { createInquiryAction, type InquiryFormState } from "./actions";
 import styles from "./Inquiry.module.css";
 
@@ -136,6 +137,7 @@ export function InquiryForm({
       return;
     }
     submittingRef.current = true;
+    trackInquirySubmitEvent({ kind });
   };
 
   useEffect(() => {

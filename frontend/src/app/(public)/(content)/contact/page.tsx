@@ -10,6 +10,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/navigation";
+import { TrackedTelLink } from "@/components/navigation/TrackedTelLink";
 import { BalancedGrid, DetailHero, ImageGallery, contentStyles } from "@/components/content";
 import { Button, DirectionalData } from "@/components/ui";
 import { getManagedPage, isNotFoundError } from "@/lib/public-content";
@@ -125,11 +126,25 @@ export default async function ContactPage() {
                     <Heading level={3} color="inherit" className={styles.title}>{channel.title}</Heading>
                     <Text as="p" type="supporting">{channel.description}</Text>
                     <VStack gap={1} hAlign="start">
-                      {channel.values.map((value) => (
-                        <Link key={value.href} href={value.href} size="lg" weight="bold" className={styles.channelLink}>
-                          <DirectionalData>{value.label}</DirectionalData>
-                        </Link>
-                      ))}
+                      {channel.values.map((value) =>
+                        value.href.startsWith("tel:") ? (
+                          <TrackedTelLink
+                            key={value.href}
+                            href={value.href}
+                            placement="contact"
+                            channel={value.href.includes("9104500086") ? "support" : "sales"}
+                            size="lg"
+                            weight="bold"
+                            className={styles.channelLink}
+                          >
+                            <DirectionalData>{value.label}</DirectionalData>
+                          </TrackedTelLink>
+                        ) : (
+                          <Link key={value.href} href={value.href} size="lg" weight="bold" className={styles.channelLink}>
+                            <DirectionalData>{value.label}</DirectionalData>
+                          </Link>
+                        ),
+                      )}
                     </VStack>
                   </VStack>
                 </Card>

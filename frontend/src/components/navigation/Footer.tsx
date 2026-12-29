@@ -3,6 +3,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import type { ReactNode } from "react";
 import styles from "./Navigation.module.css";
+import { TrackedTelLink } from "./TrackedTelLink";
 
 type FooterLink = readonly [href: string, label: string];
 
@@ -71,9 +72,9 @@ export function Footer() {
               <span className={styles.footerLabel}>واحد فروش و سفارش عمده:</span>
               <div className={styles.footerPhones}>
                 <span dir="ltr">
-                  <ContactLink href="tel:09132075925">۰۹۱۳ ۲۰۷ ۵۹۲۵</ContactLink>
+                  <TrackedTelLink href="tel:09132075925" placement="footer" channel="sales" color="primary" type="inherit">۰۹۱۳ ۲۰۷ ۵۹۲۵</TrackedTelLink>
                   <span aria-hidden="true"> | </span>
-                  <ContactLink href="tel:09122009515">۰۹۱۲ ۲۰۰ ۹۵۱۵</ContactLink>
+                  <TrackedTelLink href="tel:09122009515" placement="footer" channel="sales" color="primary" type="inherit">۰۹۱۲ ۲۰۰ ۹۵۱۵</TrackedTelLink>
                 </span>
               </div>
             </li>
@@ -81,7 +82,7 @@ export function Footer() {
               <span className={styles.footerLabel}>پشتیبانی فنی وب‌سایت:</span>
               <div>
                 <span dir="ltr">
-                  <ContactLink href="tel:09104500086">۰۹۱۰ ۴۵۰ ۰۰۸۶</ContactLink>
+                  <TrackedTelLink href="tel:09104500086" placement="footer" channel="support" color="primary" type="inherit">۰۹۱۰ ۴۵۰ ۰۰۸۶</TrackedTelLink>
                 </span>
               </div>
             </li>
