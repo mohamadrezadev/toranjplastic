@@ -1,0 +1,2274 @@
+{
+  "articles": [
+    {
+      "title": "تزریق پلاستیک یا پرینت سه‌بعدی؛ کدام برای تیراژ شما مناسب است؟",
+      "slug": "injection-molding-vs-3d-printing",
+      "category_slug": "tech-production",
+      "contentType": "comparison",
+      "expertiseLevel": "introductory",
+      "searchIntent": "commercial",
+      "focus_keyword": "تفاوت تزریق پلاستیک و پرینت سه بعدی",
+      "tags": [
+        "پرینت-سه-بعدی",
+        "تزریق-پلاستیک",
+        "نمونه-سازی",
+        "تزریق-کارمزدی",
+        "تیراژ-اقتصادی"
+      ],
+      "summary": "پرینت سه‌بعدی برای نمونه و تیراژ خیلی کم، تزریق برای تولید انبوه. اما مرز این دو کجاست؟ مقایسه‌ای عملی از هزینه، کیفیت، مواد و زمان.",
+      "seo": {
+        "metaTitle": "تزریق پلاستیک یا پرینت سه‌بعدی؟ مقایسه هزینه، کیفیت و تیراژ",
+        "metaDescription": "مقایسه تزریق پلاستیک و پرینت سه‌بعدی از نظر هزینه قالب، قیمت هر قطعه، کیفیت سطح، استحکام، مواد و زمان؛ و اینکه از چه تیراژی تزریق به‌صرفه می‌شود.",
+        "canonicalURL": "https://toranjplastic.ir/articles/injection-molding-vs-3d-printing"
+      },
+      "image": "04-injection-molding-vs-3d-printing-cover.webp",
+      "image_alt": "پرینتر سه‌بعدی در حال چاپ یک قطعه کنار دستگاه تزریق که قطعات یکسان تولید می‌کند",
+      "diagramImage": "04-injection-molding-vs-3d-printing-diagram.webp",
+      "diagram_alt": "اینفوگرافیک مقایسه تزریق پلاستیک و پرینت سه‌بعدی",
+      "faq": [
+        {
+          "question": "از چه تیراژی تزریق به‌صرفه است؟",
+          "answer": "به اندازه و پیچیدگی قطعه بستگی دارد؛ با مقایسه هزینه قالب و قیمت هر قطعه مشخص می‌شود."
+        },
+        {
+          "question": "قطعه پرینتی به استحکام قطعه تزریقی می‌رسد؟",
+          "answer": "معمولاً نه به‌طور کامل، به‌خاطر ساختار لایه‌ای؛ قطعه تزریقی یکنواخت‌تر است."
+        },
+        {
+          "question": "می‌توان با پرینت سه‌بعدی مونتاژ را تست کرد؟",
+          "answer": "بله، بهترین کاربرد آن تست فرم و مونتاژ پیش از ساخت قالب است."
+        },
+        {
+          "question": "مواد تزریق متنوع‌تر است؟",
+          "answer": "بله؛ PP، PE، ABS، PC، PA و POM با گریدهای مختلف در تزریق در دسترس‌اند."
+        },
+        {
+          "question": "ترنج پرینت سه‌بعدی انجام می‌دهد؟",
+          "answer": "خیر. ترنج پلاستیک خدمات پرینت سه‌بعدی یا ساخت قالب انجام نمی‌دهد و تمرکز آن بر تزریق کارمزدی با قالب آماده مشتری (۸۰ تا ۴۵۰ تن) و تأمین مواد پلیمری است."
+        }
+      ],
+      "references": [
+        {
+          "title": "ترنج پلاستیک — خدمات تزریق کارمزدی (۸۰ تا ۴۵۰ تن)",
+          "url": "https://toranjplastic.ir/injection-molding",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "ترنج پلاستیک — مواد اولیه پلیمری",
+          "url": "https://toranjplastic.ir/materials",
+          "publisher": "Toranj Plastic"
+        }
+      ],
+      "relatedLinks": [
+        {
+          "label": "خدمات تزریق پلاستیک کارمزدی",
+          "path": "/injection-molding",
+          "kind": "service"
+        },
+        {
+          "label": "مواد اولیه پلیمری",
+          "path": "/materials",
+          "kind": "material"
+        },
+        {
+          "label": "ثبت استعلام تزریق پلاستیک",
+          "path": "/inquiry/injection",
+          "kind": "service"
+        }
+      ],
+      "bodyBlocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "مقایسه سریع تزریق پلاستیک و پرینت سه‌بعدی در یک نگاه"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "یکی از پرسش‌های رایج در شروع تولید قطعه جدید این است که "
+            },
+            {
+              "type": "text",
+              "text": "«تزریق پلاستیک بهتر است یا پرینت سه‌بعدی، و از چه تیراژی تزریق به‌صرفه می‌شود؟»",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ". واقعیت این است که این دو روش رقیب هم نیستند، بلکه مکمل هم در چرخه تولیدند: پرینت سه‌بعدی برای "
+            },
+            {
+              "type": "text",
+              "text": "نمونه اولیه و تیراژ بسیار محدود",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " ساخته شده و "
+            },
+            {
+              "type": "link",
+              "url": "/injection-molding",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تزریق پلاستیک کارمزدی"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ابزار "
+            },
+            {
+              "type": "text",
+              "text": "تولید انبوه با کیفیت یکنواخت و قیمت تمام‌شده پایین در تیراژ",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " است."
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "معیار مقایسه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "هزینه اولیه (راه‌اندازی)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "پرینت سه‌بعدی (3D Printing): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بسیار پایین؛ نیازی به ساخت قالب فولادی نیست"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "تزریق پلاستیک (Injection Molding): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "نیازمند ساخت قالب تزریق توسط قالب‌ساز پیش از تولید"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "معیار مقایسه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "قیمت تمام‌شده هر قطعه",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "پرینت سه‌بعدی (3D Printing): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بالا و تقریباً ثابت در تیراژهای بیشتر"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "تزریق پلاستیک (Injection Molding): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "با افزایش تیراژ به شدت کاهش می‌یابد و اقتصادی می‌شود"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "معیار مقایسه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "سرعت تولید در تیراژ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "پرینت سه‌بعدی (3D Printing): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "کند (چاپ لایه‌به‌لایه هر قطعه ساعت‌ها طول می‌کشد)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "تزریق پلاستیک (Injection Molding): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بسیار سریع (هر سیکل چند ثانیه تا یک دقیقه، به‌ویژه در قالب چندکویته)"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "معیار مقایسه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "استحکام و یکنواختی",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "پرینت سه‌بعدی (3D Printing): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "ساختار لایه‌ای؛ استحکام بین لایه‌ها کمتر از قطعه تزریقی است"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "تزریق پلاستیک (Injection Molding): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "ساختار یکپارچه، همگن و استحکام مکانیکی بالا"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "معیار مقایسه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "کیفیت سطح ظاهری",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "پرینت سه‌بعدی (3D Printing): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "خطوط لایه‌ای قابل‌مشاهده (نیازمند پرداخت‌کاری در کارهای ظاهری)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "تزریق پلاستیک (Injection Molding): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "سطح صاف، براق یا بافت‌دار دقیق مطابق سطح قالب"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "معیار مقایسه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "تنوع مواد اولیه مهندسی",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "پرینت سه‌بعدی (3D Printing): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "محدود به فیلامنت‌ها و رزین‌های خاص پرینت"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "تزریق پلاستیک (Injection Molding): ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "دسترسی کامل به گریدهای صنعتی PP، PE، ABS، PC، PA و POM"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "پرینت سه‌بعدی: کجا بهترین انتخاب است؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "پرینت سه‌بعدی زمانی منطقی‌ترین گزینه است که هنوز وارد فاز تولید سری نشده‌اید:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "ساخت نمونه اولیه (پروتوتایپ):",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " برای دیدن ابعاد واقعی قطعه در دست و بررسی ارگونومی قبل از هزینه قالب‌سازی."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تست مونتاژ:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " بررسی چفت‌شدن قطعه با سایر اجزا و اصلاح ایرادهای طراحی."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تیراژ بسیار کم (چند عدد تا چند ده عدد):",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " زمانی که هزینه ساخت قالب اصلاً بازگشت سرمایه ندارد."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "تزریق پلاستیک: کجا برنده است؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "به‌محض اینکه محصول به مرحله فروش تجاری یا مصرف صنعتی می‌رسد، "
+            },
+            {
+              "type": "text",
+              "text": "تزریق پلاستیک",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " تنها راه اقتصادی و استاندارد است:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تیراژ متوسط تا انبوه:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " تولید صدها تا ده‌ها هزار قطعه هم‌شکل با تلرانس ثابت."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "استحکام مکانیکی و حرارتی واقعی:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " استفاده از پلیمرهای مهندسی مانند پلی‌آمید الیاف‌دار (GF30)، پلی‌استال (POM) یا پلی‌کربنات."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "وزن و ابعاد متنوع:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " در کارخانه ترنج پلاستیک (کهریزک، جنوب تهران)، تزریق کارمزدی روی "
+                },
+                {
+                  "type": "text",
+                  "text": "قالب آماده مشتری",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " در بازه "
+                },
+                {
+                  "type": "text",
+                  "text": "۸۰ تا ۴۵۰ تن",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " (برای قطعات "
+                },
+                {
+                  "type": "text",
+                  "text": "۵ تا ۱۵۰۰ گرم",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": ") انجام می‌شود."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "نقطه سربه‌سر هزینه: چه زمانی از پرینت به تزریق برویم؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "نقطه سربه‌سر عدد ثابتی برای همه قطعات نیست و به اندازه، پیچیدگی و قیمت قطعه پرینتی در برابر هزینه ساخت قالب بستگی دارد. منطق تصمیم‌گیری ساده است:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تا زمانی که "
+                },
+                {
+                  "type": "text",
+                  "text": "تعداد مورد نیاز پایین است",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " و ممکن است طرح قطعه تغییر کند، پرینت سه‌بعدی به‌صرفه‌تر است."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "وقتی "
+                },
+                {
+                  "type": "text",
+                  "text": "طرح قطعه نهایی شد",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " و جمع هزینه پرینت برای تیراژ هدف از هزینه ساخت قالب و اجرت تزریق فراتر رفت، زمان انتقال به تولید تزریقی است. برای بررسی عوامل قیمت تولید تزریقی، مقاله "
+                },
+                {
+                  "type": "link",
+                  "url": "/articles/injection-molding-cost-factors",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "عوامل قیمت تمام‌شده قطعه تزریقی"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " را ببینید."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "تفاوت مواد و خواص مکانیکی"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در پرینت سه‌بعدی حتی وقتی از فیلامنت ABS یا نایلون استفاده می‌شود، به دلیل ذوب لایه‌ای، قطعه در جهت عمود بر لایه‌ها ضعیف‌تر است. در مقابل، در "
+            },
+            {
+              "type": "link",
+              "url": "/materials",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "مواد اولیه پلیمری تزریقی"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "، مذاب تحت فشار بالا داخل حفره بسته تزریق و فشرده می‌شود و قطعه نهایی چگالی و استحکام صنعتی واقعی دارد."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "مسیر ترکیبی: پرینت برای نمونه، تزریق برای تولید"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "بهترین روش برای کسب‌وکارهای جدید ترکیب هر دو فناوری است: 1. ابتدا با پرینت سه‌بعدی نمونه اولیه بسازید و مونتاژ را تست کنید (راهنمای کامل در مقاله "
+            },
+            {
+              "type": "link",
+              "url": "/articles/plastic-product-idea-to-mass-production",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "از ایده تا تولید انبوه محصول پلاستیکی"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "). 2. سپس قالب خود را نزد قالب‌ساز بسازید *(توجه: ترنج پلاستیک خدمات پرینت سه‌بعدی یا ساخت قالب انجام نمی‌دهد و روی قالب آماده مشتری تولید می‌کند)*. 3. پس از آماده شدن قالب، برای تست قالب، تأمین مواد و تولید سری به "
+            },
+            {
+              "type": "link",
+              "url": "/inquiry/injection",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "فرم استعلام تزریق پلاستیک"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " مراجعه کنید تا "
+            },
+            {
+              "type": "text",
+              "text": "پیش‌فاکتور رسمی",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " صادر شود."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "نمادهای بازیافت ۱ تا ۷ روی ظروف پلاستیکی چه معنایی دارند؟",
+      "slug": "plastic-recycling-codes-1-to-7-meaning",
+      "category_slug": "polymer-materials",
+      "contentType": "guide",
+      "expertiseLevel": "introductory",
+      "searchIntent": "informational",
+      "focus_keyword": "کد بازیافت پلاستیک",
+      "tags": [
+        "کد-بازیافت-پلاستیک",
+        "پلی-پروپیلن",
+        "پلی-اتیلن",
+        "ظروف-آشپزخانه",
+        "مواد-اولیه-پلیمری"
+      ],
+      "summary": "عدد داخل مثلث زیر ظرف، نوع پلاستیک را نشان می‌دهد. معنای کدهای ۱ تا ۷ و کاربرد رایج هرکدام را ساده ببینید.",
+      "seo": {
+        "metaTitle": "نمادهای بازیافت ۱ تا ۷ روی ظروف پلاستیکی؛ معنی هر شماره",
+        "metaDescription": "شماره داخل مثلث بازیافت زیر ظروف پلاستیکی چه می‌گوید؟ معرفی PET، HDPE، PVC، LDPE، PP، PS و سایر پلاستیک‌ها و کاربرد رایج هرکدام در خانه.",
+        "canonicalURL": "https://toranjplastic.ir/articles/plastic-recycling-codes-1-to-7-meaning"
+      },
+      "image": "11-plastic-recycling-codes-1-to-7-meaning-cover.webp",
+      "image_alt": "ظروف و بطری‌های پلاستیکی برعکس‌شده با نماد مثلث بازیافت برجسته در کف",
+      "diagramImage": "11-plastic-recycling-codes-1-to-7-meaning-diagram.webp",
+      "diagram_alt": "اینفوگرافیک معنی کدهای بازیافت ۱ تا ۷ پلاستیک",
+      "faq": [
+        {
+          "question": "پلاستیک شماره ۵ چیست؟",
+          "answer": "پلی‌پروپیلن (PP)؛ رایج در ظروف نگهداری غذا و درب‌ها."
+        },
+        {
+          "question": "آیا مثلث بازیافت یعنی ظرف حتماً بازیافت می‌شود؟",
+          "answer": "نه، فقط نوع پلاستیک را نشان می‌دهد."
+        },
+        {
+          "question": "کدام شماره برای ظروف غذا رایج‌تر است؟",
+          "answer": "PP و PE (کدهای ۵، ۲ و ۴) در ظروف آشپزخانه رایج‌اند؛ ایمنی به گرید و سازنده بستگی دارد."
+        },
+        {
+          "question": "کد ۷ یعنی چه؟",
+          "answer": "سایر پلاستیک‌ها و ترکیبات، مثل PC."
+        },
+        {
+          "question": "ظروف ترنج از چه جنسی هستند؟",
+          "answer": "جنس هر محصول در کاتالوگ و استعلام اعلام می‌شود."
+        }
+      ],
+      "references": [
+        {
+          "title": "ترنج پلاستیک — خدمات تزریق کارمزدی (۸۰ تا ۴۵۰ تن)",
+          "url": "https://toranjplastic.ir/injection-molding",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "ترنج پلاستیک — مواد اولیه پلیمری",
+          "url": "https://toranjplastic.ir/materials",
+          "publisher": "Toranj Plastic"
+        }
+      ],
+      "relatedLinks": [
+        {
+          "label": "مواد اولیه پلیمری",
+          "path": "/materials",
+          "kind": "material"
+        },
+        {
+          "label": "محصولات کاتالوگ (فروش عمده)",
+          "path": "/products",
+          "kind": "product"
+        }
+      ],
+      "bodyBlocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "مثلث بازیافت و اعداد ۱ تا ۷ زیر ظروف پلاستیکی چه می‌گویند؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "زیر بسیاری از ظروف آشپزخانه، بطری‌ها و قطعات پلاستیکی یک "
+            },
+            {
+              "type": "text",
+              "text": "مثلث تشکیل‌شده از سه فلش",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " دیده می‌شود که عددی از "
+            },
+            {
+              "type": "text",
+              "text": "۱ تا ۷",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " داخل آن قرار دارد. بسیاری از مصرف‌کنندگان تصور می‌کنند این عدد به معنای «تعداد دفعات بازیافت» یا «درجه ایمنی» ظرف است؛ در حالی که این نماد ("
+            },
+            {
+              "type": "text",
+              "text": "Resin Identification Code / RIC",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ") فقط "
+            },
+            {
+              "type": "text",
+              "text": "نوع رزین یا پایه پلیمری",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " محصول را برای تفکیک و بازیافت مشخص می‌کند."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "شناخت این ۷ کد هم برای مصرف‌کنندگان ظروف آشپزخانه مهم است و هم برای خریداران صنعتی در "
+            },
+            {
+              "type": "link",
+              "url": "/materials",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "بخش مواد اولیه پلیمری"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "جدول کامل معنی کدهای بازیافت ۱ تا ۷"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کد: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "۱",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "مخفف و نام پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PET / PETE",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " (پلی‌اتیلن ترفتالات)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بطری آب معدنی، نوشابه و ظروف شفاف یک‌بارمصرف"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ویژگی و نکته مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "شفاف و سبک؛ معمولاً برای مصرف یک‌باره طراحی می‌شود و در حرارت بالا تغییر شکل می‌دهد"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کد: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "۲",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "مخفف و نام پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "HDPE",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " (پلی‌اتیلن سنگین)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "بطری شیر و شوینده، دبه، سطل و جعبه‌های صنعتی"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ویژگی و نکته مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "مستحکم، مقاوم در برابر ضربه و مواد شیمیایی؛ از پرکاربردترین پلیمرها در تزریق و بادی"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کد: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "۳",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "مخفف و نام پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PVC",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " (پلی‌وینیل کلراید)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "لوله و اتصالات ساختمانی، پروفیل، روکش کابل"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ویژگی و نکته مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "در تولید صنعتی لوله‌ها رایج است؛ برای ظروف غذای داغ استفاده نمی‌شود"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کد: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "۴",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "مخفف و نام پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "LDPE",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " (پلی‌اتیلن سبک)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "کیسه‌های فریزر، نایلون بسته‌بندی و درب‌های انعطاف‌پذیر"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ویژگی و نکته مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "نرم، انعطاف‌پذیر و مقاوم به رطوبت"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کد: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "۵",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "مخفف و نام پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PP",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " (پلی‌پروپیلن)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "ظروف فریزری و مایکروویو، بانکه، سبد آشپزخانه، قطعات خودرویی"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ویژگی و نکته مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "مقاوم به حرارت نسبتاً بالا، سبک و رایج‌ترین گزینه در لوازم آشپزخانه تزریقی"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کد: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "۶",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "مخفف و نام پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "PS",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " (پلی‌استایرن)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "ظروف شفاف کریستالی یک‌بارمصرف، لیوان و عایق فومی"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ویژگی و نکته مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "خشک و شکننده در نوع معمولی؛ در گریدهای مقاوم‌تر برای بدنه‌ها به کار می‌رود"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کد: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "۷",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "مخفف و نام پلیمر: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "OTHER",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " (سایر پلاستیک‌ها)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "کاربردهای رایج: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "پلی‌کربنات (PC)، ABS، پلی‌آمید (PA)، PMMA و چندلایه‌ها"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "ویژگی و نکته مهم: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "شامل تمام پلیمرهای مهندسی یا ترکیباتی است که در ۶ دسته اول نیستند"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "کدام کدها در ظروف آشپزخانه و پلاسکو رایج‌تر هستند؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در تولید لوازم پلاستیکی آشپزخانه، بیشترین کاربرد مربوط به "
+            },
+            {
+              "type": "text",
+              "text": "کد ۵ (پلی‌پروپیلن / PP)",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " و سپس "
+            },
+            {
+              "type": "text",
+              "text": "کد ۲ (HDPE)",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " و "
+            },
+            {
+              "type": "text",
+              "text": "کد ۴ (LDPE)",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " است. تفاوت اصلی این دو خانواده را می‌توانید در مقاله "
+            },
+            {
+              "type": "link",
+              "url": "/articles/pp-vs-pe-injection-molding",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تفاوت PP و PE در تزریق پلاستیک"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " بخوانید."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "با این حال، صرف درج یک عدد (مثلاً کد ۵) به‌تنهایی تضمین‌کننده بهداشتی بودن ظرف نیست؛ سلامت و مناسب‌بودن ظرف برای تماس با مواد غذایی به "
+            },
+            {
+              "type": "text",
+              "text": "نوع گرید (Food Grade)، استفاده از مواد نو (Virgin) و رعایت استانداردهای تولید",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " بستگی دارد. برای اطلاعات دقیق‌تر، راهنمای "
+            },
+            {
+              "type": "link",
+              "url": "/articles/food-grade-plastic-kitchenware",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پلاستیک مناسب ظروف غذا و آشپزخانه"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " را ببینید."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "ارتباط کدهای ۱ تا ۷ با گرانول نو و بازیافتی"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در تفکیک ضایعات صنعتی، جدا کردن کدهای مختلف حیاتی است؛ زیرا اختلاط پلیمرهای ناسازگار (مثلاً PP کد ۵ با PE کد ۲ یا PVC کد ۳) کیفیت گرانول بازیافتی را به شدت افت می‌دهد. جزئیات کامل تفاوت مواد نو و بازیافتی را در مقاله "
+            },
+            {
+              "type": "link",
+              "url": "/articles/virgin-vs-recycled-polymer-materials",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تفاوت مواد اولیه پلیمری نو و بازیافتی"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " مطالعه کنید."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "خرید عمده ظروف آشپزخانه و تأمین مواد پلیمری در ترنج پلاستیک"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در ترنج پلاستیک (کهریزک، جنوب تهران)، مشخصات جنس هر محصول در "
+            },
+            {
+              "type": "link",
+              "url": "/products",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کاتالوگ محصولات عمده"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " و استعلام رسمی اعلام می‌شود. برای بررسی سبد محصولات پلاسکو یا استعلام تأمین گریدهای پلیمری PP، PE و مهندسی، از بخش "
+            },
+            {
+              "type": "link",
+              "url": "/products",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "محصولات کاتالوگ"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " یا "
+            },
+            {
+              "type": "link",
+              "url": "/materials",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "مواد اولیه پلیمری"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " بازدید کنید."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "واژه‌نامه تزریق پلاستیک؛ ۵۰ اصطلاح کلیدی به زبان ساده",
+      "slug": "plastic-injection-molding-glossary",
+      "category_slug": "tech-production",
+      "contentType": "guide",
+      "expertiseLevel": "introductory",
+      "searchIntent": "informational",
+      "focus_keyword": "اصطلاحات تزریق پلاستیک",
+      "tags": [
+        "واژه-نامه-تزریق",
+        "اصطلاحات-تزریق-پلاستیک",
+        "کویته",
+        "MFI",
+        "تزریق-کارمزدی"
+      ],
+      "summary": "مرجعی کوتاه و قابل‌جست‌وجو برای اصطلاحات تزریق پلاستیک؛ هر واژه در یکی دو خط، با لینک به مقاله کامل‌تر.",
+      "seo": {
+        "metaTitle": "واژه‌نامه تزریق پلاستیک؛ ۵۰ اصطلاح کلیدی به زبان ساده",
+        "metaDescription": "معنی ساده ۵۰ اصطلاح پرکاربرد تزریق پلاستیک و مواد پلیمری: کویته، راهگاه، شات، تناژ، MFI، پلیسه، مک، انقباض، گرید و... با لینک به راهنماهای کامل.",
+        "canonicalURL": "https://toranjplastic.ir/articles/plastic-injection-molding-glossary"
+      },
+      "image": "12-plastic-injection-molding-glossary-cover.webp",
+      "image_alt": "دفترچه باز کنار گرانول پلاستیک، قطعه تزریقی با راهگاه، کولیس و اینسرت قالب",
+      "diagramImage": "12-plastic-injection-molding-glossary-diagram.webp",
+      "diagram_alt": "اینفوگرافیک اصطلاحات کلیدی تزریق پلاستیک در ۴ دسته",
+      "faq": [
+        {
+          "question": "کویته چیست؟",
+          "answer": "حفره داخل قالب که شکل قطعه را می‌سازد؛ قالب چندکویته در هر سیکل چند قطعه می‌دهد."
+        },
+        {
+          "question": "MFI چیست؟",
+          "answer": "شاخص روانی مذاب؛ نشان می‌دهد مواد چقدر راحت جریان پیدا می‌کنند."
+        },
+        {
+          "question": "پلیسه چیست؟",
+          "answer": "مواد اضافه نازک در خط جدایش قالب."
+        },
+        {
+          "question": "تناژ دستگاه یعنی چه؟",
+          "answer": "نیروی قفل قالب که از باز شدن قالب زیر فشار تزریق جلوگیری می‌کند."
+        },
+        {
+          "question": "گرید پلیمر چیست؟",
+          "answer": "نسخه مشخصی از یک پلیمر با خواص و کاربرد معین."
+        }
+      ],
+      "references": [
+        {
+          "title": "ترنج پلاستیک — خدمات تزریق کارمزدی (۸۰ تا ۴۵۰ تن)",
+          "url": "https://toranjplastic.ir/injection-molding",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "ترنج پلاستیک — مواد اولیه پلیمری",
+          "url": "https://toranjplastic.ir/materials",
+          "publisher": "Toranj Plastic"
+        }
+      ],
+      "relatedLinks": [
+        {
+          "label": "خدمات تزریق پلاستیک کارمزدی",
+          "path": "/injection-molding",
+          "kind": "service"
+        },
+        {
+          "label": "مواد اولیه پلیمری",
+          "path": "/materials",
+          "kind": "material"
+        },
+        {
+          "label": "ثبت استعلام رسمی",
+          "path": "/inquiry",
+          "kind": "service"
+        }
+      ],
+      "bodyBlocks": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "راهنمای سریع اصطلاحات تزریق پلاستیک و مواد پلیمری"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در مکاتبات فنی با کارخانه "
+            },
+            {
+              "type": "link",
+              "url": "/injection-molding",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خدمات تزریق پلاستیک کارمزدی"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "، قالب‌سازان و تأمین‌کنندگان "
+            },
+            {
+              "type": "link",
+              "url": "/materials",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "مواد اولیه پلیمری"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "، استفاده درست از اصطلاحات تخصصی جلوی سوءتفاهم در استعلام و پیش‌فاکتور را می‌گیرد. در ادامه، "
+            },
+            {
+              "type": "text",
+              "text": "۵۰ اصطلاح کلیدی تزریق پلاستیک",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " را در ۵ دسته به زبان ساده مرور می‌کنیم."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "۱. دستگاه و فرآیند تزریق (۱۰ اصطلاح)"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "1. "
+            },
+            {
+              "type": "text",
+              "text": "تناژ دستگاه (Clamping Force):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " نیروی قفل‌کردن صفحات دستگاه برای بسته نگه داشتن قالب زیر فشار تزریق (در ترنج پلاستیک از ۸۰ تا ۴۵۰ تن). راهنمای کامل در "
+            },
+            {
+              "type": "link",
+              "url": "/articles/injection-machine-tonnage-selection",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "انتخاب تناژ دستگاه تزریق پلاستیک"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ". 2. "
+            },
+            {
+              "type": "text",
+              "text": "ظرفیت شات (Shot Weight / Shot Capacity):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " حداکثر وزن موادی که سیلندر در یک ضرب می‌تواند تزریق کند (در ترنج ۵ تا ۱۵۰۰ گرم). 3. "
+            },
+            {
+              "type": "text",
+              "text": "زمان سیکل (Cycle Time):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " کل مدت‌زمان تولید یک ضرب از لحظه بسته‌شدن قالب تا خروج قطعه و بسته شدن مجدد. 4. "
+            },
+            {
+              "type": "text",
+              "text": "سیلندر و ماردون (Barrel & Screw):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " لوله حرارتی و پیچ چرخان داخل دستگاه که گرانول را ذوب و به جلو هدایت می‌کند. 5. "
+            },
+            {
+              "type": "text",
+              "text": "فشار تزریق (Injection Pressure):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " فشاری که ماردون برای پرکردن حفره‌های قالب به مذاب وارد می‌کند. 6. "
+            },
+            {
+              "type": "text",
+              "text": "فشار نگهداری (Holding / Packing Pressure):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " فشار ثانویه پس از پرشدن قالب برای جبران انقباض قطعه هنگام سردشدن. 7. "
+            },
+            {
+              "type": "text",
+              "text": "زمان خنک‌کاری (Cooling Time):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " مدتی که قطعه داخل قالب بسته می‌ماند تا منجمد شود و تغییر شکل ندهد. 8. "
+            },
+            {
+              "type": "text",
+              "text": "کورس تزریق (Stroke):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " مسیر حرکت طولی ماردون به عقب و جلو هنگام شارژ و تزریق. 9. "
+            },
+            {
+              "type": "text",
+              "text": "بازگشت یا مکش عقب (Decompression / Suck Back):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " کشیده‌شدن اندک ماردون به عقب برای جلوگیری از چکه کردن مذاب از نازل. 10. "
+            },
+            {
+              "type": "text",
+              "text": "پرج کردن (Purging):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " شست‌وشوی سیلندر با مواد تمیز یا پلیمر دیگر هنگام تغییر رنگ یا تغییر جنس مواد."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "۲. قالب تزریق پلاستیک (۱۰ اصطلاح)"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "11. "
+            },
+            {
+              "type": "text",
+              "text": "کویته / حفره (Cavity):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " فضای خالی داخل قالب که شکل بیرونی قطعه را می‌سازد؛ قالب ۴ کویته در هر ضرب ۴ قطعه می‌دهد. 12. "
+            },
+            {
+              "type": "text",
+              "text": "ماهیچه / کور (Core):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " بخش نری قالب که معمولاً سطوح داخلی یا توخالی قطعه را شکل می‌دهد. 13. "
+            },
+            {
+              "type": "text",
+              "text": "راه‌گاه (Runner):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " کانال‌های داخل قالب که مذاب را از نازل دستگاه به حفره‌های قالب می‌رساند. 14. "
+            },
+            {
+              "type": "text",
+              "text": "کلدرانر (Cold Runner):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " راه‌گاه سرد که همراه قطعه منجمد شده و به‌صورت شاخه ضایعاتی جدا می‌شود. 15. "
+            },
+            {
+              "type": "text",
+              "text": "هات‌رانر (Hot Runner):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " سیستم راه‌گاه گرم دارای هیتر که مذاب را داخل کانال‌ها مذاب نگه می‌دارد و ضایعات راه‌گاه ندارد. 16. "
+            },
+            {
+              "type": "text",
+              "text": "گیت (Gate):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " باریک‌ترین نقطه ورود مذاب از راه‌گاه به داخل حفره قطعه. 17. "
+            },
+            {
+              "type": "text",
+              "text": "پران (Ejector Pin):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " پین‌های متحرک برای هل‌دادن و خارج‌کردن قطعه منجمدشده از روی ماهیچه قالب. 18. "
+            },
+            {
+              "type": "text",
+              "text": "خط جدایش (Parting Line):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " خط تماس دو نیمه ثابت و متحرک قالب روی سطح قطعه. 19. "
+            },
+            {
+              "type": "text",
+              "text": "کشویی و لیفتر (Slide & Lifter):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " مکانیزم‌های جانبی در قالب برای ایجاد سوراخ یا زاویه منفی (Undercut). 20. "
+            },
+            {
+              "type": "text",
+              "text": "زاویه خروج (Draft Angle):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " شیب جزئی روی دیواره‌های عمودی قطعه برای خروج آسان از قالب بدون خط‌افتادن."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "۳. مواد اولیه پلیمری (۱۰ اصطلاح)"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "21. "
+            },
+            {
+              "type": "text",
+              "text": "گرانول (Granule / Pellet):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " دانه‌های پلاستیکی استانداردشده آماده تغذیه به قیف دستگاه تزریق. 22. "
+            },
+            {
+              "type": "text",
+              "text": "گرید (Grade):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " کد و نسخه مشخصی از یک پلیمر که برای فرآیند و خواص معین فرموله شده است. 23. "
+            },
+            {
+              "type": "text",
+              "text": "شاخص جریان مذاب (MFI):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " معیار سنجش روانی مذاب پلیمر در دما و وزن استاندارد؛ جزئیات در "
+            },
+            {
+              "type": "link",
+              "url": "/articles/polymer-grade-mfi-guide",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "راهنمای شاخص جریان مذاب (MFI)"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ". 24. "
+            },
+            {
+              "type": "text",
+              "text": "مواد نو (Virgin):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " گرانول دست‌اول تولیدشده مستقیم در واحد پتروشیمی. 25. "
+            },
+            {
+              "type": "text",
+              "text": "مواد بازیافتی / ری‌گرند (Recycled / Regrind):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " مواد آسیاب‌شده یا گرانول‌شده از ضایعات خط تولید یا پسامصرف. 26. "
+            },
+            {
+              "type": "text",
+              "text": "مستربچ (Masterbatch):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " غلظت بالایی از رنگدانه یا افزودنی در یک پایه پلیمری برای ترکیب با گرانول پایه. 27. "
+            },
+            {
+              "type": "text",
+              "text": "کامپاند (Compound):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " ترکیب ازپیش‌آماده پلیمر پایه با پرکننده‌ها یا افزودنی‌ها (مثل تالک یا الیاف شیشه). 28. "
+            },
+            {
+              "type": "text",
+              "text": "الیاف شیشه (GF30):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " تقویت‌کننده ۳۰ درصدی الیاف شیشه در پلیمرهایی مثل PA66-GF30 برای افزایش استحکام و تحمل حرارت. 29. "
+            },
+            {
+              "type": "text",
+              "text": "تالک (Talc):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " پرکننده معدنی برای افزایش سفتی و پایداری ابعادی در پلی‌پروپیلن. 30. "
+            },
+            {
+              "type": "text",
+              "text": "رطوبت‌گیری / خشک‌کردن (Drying):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " حذف رطوبت از گرانول‌های رطوبت‌گیر (مثل PA، PC، ABS) پیش از تزریق."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "۴. عیوب رایج قطعات تزریقی (۱۰ اصطلاح)"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "31. "
+            },
+            {
+              "type": "text",
+              "text": "پلیسه (Flash):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " نشت لایه نازک پلاستیک اضافه در خط جدایش قالب یا اطراف پران‌ها. 32. "
+            },
+            {
+              "type": "text",
+              "text": "مک یا فرورفتگی (Sink Mark):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " فرورفتگی موضعی روی سطح قطعه در نواحی ضخیم بر اثر جمع‌شدن مذاب. 33. "
+            },
+            {
+              "type": "text",
+              "text": "تاب‌برداشتن (Warpage):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " کج‌شدن یا پیچیدگی قطعه پس از خروج از قالب به دلیل خنک‌کاری یا انقباض نامتوازن. 34. "
+            },
+            {
+              "type": "text",
+              "text": "کسری تزریق (Short Shot):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " پرنشدن کامل حفره قالب پیش از انجماد مذاب. 35. "
+            },
+            {
+              "type": "text",
+              "text": "خط جوش (Weld Line):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " خط ضعیف و قابل‌مشاهده در محل برخورد دو جبهه مذاب داخل قالب. 36. "
+            },
+            {
+              "type": "text",
+              "text": "رگه نقره‌ای (Splay / Silver Streak):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " خطوط نقره‌ای سطحی ناشی از رطوبت مواد یا تخریب حرارتی. 37. "
+            },
+            {
+              "type": "text",
+              "text": "سوختگی (Burn Mark):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " لکه‌های تیره یا سوخته روی قطعه بر اثر حبس هوا یا سرعت بیش‌ازحد تزریق. 38. "
+            },
+            {
+              "type": "text",
+              "text": "خطوط جریان (Flow Marks):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " موج‌های حلقوی یا خطی نزدیک گیت به دلیل سردشدن زودرس مذاب. 39. "
+            },
+            {
+              "type": "text",
+              "text": "جتینگ (Jetting):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " خط مارپیچی هنگام پاشش مستقیم مذاب به فضای باز حفره بدون تماس با دیواره. 40. "
+            },
+            {
+              "type": "text",
+              "text": "حباب یا حفره داخلی (Voids):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " حباب هوا یا خلأ در بخش‌های ضخیم قطعه."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "برای شناخت ریشه و راهکار هر ۱۰ عیب بالا، مقاله "
+            },
+            {
+              "type": "link",
+              "url": "/articles/common-injection-molding-defects",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "عیوب رایج تزریق پلاستیک"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " را مطالعه کنید."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "۵. سفارش، کیفیت و تجارت B2B (۱۰ اصطلاح)"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "41. "
+            },
+            {
+              "type": "text",
+              "text": "تزریق کارمزدی (Contract Molding):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " تولید قطعه با قالب آماده مشتری در کارخانه مجهز در ازای اجرت تولید. 42. "
+            },
+            {
+              "type": "text",
+              "text": "نرخ جمع‌شدگی (Shrinkage):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " درصد کوچک‌شدن ابعاد قطعه هنگام سردشدن از حالت مذاب تا دمای محیط. 43. "
+            },
+            {
+              "type": "text",
+              "text": "تلرانس ابعادی (Tolerance):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " بازه مجاز انحراف اندازه واقعی قطعه از اندازه نقشه. 44. "
+            },
+            {
+              "type": "text",
+              "text": "تست قالب (T1 / Mold Trial):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " اولین آزمایش نصب و تزریق روی قالب جدید برای بررسی عملکرد و نمونه. 45. "
+            },
+            {
+              "type": "text",
+              "text": "نمونه اول / شاهد (First Article / Golden Sample):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " اولین قطعه سالم تأییدشده توسط کارفرما به‌عنوان معیار تولید انبوه. 46. "
+            },
+            {
+              "type": "text",
+              "text": "حداقل تیراژ سفارش (MOQ):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " کمترین تعداد اقتصادی برای راه‌اندازی قالب و خط تولید. 47. "
+            },
+            {
+              "type": "text",
+              "text": "ضایعات راه‌اندازی (Setup Scrap):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " مواد مصرفی در شروع کار برای گرم‌کردن و تنظیم دستگاه. 48. "
+            },
+            {
+              "type": "text",
+              "text": "تزریق با مواد مشتری:",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " ارسال گرانول توسط کارفرما و دریافت صرفاً اجرت تزریق در پیش‌فاکتور. 49. "
+            },
+            {
+              "type": "text",
+              "text": "فود گرید (Food Grade):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " گرید پلیمری استاندارد و مجاز برای تماس مستقیم با مواد غذایی. 50. "
+            },
+            {
+              "type": "text",
+              "text": "پیش‌فاکتور رسمی (Proforma Invoice):",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " سند رسمی برآورد هزینه اجرت یا مواد پس از بررسی فنی استعلام (در ترنج پلاستیک سفارش‌ها از این مسیر ثبت می‌شوند)."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "سؤال فنی یا استعلام تولید دارید؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "اگر برای انتخاب گرید، بررسی تناژ مناسب یا ارسال قالب آماده خود نیاز به مشاوره دارید، از صفحه "
+            },
+            {
+              "type": "link",
+              "url": "/injection-molding",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خدمات تزریق کارمزدی"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " یا "
+            },
+            {
+              "type": "link",
+              "url": "/inquiry",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "فرم ثبت استعلام"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " اقدام کنید و یا با واحد پشتیبانی فنی ترنج پلاستیک تماس بگیرید."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
