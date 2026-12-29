@@ -183,14 +183,20 @@ export function collectionPageJsonLd(input: { name: string; description: string;
 export function materialProductJsonLd(material: PublicMaterial) {
   return {
     "@context": "https://schema.org",
-    "@type": "Product",
+    "@type": "ItemPage",
     name: material.name,
     description: material.summary || material.metaDescription || undefined,
     url: absoluteUrl(`/materials/${material.slug}`),
-    ...(material.images.length ? { image: material.images.map((image) => absoluteUrl(image.url)) } : {}),
-    ...(material.family ? { category: material.family } : {}),
-    ...(material.grade ? { mpn: material.grade } : {}),
-    ...(material.manufacturer ? { brand: { "@type": "Brand", name: material.manufacturer } } : {}),
-    manufacturer: organizationJsonLd(),
+    ...(material.images.length ? { primaryImageOfPage: absoluteUrl(material.images[0].url) } : {}),
+    mainEntity: {
+      "@type": "Thing",
+      name: material.name,
+      description: material.summary || material.metaDescription || undefined,
+      url: absoluteUrl(`/materials/${material.slug}`),
+      ...(material.images.length ? { image: material.images.map((image) => absoluteUrl(image.url)) } : {}),
+      ...(material.grade ? { identifier: material.grade } : {}),
+      ...(material.manufacturer ? { alternateName: material.manufacturer } : {}),
+    },
+    publisher: organizationJsonLd(),
   };
 }

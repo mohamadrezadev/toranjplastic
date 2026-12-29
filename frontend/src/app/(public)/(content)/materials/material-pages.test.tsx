@@ -214,18 +214,20 @@ describe("material detail route", () => {
     expect(metadata.description).toBe("خلاصه منتشرشده ماده");
   });
 
-  it("emits Product JSON-LD without offers, price, or availability on material detail", async () => {
+  it("emits ItemPage JSON-LD without Product snippet errors, offers, price, or availability on material detail", async () => {
     vi.mocked(getMaterial).mockResolvedValue(material);
     const { container } = renderPage(await MaterialDetailPage({ params: Promise.resolve({ slug: "pp-homopolymer" }) }));
     const scripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
       JSON.parse(node.textContent ?? "{}") as Record<string, unknown>,
     );
-    const product = scripts.find((s) => s["@type"] === "Product");
-    expect(product).toBeDefined();
-    expect(product?.name).toBe("پلی‌پروپیلن هموپلیمر");
-    expect(product?.offers).toBeUndefined();
-    expect(product?.price).toBeUndefined();
-    expect(product?.availability).toBeUndefined();
+    expect(scripts.find((s) => s["@type"] === "Product")).toBeUndefined();
+    const itemPage = scripts.find((s) => s["@type"] === "ItemPage");
+    expect(itemPage).toBeDefined();
+    expect(itemPage?.name).toBe("پلی‌پروپیلن هموپلیمر");
+    expect((itemPage?.mainEntity as Record<string, unknown> | undefined)?.["@type"]).toBe("Thing");
+    expect(itemPage?.offers).toBeUndefined();
+    expect(itemPage?.price).toBeUndefined();
+    expect(itemPage?.availability).toBeUndefined();
   });
 });
 
