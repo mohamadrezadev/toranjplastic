@@ -254,4 +254,13 @@ describe("material family pillar route", () => {
     expect(meta.alternates?.canonical).toBe("/materials/family/polypropylene");
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("emits commercial B2B metadata on /materials hub without ecommerce promises", async () => {
+    const meta = await generateMaterialsMetadata({ searchParams: Promise.resolve({}) });
+    expect(String(meta.title)).toContain("تأمین مواد اولیه پلیمری");
+    expect(meta.description).toContain("پیش‌فاکتور رسمی");
+    expect(meta.description).toContain("PA6/PA66-GF30");
+    expect(meta.description).not.toContain("تضمین موجودی");
+    expect(meta.alternates?.canonical).toBe("/materials");
+  });
 });

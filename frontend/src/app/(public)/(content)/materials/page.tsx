@@ -18,7 +18,7 @@ import { getOptionalManagedPage, listMaterials, parsePageNumber, parseSearchQuer
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const pageTitle = "تأمین مواد اولیه پلیمری و گرانول تزریقی";
-const description = "تأمین مواد اولیه پلیمری و گرانول تزریقی برای بررسی و استعلام؛ حضور در فهرست به معنی تضمین موجودی، قیمت یا زمان تحویل نیست.";
+const description = "تأمین و استعلام گرانول تزریقی و مواد اولیه پلیمری (PP، ABS، PA6/PA66-GF30، POM، PC) به‌صورت کیسه‌ای ۲۵ کیلویی و تناژ با صدور پیش‌فاکتور رسمی.";
 const persianNumber = (value: number) => value.toLocaleString("fa-IR");
 export const instant = false;
 
