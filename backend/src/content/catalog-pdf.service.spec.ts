@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import sharp from 'sharp';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CatalogPdfService } from './catalog-pdf.service.js';
 import type { PublicProduct } from './content.types.js';
 
@@ -38,6 +39,54 @@ const sampleProducts: PublicProduct[] = [
 
 describe('CatalogPdfService', () => {
   const service = new CatalogPdfService();
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('embeds fetched webp product images and renders a single-page PDF', async () => {
+    const webpBuffer = await sharp({
+      create: {
+        width: 100,
+        height: 100,
+        channels: 3,
+        background: { r: 36, g: 65, b: 70 },
+      },
+    })
+      .webp()
+      .toBuffer();
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(new Uint8Array(webpBuffer), {
+          status: 200,
+          headers: { 'content-type': 'image/webp' },
+        }),
+      ),
+    );
+
+    const productWithImage: PublicProduct = {
+      ...sampleProducts[0],
+      images: [
+        {
+          url: 'https://api.toranjplastic.ir/api/v1/media/public/m1/detail',
+          alt: 'سبد آبکش',
+          width: 100,
+          height: 100,
+        },
+      ],
+    };
+
+    const buffer = await service.render([productWithImage], {
+      generatedAt: new Date('2026-12-30T08:00:00.000Z'),
+    });
+
+    expect(buffer.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+    expect(buffer.toString('latin1')).toContain('/Subtype /Image');
+    const pageMatches = buffer.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g);
+    expect(pageMatches).toHaveLength(1);
+  });
 
   it('renders a valid Persian RTL A4 PDF for published products', async () => {
     const buffer = await service.render(sampleProducts, {

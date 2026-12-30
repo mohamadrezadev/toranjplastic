@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
+import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import type { PublicProduct } from './content.types.js';
 
@@ -191,12 +192,40 @@ export interface CatalogPdfOptions {
   generatedAt?: Date;
 }
 
+const IMAGE_FETCH_TIMEOUT_MS = 3500;
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+const THUMB_SIZE = 82;
+
+async function loadProductThumbnail(url: string | undefined): Promise<Buffer | null> {
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(IMAGE_FETCH_TIMEOUT_MS),
+    });
+    if (!response.ok) return null;
+    const arrayBuffer = await response.arrayBuffer();
+    if (arrayBuffer.byteLength === 0 || arrayBuffer.byteLength > MAX_IMAGE_BYTES) {
+      return null;
+    }
+    return await sharp(Buffer.from(arrayBuffer))
+      .resize(240, 240, { fit: 'cover' })
+      .jpeg({ quality: 84 })
+      .toBuffer();
+  } catch {
+    return null;
+  }
+}
+
 @Injectable()
 export class CatalogPdfService {
   async render(
     products: readonly PublicProduct[],
     options: CatalogPdfOptions = {},
   ): Promise<Buffer> {
+    const thumbnails = await Promise.all(
+      products.map((product) => loadProductThumbnail(product.images[0]?.url)),
+    );
+
     const doc = new PDFDocument({
       size: 'A4',
       margins: { top: 40, bottom: 20, left: 40, right: 40 },
@@ -304,20 +333,26 @@ export class CatalogPdfService {
         { width: contentWidth - 32, align: 'center' },
       );
     } else {
-      for (const product of products) {
+      for (let index = 0; index < products.length; index += 1) {
+        const product = products[index];
+        const thumbnail = thumbnails[index] ?? null;
         const specs = product.specifications.slice(0, 6);
         const summaryText = product.summary?.trim() || '';
+        const textWidth = thumbnail
+          ? contentWidth - THUMB_SIZE - 36
+          : contentWidth - 24;
+        const textX = thumbnail ? margin + THUMB_SIZE + 24 : margin + 12;
 
         doc.font('Vazirmatn-Bold').fontSize(11);
         const nameHeight = measureTextHeight(doc, product.name, {
-          width: contentWidth - 24,
+          width: textWidth,
           align: 'right',
         });
 
         doc.font('Vazirmatn').fontSize(9);
         const summaryHeight = summaryText
           ? measureTextHeight(doc, summaryText, {
-              width: contentWidth - 24,
+              width: textWidth,
               align: 'right',
             }) + 6
           : 0;
@@ -326,8 +361,14 @@ export class CatalogPdfService {
         const specsHeight = specRows > 0 ? specRows * 16 + 8 : 0;
         const cardHeaderHeight = nameHeight + 24;
         const cardFooterHeight = 22;
-        const cardHeight =
-          cardHeaderHeight + summaryHeight + specsHeight + cardFooterHeight + 12;
+        const bodyContentHeight = Math.max(
+          summaryHeight + specsHeight,
+          thumbnail ? THUMB_SIZE - 12 : 0,
+        );
+        const cardHeight = Math.max(
+          cardHeaderHeight + bodyContentHeight + cardFooterHeight + 14,
+          thumbnail ? THUMB_SIZE + cardFooterHeight + 28 : 0,
+        );
 
         if (cursorY + cardHeight > bottomLimit) {
           doc.addPage();
@@ -344,10 +385,32 @@ export class CatalogPdfService {
           .fill(COLORS.paperWarm);
         doc.restore();
 
+        // Product thumbnail on the left side of the RTL card
+        if (thumbnail) {
+          const thumbX = margin + 12;
+          const thumbY = cursorY + 10;
+          doc.save();
+          doc
+            .roundedRect(thumbX, thumbY, THUMB_SIZE, THUMB_SIZE, 5)
+            .clip();
+          doc.image(thumbnail, thumbX, thumbY, {
+            width: THUMB_SIZE,
+            height: THUMB_SIZE,
+          });
+          doc.restore();
+          doc.save();
+          doc
+            .roundedRect(thumbX, thumbY, THUMB_SIZE, THUMB_SIZE, 5)
+            .strokeColor(COLORS.line)
+            .lineWidth(0.75)
+            .stroke();
+          doc.restore();
+        }
+
         // Product name
         doc.font('Vazirmatn-Bold').fontSize(11).fillColor(COLORS.brand);
-        drawText(doc, product.name, margin + 12, cursorY + 8, {
-          width: contentWidth - 24,
+        drawText(doc, product.name, textX, cursorY + 8, {
+          width: textWidth,
           align: 'right',
         });
 
@@ -360,24 +423,24 @@ export class CatalogPdfService {
         drawText(
           doc,
           metaParts.join('  •  '),
-          margin + 12,
+          textX,
           cursorY + nameHeight + 10,
-          { width: contentWidth - 24, align: 'right' },
+          { width: textWidth, align: 'right' },
         );
 
         let innerY = cursorY + cardHeaderHeight + 8;
 
         if (summaryText) {
           doc.font('Vazirmatn').fontSize(9).fillColor(COLORS.ink);
-          drawText(doc, summaryText, margin + 12, innerY, {
-            width: contentWidth - 24,
+          drawText(doc, summaryText, textX, innerY, {
+            width: textWidth,
             align: 'right',
           });
           innerY += summaryHeight;
         }
 
         if (specs.length > 0) {
-          const halfWidth = (contentWidth - 32) / 2;
+          const halfWidth = (textWidth - 12) / 2;
           doc.font('Vazirmatn').fontSize(8.2);
           for (let i = 0; i < specs.length; i += 2) {
             const rightSpec = specs[i];
@@ -387,7 +450,7 @@ export class CatalogPdfService {
               drawText(
                 doc,
                 `${rightSpec.label}: ${rightSpec.value}`,
-                margin + 16 + halfWidth + 8,
+                textX + halfWidth + 12,
                 innerY,
                 { width: halfWidth, align: 'right' },
               );
@@ -397,14 +460,13 @@ export class CatalogPdfService {
               drawText(
                 doc,
                 `${leftSpec.label}: ${leftSpec.value}`,
-                margin + 12,
+                textX,
                 innerY,
                 { width: halfWidth, align: 'right' },
               );
             }
             innerY += 16;
           }
-          innerY += 4;
         }
 
         // Card footer line
