@@ -4,8 +4,6 @@ import { listMaterials, listProducts, listServices, type PageResult } from "@/li
 import { absoluteUrl } from "@/lib/site";
 import { getAllStrapiArticlesForSitemap, getAllStrapiCategoriesForSitemap } from "@/lib/strapi";
 
-export const revalidate = 3600;
-
 async function collectAllPages<T>(
   fetcher: (page: number) => Promise<PageResult<T>>,
   maxPages = 10,
