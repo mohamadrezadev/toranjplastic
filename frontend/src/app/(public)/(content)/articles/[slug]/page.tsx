@@ -166,7 +166,7 @@ export default async function ArticleDetailPage({ params }: Props) {
           ) : (
             <PreservedText title="متن مقاله" body={item.body} />
           )}
-          <ArticleLeadCta slug={item.slug} placement="end" />
+          <ArticleLeadCta slug={item.slug} placement="end" categorySlug={item.category?.slug} />
           <ArticleFaq items={faqItems} />
           <ArticleReferences items={item.references} />
           <ArticleRelatedLinks items={combinedRelatedLinks} />

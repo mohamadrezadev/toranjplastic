@@ -14,11 +14,23 @@ const SALES_PHONES = ["09132075925", "09122009515"] as const;
 interface ArticleLeadCtaProps {
   slug: string;
   placement: "mid" | "end";
+  categorySlug?: string | null;
 }
 
-export function ArticleLeadCta({ slug, placement }: ArticleLeadCtaProps) {
+function resolveInquiryTarget(categorySlug?: string | null): { href: string; label: string } {
+  if (categorySlug === "polymer-materials") {
+    return { href: "/inquiry/material", label: "ثبت استعلام مواد اولیه" };
+  }
+  if (categorySlug === "tech-production" || categorySlug === "mold-design") {
+    return { href: "/inquiry/injection", label: "ثبت استعلام تزریق پلاستیک" };
+  }
+  return { href: "/inquiry", label: "ثبت استعلام آنلاین" };
+}
+
+export function ArticleLeadCta({ slug, placement, categorySlug }: ArticleLeadCtaProps) {
   const isMid = placement === "mid";
   const headingId = `article-cta-${placement}-title`;
+  const inquiryTarget = resolveInquiryTarget(categorySlug);
 
   return (
     <section className={styles.inquirySection} aria-labelledby={headingId}>
@@ -37,13 +49,13 @@ export function ArticleLeadCta({ slug, placement }: ArticleLeadCtaProps) {
           </VStack>
           <HStack gap={3} wrap="wrap" vAlign="center">
             <Button
-              href="/inquiry"
+              href={inquiryTarget.href}
               variant="primary"
               rel="nofollow"
               wrapLabel
               onClick={() => trackUmamiEvent("article_cta_inquiry_click", { placement, slug })}
             >
-              ثبت استعلام آنلاین
+              {inquiryTarget.label}
             </Button>
             {SALES_PHONES.map((phone) => (
               <Button

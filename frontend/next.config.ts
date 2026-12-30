@@ -179,6 +179,11 @@ export function buildCanonicalHostRedirects(
   }
 }
 
+export const MALFORMED_CRAWL_REDIRECTS: LegacyRedirectRule[] = [
+  { source: "/\\$", destination: "/", statusCode: 301 },
+  { source: "/&", destination: "/", statusCode: 301 },
+];
+
 export const LEGACY_PRODUCT_TO_INJECTION_REDIRECTS: LegacyRedirectRule[] = MOVED_PRODUCT_SLUGS.map((slug) => ({
   source: `/products/${slug}`,
   destination: `/injection-molding/${slug}`,
@@ -307,6 +312,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...buildCanonicalHostRedirects(process.env),
+      ...MALFORMED_CRAWL_REDIRECTS,
       ...LEGACY_PRODUCT_TO_INJECTION_REDIRECTS,
       ...LEGACY_ARTICLE_REDIRECTS,
     ];

@@ -340,6 +340,12 @@ export function DetailInquiryCard({
             >
               {actionLabel}
             </Button>
+            <Button href="tel:09132075925" variant="secondary" wrapLabel>
+              تماس با فروش: <DirectionalData>09132075925</DirectionalData>
+            </Button>
+            <Button href="https://wa.me/989132075925" variant="secondary" wrapLabel>
+              ارسال پیام در واتساپ
+            </Button>
           </HStack>
         </VStack>
       </Card>

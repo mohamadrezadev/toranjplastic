@@ -165,7 +165,9 @@ describe("injection-service detail route", () => {
       // The hero offers the fallback review action, not the CMS label, and no link leaves the site.
       expect(screen.getByRole("link", { name: "ثبت درخواست بررسی" }), ctaHref).toHaveAttribute("href", "/inquiry/injection?slug=industrial-parts");
       expect(screen.queryByRole("link", { name: "بررسی قالب و نمونه" }), ctaHref).not.toBeInTheDocument();
-      for (const link of view.container.querySelectorAll("main a[href]")) expect(link.getAttribute("href"), ctaHref).toMatch(/^\/(?![/\\])/);
+      for (const link of view.container.querySelectorAll("main a[href]")) {
+        expect(link.getAttribute("href"), ctaHref).toMatch(/^(?:\/(?![/\\])|tel:09132075925$|https:\/\/wa\.me\/989132075925$)/);
+      }
       view.unmount();
     }
 
