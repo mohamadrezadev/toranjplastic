@@ -1,9 +1,11 @@
-import { Controller, Get, Header, Param, Query } from '@nestjs/common';
+import { Controller, Get, Header, Param, Query, Res, StreamableFile } from '@nestjs/common';
+import type { Response } from 'express';
 import { ContentService } from './content.service.js';
-import { PaginationQueryDto, ProductQueryDto } from './dto/content-query.dto.js';
+import { CatalogPdfQueryDto, PaginationQueryDto, ProductQueryDto } from './dto/content-query.dto.js';
 import { SlugParamDto } from './dto/slug-param.dto.js';
 
 const publicCache = 'public, max-age=60, stale-while-revalidate=300';
+const pdfCache = 'public, max-age=300, stale-while-revalidate=600';
 
 @Controller('public/content')
 export class ContentController {
@@ -19,6 +21,26 @@ export class ContentController {
   @Header('Cache-Control', publicCache)
   listProducts(@Query() query: ProductQueryDto) {
     return this.content.listProducts(query);
+  }
+
+  @Get('products/catalog.pdf')
+  async downloadCatalogPdf(
+    @Query() query: CatalogPdfQueryDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const buffer = await this.content.generateCatalogPdf(query.category);
+    const safeCategory = query.category?.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    const filename = safeCategory
+      ? `toranj-plastic-catalog-${safeCategory}.pdf`
+      : 'toranj-plastic-catalog.pdf';
+    response.setHeader('Content-Type', 'application/pdf');
+    response.setHeader('Cache-Control', pdfCache);
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${filename}"`,
+    );
+    return new StreamableFile(buffer);
   }
 
   @Get('products/:slug')

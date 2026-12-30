@@ -29,3 +29,10 @@ export class ProductQueryDto extends PaginationQueryDto {
   @IsBoolean()
   featured?: boolean;
 }
+
+export class CatalogPdfQueryDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  category?: string;
+}

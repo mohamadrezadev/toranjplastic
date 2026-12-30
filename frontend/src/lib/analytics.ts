@@ -16,7 +16,8 @@ export type ArticleCtaEventName =
 export type CatalogCtaEventName =
   | "catalog_cta_inquiry_click"
   | "catalog_cta_phone_click"
-  | "catalog_cta_whatsapp_click";
+  | "catalog_cta_whatsapp_click"
+  | "catalog_pdf_download";
 
 export type CatalogCtaPage = "injection-molding" | "materials" | "products";
 export type PhoneClickPlacement = "footer" | "contact";

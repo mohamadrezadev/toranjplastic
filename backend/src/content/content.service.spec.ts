@@ -58,4 +58,46 @@ describe('ContentService', () => {
       new NotFoundException('محتوا یافت نشد.'),
     );
   });
+
+  it('generates a PDF catalog and filters by category slug when provided', async () => {
+    const productA: PublicProduct = {
+      id: 'p1',
+      name: 'سبد آبکش',
+      slug: 'colander',
+      summary: 'خلاصه محصول',
+      description: null,
+      category: { id: 'c1', name: 'لوازم آشپزخانه', slug: 'kitchenware' },
+      images: [],
+      specifications: [],
+      featured: false,
+      metaTitle: null,
+      metaDescription: null,
+      publishedAt: '2026-10-17T00:00:00.000Z',
+    };
+    const productB: PublicProduct = {
+      ...productA,
+      id: 'p2',
+      name: 'تی زمین‌شوی',
+      slug: 'floor-mop',
+      category: { id: 'c2', name: 'نظافت', slug: 'cleaning' },
+    };
+    const service = new ContentService(
+      repository({
+        listProducts: vi.fn(async () => ({
+          items: [productA, productB],
+          pageInfo: { page: 1, pageSize: 50, total: 2, totalPages: 1 },
+        })),
+      }),
+    );
+
+    const allPdf = await service.generateCatalogPdf();
+    expect(allPdf.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+
+    const catPdf = await service.generateCatalogPdf('kitchenware');
+    expect(catPdf.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+
+    await expect(service.generateCatalogPdf('missing-cat')).rejects.toEqual(
+      new NotFoundException('محصول منتشرشده‌ای در این دسته‌بندی یافت نشد.'),
+    );
+  });
 });

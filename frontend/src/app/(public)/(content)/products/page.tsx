@@ -63,6 +63,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     const qs = params.toString();
     return qs ? `/products?${qs}#product-catalog` : "/products#product-catalog";
   };
+  const catalogPdfHref = category
+    ? `/api/products/catalog.pdf?category=${encodeURIComponent(category)}`
+    : "/api/products/catalog.pdf";
   return (
     <main className={contentStyles.main}>
       <script
@@ -112,9 +115,22 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   <ListItem key={item} align="first-line" label={item} />
                 ))}
               </List>
-              <Button href="/inquiry/product" variant="secondary" rel="nofollow" wrapLabel>
-                ثبت استعلام سفارش عمده
-              </Button>
+              <HStack gap={3} wrap="wrap">
+                <Button href="/inquiry/product" variant="secondary" rel="nofollow" wrapLabel>
+                  ثبت استعلام سفارش عمده
+                </Button>
+                <TrackedCatalogButton
+                  href={catalogPdfHref}
+                  variant="secondary"
+                  rel="nofollow"
+                  wrapLabel
+                  eventName="catalog_pdf_download"
+                  page="products"
+                  placement="bottom"
+                >
+                  دانلود کاتالوگ PDF محصولات
+                </TrackedCatalogButton>
+              </HStack>
             </VStack>
           </Card>
         </Section>

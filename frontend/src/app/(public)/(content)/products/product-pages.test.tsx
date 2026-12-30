@@ -69,6 +69,9 @@ describe("products collection route", () => {
     const wholesaleLink = screen.getByRole("link", { name: "ثبت استعلام سفارش عمده" });
     expect(wholesaleLink).toHaveAttribute("href", "/inquiry/product");
     expect(wholesaleLink).toHaveAttribute("rel", "nofollow");
+    const pdfLink = screen.getByRole("link", { name: "دانلود کاتالوگ PDF محصولات" });
+    expect(pdfLink).toHaveAttribute("href", "/api/products/catalog.pdf");
+    expect(pdfLink).toHaveAttribute("rel", "nofollow");
     expect(screen.getByRole("heading", { level: 2, name: "سؤالات متداول" })).toBeInTheDocument();
     const jsonLdScripts = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((node) =>
       JSON.parse(node.textContent ?? "{}") as { "@type"?: string; mainEntity?: unknown[]; itemListElement?: unknown[] },
