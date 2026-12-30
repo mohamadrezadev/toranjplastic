@@ -16,7 +16,7 @@ import { getOptionalManagedPage, listProducts, listPublicCategories, parsePageNu
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const pageTitle = "فروش عمده محصولات پلاستیکی مستقیم از کارخانه";
-const description = "فروش عمده محصولات پلاستیکی و لوازم آشپزخانه مستقیم از کارخانه ترنج پلاستیک؛ ویژه بنکداران و پخش‌کننده‌ها با ثبت استعلام و صدور پیش‌فاکتور رسمی.";
+const description = "فروش عمده محصولات پلاستیکی و لوازم آشپزخانه مستقیم از کارخانه ترنج پلاستیک؛ دانلود کاتالوگ PDF، ثبت استعلام ویژه بنکداران و پخش‌کننده‌ها با صدور پیش‌فاکتور رسمی.";
 export const instant = false;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[]; category?: string | string[] }> }) {

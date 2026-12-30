@@ -67,6 +67,14 @@ export const INJECTION_PRICING_GUIDES: readonly InjectionGuideLink[] = [
     label: "عوامل قیمت تمام‌شده قطعه تزریقی",
     href: "/articles/injection-molding-cost-factors",
   },
+  {
+    label: "محاسبه وزن قطعه و تعداد تولید در هر کیلو مواد",
+    href: "/articles/plastic-part-weight-and-shots-per-kg-guide",
+  },
+  {
+    label: "محاسبه زمان سیکل و ظرفیت تولید روزانه",
+    href: "/articles/injection-molding-cycle-time-daily-output-guide",
+  },
 ];
 
 export const INJECTION_HUB_FAQ: readonly InjectionLandingFaq[] = [

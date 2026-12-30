@@ -17,7 +17,7 @@ import { getOptionalManagedPage, listServices, parsePageNumber, parseSearchQuery
 import { publicCollectionMetadata } from "@/lib/content-metadata";
 
 const pageTitle = "خدمات تزریق پلاستیک اجرتی و کارمزدی";
-const description = "خدمات تزریق پلاستیک کارمزدی با قالب مشتری در کهریزک (۸۰ تا ۴۵۰ تن، وزن ۵ تا ۱۵۰۰ گرم) با امکان تأمین مواد اولیه و صدور پیش‌فاکتور رسمی.";
+const description = "تزریق پلاستیک اجرتی و کارمزدی با قالب مشتری در کهریزک (۸۰ تا ۴۵۰ تن، ۵ تا ۱۵۰۰ گرم)؛ بررسی اجرت هر ضرب، امکان تأمین مواد اولیه و صدور پیش‌فاکتور رسمی.";
 export const instant = false;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> }) {

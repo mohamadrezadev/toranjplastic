@@ -15,7 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const item = await getMaterial((await params).slug);
     const fallbackTitle = `${item.name} | گرانول و استعلام عمده مواد اولیه`;
     const fallbackSummary =
-      item.summary || `مشخصات فنی ${item.name}، تأمین گرانول و ثبت استعلام عمده مواد اولیه پلیمری در ترنج پلاستیک.`;
+      item.summary ||
+      `مشخصات فنی ${item.name}، بررسی مقاومت حرارتی و مکانیکی، تأمین گرانول و ثبت استعلام عمده با پیش‌فاکتور رسمی در ترنج پلاستیک.`;
     return publicContentMetadata({
       title: item.name,
       path: `/materials/${item.slug}`,
