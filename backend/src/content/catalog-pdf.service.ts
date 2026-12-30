@@ -192,14 +192,13 @@ export interface CatalogPdfOptions {
   generatedAt?: Date;
 }
 
-const IMAGE_FETCH_TIMEOUT_MS = 3500;
+const IMAGE_FETCH_TIMEOUT_MS = 8000;
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const THUMB_SIZE = 82;
 
-async function loadProductThumbnail(url: string | undefined): Promise<Buffer | null> {
-  if (!url || !/^https?:\/\//i.test(url)) return null;
+async function fetchImageBuffer(targetUrl: string): Promise<Buffer | null> {
   try {
-    const response = await fetch(url, {
+    const response = await fetch(targetUrl, {
       signal: AbortSignal.timeout(IMAGE_FETCH_TIMEOUT_MS),
     });
     if (!response.ok) return null;
@@ -216,15 +215,36 @@ async function loadProductThumbnail(url: string | undefined): Promise<Buffer | n
   }
 }
 
+async function loadProductThumbnail(url: string | undefined): Promise<Buffer | null> {
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.pathname.startsWith('/api/v1/media/public/')) {
+      const port = process.env.BACKEND_PORT ?? process.env.PORT ?? '3001';
+      const localUrl = `http://127.0.0.1:${port}${parsed.pathname}`;
+      const localResult = await fetchImageBuffer(localUrl);
+      if (localResult) return localResult;
+    }
+  } catch {
+    // Fall through to remote fetch
+  }
+  return fetchImageBuffer(url);
+}
+
 @Injectable()
 export class CatalogPdfService {
   async render(
     products: readonly PublicProduct[],
     options: CatalogPdfOptions = {},
   ): Promise<Buffer> {
-    const thumbnails = await Promise.all(
-      products.map((product) => loadProductThumbnail(product.images[0]?.url)),
-    );
+    const thumbnails: Array<Buffer | null> = [];
+    for (let i = 0; i < products.length; i += 4) {
+      const batch = products.slice(i, i + 4);
+      const batchThumbs = await Promise.all(
+        batch.map((product) => loadProductThumbnail(product.images[0]?.url)),
+      );
+      thumbnails.push(...batchThumbs);
+    }
 
     const doc = new PDFDocument({
       size: 'A4',
