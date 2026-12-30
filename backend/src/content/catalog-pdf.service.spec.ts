@@ -46,6 +46,8 @@ describe('CatalogPdfService', () => {
 
     expect(buffer.subarray(0, 5).toString('ascii')).toBe('%PDF-');
     expect(buffer.length).toBeGreaterThan(1500);
+    const pageMatches = buffer.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g);
+    expect(pageMatches).toHaveLength(1);
   });
 
   it('renders a valid PDF when filtered by category or empty', async () => {

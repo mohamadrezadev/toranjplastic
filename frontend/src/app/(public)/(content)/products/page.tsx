@@ -119,17 +119,19 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                 <Button href="/inquiry/product" variant="secondary" rel="nofollow" wrapLabel>
                   ثبت استعلام سفارش عمده
                 </Button>
-                <TrackedCatalogButton
-                  href={catalogPdfHref}
-                  variant="secondary"
-                  rel="nofollow"
-                  wrapLabel
-                  eventName="catalog_pdf_download"
-                  page="products"
-                  placement="bottom"
-                >
-                  دانلود کاتالوگ PDF محصولات
-                </TrackedCatalogButton>
+                <LinkProvider component="a">
+                  <TrackedCatalogButton
+                    href={catalogPdfHref}
+                    variant="secondary"
+                    rel="nofollow"
+                    wrapLabel
+                    eventName="catalog_pdf_download"
+                    page="products"
+                    placement="bottom"
+                  >
+                    دانلود کاتالوگ PDF محصولات
+                  </TrackedCatalogButton>
+                </LinkProvider>
               </HStack>
             </VStack>
           </Card>

@@ -199,7 +199,7 @@ export class CatalogPdfService {
   ): Promise<Buffer> {
     const doc = new PDFDocument({
       size: 'A4',
-      margin: 40,
+      margins: { top: 40, bottom: 20, left: 40, right: 40 },
       bufferPages: true,
       info: {
         Title: 'کاتالوگ محصولات پلاسکو ترنج پلاستیک',
@@ -434,7 +434,7 @@ export class CatalogPdfService {
     const range = doc.bufferedPageRange();
     for (let i = 0; i < range.count; i += 1) {
       doc.switchToPage(range.start + i);
-      const footerY = pageHeight - 36;
+      const footerY = pageHeight - 48;
       doc.save();
       doc
         .moveTo(margin, footerY - 6)
@@ -450,14 +450,14 @@ export class CatalogPdfService {
         `صفحه ${i + 1} از ${range.count}`,
         margin,
         footerY,
-        { width: 120, align: 'left' },
+        { width: 120, align: 'left', lineBreak: false },
       );
       drawText(
         doc,
         'ترنج پلاستیک  |  toranjplastic.ir  |  استعلام قیمت: toranjplastic.ir/inquiry/product',
         margin + 120,
         footerY,
-        { width: contentWidth - 120, align: 'right' },
+        { width: contentWidth - 120, align: 'right', lineBreak: false },
       );
     }
 
