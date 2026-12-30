@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { submitIndexNow } from "@/lib/indexnow";
 
 export async function POST(request: NextRequest) {
   const secret = process.env.STRAPI_REVALIDATE_SECRET || process.env.REVALIDATE_SECRET;
@@ -64,6 +65,9 @@ export async function POST(request: NextRequest) {
   } catch {
     // safe fallback
   }
+
+  // Notify IndexNow (Bing / ChatGPT Search) non-blockingly for updated public URLs
+  void submitIndexNow(paths);
 
   return NextResponse.json({
     revalidated: true,
