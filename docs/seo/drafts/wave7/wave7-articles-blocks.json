@@ -1,0 +1,1673 @@
+{
+  "articles": [
+    {
+      "title": "راهنمای کاربردی گریدهای پلیمری پتروشیمی‌های ایران در تزریق پلاستیک (PP، HDPE و ABS)",
+      "slug": "iran-petrochemical-polymer-grades-injection-molding-guide",
+      "category_slug": "polymer-materials",
+      "contentType": "guide",
+      "expertiseLevel": "intermediate",
+      "searchIntent": "commercial",
+      "focus_keyword": "گریدهای پلیمری پتروشیمی ایران تزریق پلاستیک",
+      "tags": [
+        "گرانول-پلیمری",
+        "پلی-پروپیلن",
+        "HDPE",
+        "ABS",
+        "مواد-اولیه"
+      ],
+      "summary": "چطور هنگام خرید گرانول یا ثبت سفارش تزریق پلاستیک در بازار ایران، بین گریدهای تزریقی PP، پلی‌اتیلن سنگین (HDPE) و ABS بر اساس شاخص جریان مذاب (MFI)، جمع‌شدگی و برگه آنالیز (CoA) انتخاب درستی انجام دهیم؟",
+      "seo": {
+        "metaTitle": "گریدهای پلیمری پتروشیمی ایران در تزریق پلاستیک | ترنج پلاستیک",
+        "metaDescription": "راهنمای انتخاب گریدهای پلیمری پتروشیمی ایران (PP، HDPE و ABS) در تزریق پلاستیک بر اساس MFI، جمع‌شدگی، مقاومت ضربه و کنترل رطوبت.",
+        "canonicalURL": "https://toranjplastic.ir/articles/iran-petrochemical-polymer-grades-injection-molding-guide"
+      },
+      "image": "01-iran-petrochemical-grades-cover.webp",
+      "image_alt": "پیمانه‌های استیل حاوی گرانول‌های PP، HDPE و ABS روی کیسه‌های ۲۵ کیلویی سفید در انبار مواد اولیه کارخانه",
+      "faq": [
+        {
+          "question": "چرا در خرید گرانول پتروشیمی فقط دانستن نام خانواده (مثلاً PP یا HDPE) کافی نیست؟",
+          "answer": "هر خانواده پلیمری شامل گریدهای تزریقی، بادی، فیلم و اکستروژن با شاخص جریان مذاب (MFI) و چگالی متفاوت است؛ انتخاب گرید غیرتزریقی باعث پر نشدن قالب یا تاب‌برداشتن قطعه می‌شود."
+        },
+        {
+          "question": "در سفارش تزریق کارمزدی، اگر از یک گرید خاص در بازار کمبود بود، چه باید کرد؟",
+          "answer": "باید گرید جایگزین هم‌تراز از نظر MFI، نوع پایه (هموپلیمر یا کوپلیمر) و درصد جمع‌شدگی قبل از تغییر روی قالب بررسی و در پیش‌فاکتور رسمی تأیید شود."
+        },
+        {
+          "question": "تفاوت اصلی گریدهای PP هموپلیمر و کوپلیمر در قطعات بازار ایران چیست؟",
+          "answer": "هموپلیمرها سفتی و ظاهر بهتری برای ظروف و قطعات معمولی دارند، اما کوپلیمرهای ضربه‌پذیر برای قطعات خودرویی، سبدهای سردخانه‌ای و لوازم خانگی مقاوم به ضربه انتخاب می‌شوند."
+        },
+        {
+          "question": "آیا کیسه‌های ۲۵ کیلویی گرانول بدون تست رطوبت قابل تزریق هستند؟",
+          "answer": "برای پلی‌اولفین‌ها (PP و HDPE) در انبار خشک معمولاً مشکلی نیست، اما پلیمرهای جاذب رطوبت مانند ABS، PA و PC حتماً پیش از تزریق نیاز به خشک‌کردن استاندارد دارند."
+        },
+        {
+          "question": "چطور برای تأمین گرید مناسب قطعه خود از ترنج پلاستیک استعلام بگیریم؟",
+          "answer": "نوع قطعه، خانواده پلیمری، تیراژ مورد نیاز و ویژگی‌های مکانیکی را در فرم استعلام مواد اولیه ثبت کنید تا گرید متناسب بررسی و پیش‌فاکتور رسمی صادر شود."
+        }
+      ],
+      "references": [
+        {
+          "title": "صفحه تأمین مواد اولیه پلیمری ترنج پلاستیک",
+          "url": "https://toranjplastic.ir/materials",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "شاخص جریان مذاب (MFI) و انتخاب گرید",
+          "url": "https://toranjplastic.ir/articles/polymer-grade-mfi-guide",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "فرم استعلام تأمین مواد اولیه",
+          "url": "https://toranjplastic.ir/inquiry/material",
+          "publisher": "Toranj Plastic"
+        }
+      ],
+      "bodyBlocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در بازار تولید قطعات پلاستیکی ایران، انتخاب گرید مناسب از میان "
+            },
+            {
+              "type": "text",
+              "text": "گریدهای پلیمری پتروشیمی ایران در تزریق پلاستیک",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " اغلب مرز بین یک تولید بی‌نقص و یک خط تولید پر از ضایعات است. بسیاری از کارفرمایان هنگام خرید مواد اولیه فقط نام کلی «پلی‌پروپیلن»، «پلی‌اتیلن» یا «ABS» را ذکر می‌کنند، در حالی که رفتار هر گرید داخل سیلندر و حفره قالب کاملاً متفاوت است."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "سه خانواده پرمصرف در تزریق پلاستیک بازار ایران"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "هر خانواده پلیمری بسته به وزن قطعه، ضخامت دیواره و دمای کاری، گریدهای تزریقی مشخصی دارد. جدول زیر مرز تصمیم‌گیری سریع برای سه خانواده پرمصرف بازار ایران را نشان می‌دهد:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلیمری: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "پلی‌پروپیلن (PP)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "مرز انتخاب گرید تزریقی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "تفکیک هموپلیمر، ایمپکت کوپلیمر، تالک‌دار و الیاف‌دار"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "شاخص کلیدی بررسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "MFI، سفتی و مقاومت ضربه یا پایداری ابعادی"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "صفحه مرجع در ترنج: ",
+                  "bold": true
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/family/polypropylene",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "خانواده PP"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلیمری: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "پلی‌اتیلن سنگین (HDPE)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "مرز انتخاب گرید تزریقی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "تفکیک دقیق گرید تزریقی از گرید بادی و اکستروژن"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "شاخص کلیدی بررسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "MFI، چگالی و مقاومت ترک تنشی (ESCR)"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "صفحه مرجع در ترنج: ",
+                  "bold": true
+                },
+                {
+                  "type": "link",
+                  "url": "/articles/hdpe-injection-blow-molding-grades-guide",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "راهنمای HDPE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خانواده پلیمری: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "ای‌بی‌اس (ABS)",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "مرز انتخاب گرید تزریقی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "تمرکز بر جریان‌پذیری، براقیت سطح و ضربه‌پذیری"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "شاخص کلیدی بررسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "کنترل رطوبت و خشک‌کردن پیش از تزریق"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "صفحه مرجع در ترنج: ",
+                  "bold": true
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/abs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "گرید ABS"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "چرا تطبیق MFI و درصد جمع‌شدگی پیش از خرید حیاتی است؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "قالب‌های تزریق پلاستیک بر اساس بازه مشخصی از "
+            },
+            {
+              "type": "text",
+              "text": "جمع‌شدگی (Shrinkage)",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " و ویسکوزیته مذاب ماشین‌کاری می‌شوند. همان‌طور که در "
+            },
+            {
+              "type": "link",
+              "url": "/articles/polymer-grade-mfi-guide",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "راهنمای شاخص جریان مذاب (MFI)"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " توضیح داده شده، قطعات جداره‌نازک با مسیر جریان طولانی به گریدهای روان‌تر (MFI بالاتر) نیاز دارند تا مذاب پیش از انجماد به انتهای حفره برسد. برعکس، قطعات ضخیم و صنعتی با گریدهای دارای MFI پایین‌تر تولید می‌شوند تا استحکام ضربه و پایداری مکانیکی حفظ شود. اگر بدون بررسی فنی گرید جایگزین شود، قطعه یا با کسری تزریق روبه‌رو می‌شود یا در مونتاژ خطای ابعادی پیدا می‌کند."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "بررسی تفاوت هموپلیمر، کوپلیمر و گریدهای تقویت‌شده"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در گریدهای پلی‌پروپیلن پتروشیمی، اشتباه گرفتن هموپلیمر با کوپلیمر یکی از رایج‌ترین خطاهای خرید است. گریدهای هموپلیمر برای ظروف، سبدهای معمولی و قطعات نیازمند لولای زنده عالی هستند، اما در دمای پایین شکننده‌ترند. در مقابل، گریدهای ایمپکت کوپلیمر برای قطعات در معرض ضربه و سرما طراحی شده‌اند و گریدهای پرشده با تالک یا الیاف شیشه نیز برای کنترل تاب‌برداشتن در سطوح پهن و تحمل بار سازه‌ای به کار می‌روند."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "نکات کاربردی پیش از خرید کیسه‌های ۲۵ کیلویی گرانول"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تطبیق برگه آنالیز (CoA) با کاربری قطعه:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " در "
+                },
+                {
+                  "type": "link",
+                  "url": "/materials",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "بخش تأمین مواد اولیه پلیمری"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " به جای اکتفا به نام کلی، حتماً ضخامت دیواره، دمای کاری، تماس با مواد غذایی یا شوینده و نیاز به پایداری ابعادی را مشخص کنید."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کنترل رطوبت در گریدهای مهندسی:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " اگر قطعه شما با ABS، پلی‌آمید (PA) یا پلی‌کربنات (PC) تولید می‌شود، پیش از تزریق از وجود خشک‌کن استاندارد در خط تولید مطمئن شوید؛ جزئیات را در "
+                },
+                {
+                  "type": "link",
+                  "url": "/articles/polymer-drying-moisture-control-injection-molding",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "راهنمای خشک‌کردن مواد پلاستیک"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " بخوانید."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "پرهیز از اختلاط گریدهای ناهمگن:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " مخلوط کردن گریدهای مختلف بدون آزمایش قالب می‌تواند باعث رگه‌دار شدن سطح، اختلاف جمع‌شدگی و افت استحکام ضربه شود."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "ثبت استعلام تأمین گرانول یا تولید کارمزدی"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "برای بررسی گرید مناسب قطعه خود و دریافت پیش‌فاکتور رسمی بدون برآورد حدسی، مشخصات فنی و مقدار مورد نیاز را در "
+            },
+            {
+              "type": "link",
+              "url": "/inquiry/material",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "فرم استعلام مواد اولیه"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ثبت کنید."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "تزریق قطعات فنی زیر کاپوت و تریم خودرو با قالب مشتری؛ الزامات قالب، خشک‌کردن و تلرانس",
+      "slug": "automotive-underhood-trim-mold-requirements-tolerance-guide",
+      "category_slug": "tech-production",
+      "contentType": "guide",
+      "expertiseLevel": "intermediate",
+      "searchIntent": "commercial",
+      "focus_keyword": "تزریق قطعات فنی خودرو با قالب مشتری",
+      "tags": [
+        "قطعات-خودرویی",
+        "تزریق-پلاستیک",
+        "تزریق-کارمزدی",
+        "پلی-آمید",
+        "PP-GF30"
+      ],
+      "summary": "الزامات تخصصی آماده‌سازی و تحویل قالب آماده مشتری برای تولید تیراژ قطعات فنی زیر کاپوت و تریم خودرو؛ انتخاب PA6/PA66 GF30 و PP تالک‌دار، کنترل رطوبت، تلرانس ابعادی و تناژ ۸۰ تا ۴۵۰ تن.",
+      "seo": {
+        "metaTitle": "تزریق قطعات فنی خودرو با قالب مشتری | ترنج پلاستیک",
+        "metaDescription": "الزامات قالب آماده مشتری، خشک‌کردن PA66 GF30 و کنترل تلرانس در تزریق قطعات فنی زیر کاپوت و تریم خودرو با دستگاه‌های ۸۰ تا ۴۵۰ تن.",
+        "canonicalURL": "https://toranjplastic.ir/articles/automotive-underhood-trim-mold-requirements-tolerance-guide"
+      },
+      "image": "02-automotive-plastic-parts-cover.webp",
+      "image_alt": "قطعات فنی پلاستیکی خودرویی مشکی و خاکستری از جنس پلی‌آمید الیاف‌دار کنار کولیس روی میز کنترل کیفیت کارخانه تزریق",
+      "faq": [
+        {
+          "question": "کدام پلیمرها برای قطعات زیر کاپوت خودرو بیشترین کاربرد را دارند؟",
+          "answer": "قطعات نزدیک به موتور و حرارت بالا معمولاً با پلی‌آمید ۶ و ۶۶ الیاف‌دار (PA6 GF30 و PA66 GF30) یا پلی‌پروپیلن تقویت‌شده با الیاف شیشه (PP GF30) تولید می‌شوند."
+        },
+        {
+          "question": "برای قاب‌های تریم داخلی و داشبورد خودرو چه موادی بررسی می‌شوند؟",
+          "answer": "بسته به نیاز به مقاومت ضربه، مات‌بودن یا براقیت سطح، معمولاً از PP تالک‌دار، ABS یا آلیاژ PC/ABS استفاده می‌شود."
+        },
+        {
+          "question": "آیا ترنج پلاستیک ساخت قالب قطعات خودرویی را هم انجام می‌دهد؟",
+          "answer": "خیر؛ ترنج پلاستیک طراحی یا ساخت قالب انجام نمی‌دهد و تمرکز آن بر تزریق پلاستیک کارمزدی روی قالب آماده مشتری با دستگاه‌های ۸۰ تا ۴۵۰ تن در کهریزک است."
+        },
+        {
+          "question": "مهم‌ترین نکته در کنترل کیفیت قطعات فنی خودرو چیست؟",
+          "answer": "پایداری ابعادی (نبود تاب‌برداشتن و جمع‌شدگی کنترل‌شده)، نبود حباب و رگه ناشی از رطوبت در پلیمرهای مهندسی و نبود پلیسه در خط جدایش قالب."
+        },
+        {
+          "question": "چگونه برای تولید تیراژ قطعات فنی خودرو استعلام ثبت کنیم؟",
+          "answer": "مشخصات قالب، نوع پلیمر (مثلاً PA66 GF30 یا PP Talc)، وزن قطعه و تیراژ درخواستی را در فرم استعلام تزریق ثبت کنید تا پس از امکان‌سنجی فنی، پیش‌فاکتور رسمی صادر شود."
+        }
+      ],
+      "references": [
+        {
+          "title": "خدمات تزریق پلاستیک کارمزدی (۸۰ تا ۴۵۰ تن)",
+          "url": "https://toranjplastic.ir/injection-molding",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "گرید PA66 GF30 در ترنج پلاستیک",
+          "url": "https://toranjplastic.ir/materials/polyamide-pa66-gf30",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "فرم استعلام تزریق پلاستیک",
+          "url": "https://toranjplastic.ir/inquiry/injection",
+          "publisher": "Toranj Plastic"
+        }
+      ],
+      "bodyBlocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "تزریق قطعات فنی خودرو با قالب مشتری",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " به دلیل استانداردهای سخت‌گیرانه مونتاژ، تماس مداوم با حرارت موتور، روغن و ارتعاشات جاده‌ای، نیازمند کنترل دقیق‌تر نسبت به قطعات مصرفی عمومی است. کوچک‌ترین خطا در خشک‌کردن گرانول مهندسی، فشار نگهداری یا مدار خنک‌کاری قالب می‌تواند کل یک پارت تولیدی را از تلرانس مونتاژ خارج کند."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "انتخاب پلیمر متناسب با محل نصب قطعه خودرویی"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "پیش از ارسال قالب به خط تولید، تطبیق شرایط محیطی قطعه با گرید پلیمری باید قطعی شود:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "محل و کاربری قطعه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "زیر کاپوت و مجاور موتور",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "چالش اصلی محیطی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "حرارت بالا، روغن، تنش مکانیکی مداوم"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "گریدهای پلیمری پرکاربرد در ترنج: ",
+                  "bold": true
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/polyamide-pa66-gf30",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "PA66 GF30"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "، "
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/polyamide-pa6-gf30",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "PA6 GF30"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " و "
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/polypropylene-pp-gf30",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "PP GF30"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "محل و کاربری قطعه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "قاب‌های داخلی و سطوح پهن",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "چالش اصلی محیطی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "کنترل تاب‌برداشتن و پایداری ابعادی"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "گریدهای پلیمری پرکاربرد در ترنج: ",
+                  "bold": true
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/polypropylene-pp-talc",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "PP تالک‌دار (PP Talc)"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "محل و کاربری قطعه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "اجزای مقاوم به ضربه و ظاهر سطح",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "چالش اصلی محیطی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "ضربه‌پذیری و مقاومت خراش"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "گریدهای پلیمری پرکاربرد در ترنج: ",
+                  "bold": true
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/abs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "ABS"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " و "
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/family/polycarbonate",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "خانواده PC"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "برای بررسی عمیق‌تر گریدهای مقاوم به حرارت و جایگزینی قطعات فلزی، می‌توانید مقاله "
+            },
+            {
+              "type": "link",
+              "url": "/articles/heat-impact-resistant-engineering-plastics-metal-replacement",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "انتخاب پلاستیک مقاوم به حرارت و ضربه"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " را مطالعه کنید."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "الزامات تولید روی قالب آماده مشتری در کهریزک"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در کارخانه ترنج پلاستیک، تولید قطعات با قالب آماده مشتری و دستگاه‌های "
+            },
+            {
+              "type": "text",
+              "text": "۸۰ تا ۴۵۰ تن",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " (در بازه وزنی "
+            },
+            {
+              "type": "text",
+              "text": "۵ تا ۱۵۰۰ گرم",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ") انجام می‌شود. پیش از ورود به تولید انبوه قطعات فنی خودرو، سه مرحله حیاتی کنترل می‌شوند:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تناسب تناژ بستن قالب و سایش الیاف:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " مواد الیاف‌دار ویسکوزیته بالاتری دارند و نیازمند نیروی بستن کافی دستگاه هستند تا خط جدایش قالب پلیسه نزند."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خشک‌کردن دقیق پلی‌آمید و ABS:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " رطوبت باقی‌مانده در گرانول‌های PA6، PA66 یا ABS باعث افت شدید استحکام ضربه، شکنندگی قطعه و ایجاد رگه نقره‌ای روی سطح می‌شود."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "تست اولیه (Trial) و کنترل تلرانس:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " پس از نصب قالب، نمونه‌های اولیه با کولیس و گیج مونتاژ بررسی می‌شوند تا ثبات زمان سیکل و تلرانس ابعادی مطابق "
+                },
+                {
+                  "type": "link",
+                  "url": "/articles/injection-molded-parts-quality-control-tolerance",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "مقاله کنترل کیفیت و تلرانس قطعات تزریقی"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " تأیید گردد."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "ثبت استعلام تولید کارمزدی قطعات فنی"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "اگر قالب آماده دارید و به دنبال تولید پایدار و منظم در جنوب تهران (کهریزک) هستید، مشخصات قالب، گرید مورد نیاز و تیراژ سفارش خود را در "
+            },
+            {
+              "type": "link",
+              "url": "/inquiry/injection",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "فرم استعلام تزریق پلاستیک"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ثبت کنید تا پس از بررسی فنی، پیش‌فاکتور رسمی برایتان صادر شود."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "انتخاب پلیمر قطعات لوازم خانگی (مقاومت سرما در یخچال و شوینده در لباسشویی)",
+      "slug": "home-appliance-plastic-parts-material-selection-guide",
+      "category_slug": "polymer-materials",
+      "contentType": "guide",
+      "expertiseLevel": "intermediate",
+      "searchIntent": "commercial",
+      "focus_keyword": "انتخاب پلیمر قطعات لوازم خانگی",
+      "tags": [
+        "لوازم-خانگی",
+        "ABS",
+        "پلی-پروپیلن",
+        "تزریق-پلاستیک",
+        "مواد-اولیه"
+      ],
+      "summary": "راهنمای انتخاب پلیمر قطعات لوازم خانگی (ABS، PP کوپلیمر، PP تالک‌دار، PC و POM) برای تولید قطعات یخچال، ماشین لباسشویی و تجهیزات آشپزخانه با کنترل براقیت و مقاومت شوینده.",
+      "seo": {
+        "metaTitle": "انتخاب پلیمر قطعات لوازم خانگی | راهنمای ترنج پلاستیک",
+        "metaDescription": "راهنمای انتخاب پلیمر قطعات لوازم خانگی: مقایسه ABS، PP کوپلیمر، PP تالک‌دار و PC برای بدنه، کشوی یخچال و قطعات ماشین لباسشویی.",
+        "canonicalURL": "https://toranjplastic.ir/articles/home-appliance-plastic-parts-material-selection-guide"
+      },
+      "image": "03-home-appliance-parts-cover.webp",
+      "image_alt": "قطعات پلاستیکی لوازم خانگی شامل قاب سفید براق ABS، کشوی شفاف یخچال و بست داخلی خاکستری روی میز کارشناسی",
+      "faq": [
+        {
+          "question": "برای کشو و قطعات داخل یخچال چه پلیمری بهتر است؟",
+          "answer": "بسته به شفافیت و مقاومت ضربه در دمای پایین، از گریدهای شفاف سازگار با سرما (مثل پلی‌کربنات یا رندوم کوپلیمر مناسب) و در بخش‌های غیرشفاف مقاوم از PP ایمپکت کوپلیمر یا HIPS/ABS استفاده می‌شود."
+        },
+        {
+          "question": "چرا برخی قاب‌های بیرونی لوازم خانگی با ABS تولید می‌شوند؟",
+          "answer": "ABS براقیت سطح بالا، مقاومت خط‌وخش مناسب، ثبات رنگ و ظاهر یکنواخت ایجاد می‌کند که برای قطعات در معرض دید کاربر اهمیت دارد."
+        },
+        {
+          "question": "قطعات نزدیک به آب گرم و مواد شوینده در ماشین لباسشویی با چه ماده‌ای ساخته می‌شوند؟",
+          "answer": "پلی‌پروپیلن (PP هموپلیمر یا تقویت‌شده با تالک/الیاف شیشه) به دلیل مقاومت شیمیایی عالی در برابر شوینده‌ها و تحمل حرارت آب گرم یکی از گزینه‌های اصلی است."
+        },
+        {
+          "question": "آیا قطعات تماس با مواد غذایی در لوازم آشپزخانه به مواد نو نیاز دارند؟",
+          "answer": "بله؛ برای قطعات در تماس مستقیم با مواد غذایی باید از گریدهای بهداشتی و مواد اولیه نو با تأییدیه مناسب استفاده شود."
+        },
+        {
+          "question": "آیا ترنج پلاستیک هم تأمین گرانول و هم تزریق قطعات لوازم خانگی را انجام می‌دهد؟",
+          "answer": "بله؛ در ترنج پلاستیک هم امکان تأمین گرانول‌های PP، ABS، PC و POM و هم تولید کارمزدی قطعات روی قالب آماده مشتری (۸۰ تا ۴۵۰ تن) وجود دارد."
+        }
+      ],
+      "references": [
+        {
+          "title": "مقایسه ABS، HIPS و GPPS در لوازم خانگی",
+          "url": "https://toranjplastic.ir/articles/abs-vs-hips-vs-gpps-industrial-home-appliance-guide",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "پلاستیک مناسب ظروف غذا و آشپزخانه",
+          "url": "https://toranjplastic.ir/articles/food-grade-plastic-kitchenware",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "خدمات تزریق پلاستیک کارمزدی",
+          "url": "https://toranjplastic.ir/injection-molding",
+          "publisher": "Toranj Plastic"
+        }
+      ],
+      "bodyBlocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "تولیدکنندگان لوازم خانگی هنگام "
+            },
+            {
+              "type": "text",
+              "text": "انتخاب پلیمر قطعات لوازم خانگی",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " با سه چالش هم‌زمان روبه‌رو هستند: ظاهر و براقیت بی‌نقص روی بدنه بیرونی، مقاومت شیمیایی و حرارتی در برابر شوینده‌ها، و نشکستن قطعات داخلی در سرمای یخچال یا لرزش ماشین لباسشویی."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "انتخاب پلیمر بر اساس بخش‌های مختلف لوازم خانگی"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "انتخاب یک پلیمر اشتباه (مثلاً استفاده از هموپلیمر شکننده داخل فریزر یا GPPS در قطعات پرتنش) مستقیماً به مرجوعی محصول منجر می‌شود. جدول زیر مسیر انتخاب فنی را نشان می‌دهد:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "بخش و کاربری در دستگاه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "قاب و پنل بیرونی در دید کاربر",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نیاز فنی اصلی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "براقیت یکنواخت، مقاومت خراش، ثبات ظاهر"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "پلیمر پیشنهادی برای بررسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/abs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "ABS"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "بخش و کاربری در دستگاه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "دیگ، فیلتر و قطعات در تماس با شوینده",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نیاز فنی اصلی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "مقاومت شیمیایی در آب گرم و سفتی بالا"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "پلیمر پیشنهادی برای بررسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/polypropylene-pp-general-purpose",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "PP همه‌منظوره"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " و "
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/polypropylene-pp-talc",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "PP تالک‌دار"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "بخش و کاربری در دستگاه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "قطعات سردخانه‌ای و کشوی یخچال",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نیاز فنی اصلی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "مقاومت ضربه در دمای پایین یا شفافیت"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "پلیمر پیشنهادی برای بررسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/family/polycarbonate",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "خانواده PC"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " و کوپلیمرهای PP"
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "بخش و کاربری در دستگاه: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "چرخ‌دنده، قفل و اجزای مکانیکی",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "نیاز فنی اصلی: ",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "اصطکاک کم و مقاومت سایشی"
+                },
+                {
+                  "type": "text",
+                  "text": " — "
+                },
+                {
+                  "type": "text",
+                  "text": "پلیمر پیشنهادی برای بررسی: ",
+                  "bold": true
+                },
+                {
+                  "type": "link",
+                  "url": "/materials/family/polyacetal",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "خانواده پلی‌استال (POM)"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "برای تصمیم‌گیری دقیق‌تر بین پلاستیک‌های استایرنی در بدنه و اجزای داخلی، "
+            },
+            {
+              "type": "link",
+              "url": "/articles/abs-vs-hips-vs-gpps-industrial-home-appliance-guide",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "مقاله مقایسه ABS، HIPS و GPPS"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " مقایسه کاملی ارائه می‌دهد."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "پایداری رنگ، براقیت و کنترل رطوبت در خط تولید"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در قطعات نمای بیرونی لوازم خانگی مثل پنل ماشین لباسشویی یا دستگیره‌های براق، یکنواختی رنگ و نبود رگه‌های سطحی بسیار مهم است. گرانول ABS و PC پیش از تزریق حتماً باید با خشک‌کن مناسب رطوبت‌گیری شوند تا رگه نقره‌ای و حباب ایجاد نشود. همچنین در قطعات سفید یا رنگی، انتخاب مستربچ سازگار با پایه پلیمر مانع از دوگانگی رنگ بین پارت‌های مختلف تولید می‌گردد."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "استاندارد سطح و بهداشت در قطعات آشپزخانه"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "در قطعاتی که با مواد غذایی یا آب آشامیدنی در تماس هستند، استفاده از مواد نو و رعایت بهداشت قالب و خط تولید ضروری است. جزئیات کامل را در "
+            },
+            {
+              "type": "link",
+              "url": "/articles/food-grade-plastic-kitchenware",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "مقاله پلاستیک مناسب ظروف غذا و آشپزخانه"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ببینید."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "همکاری با کارخانه ترنج پلاستیک"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "اگر تولیدکننده لوازم خانگی هستید و قالب آماده دارید، می‌توانید تولید قطعات خود را در بازه "
+            },
+            {
+              "type": "text",
+              "text": "۸۰ تا ۴۵۰ تن",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " (وزن "
+            },
+            {
+              "type": "text",
+              "text": "۵ تا ۱۵۰۰ گرم",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": ") به "
+            },
+            {
+              "type": "link",
+              "url": "/injection-molding",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "خدمات تزریق کارمزدی ترنج پلاستیک"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " بسپارید یا گرانول مورد نیازتان را از طریق "
+            },
+            {
+              "type": "link",
+              "url": "/inquiry/material",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "فرم استعلام مواد اولیه"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " استعلام بگیرید."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "راهنمای پخش‌کننده‌ها و بنکداران برای خرید عمده پلاسکو و دریافت کاتالوگ مستقیم از کارخانه",
+      "slug": "plasco-wholesale-distribution-and-catalog-order-guide",
+      "category_slug": "ordering-guide",
+      "contentType": "guide",
+      "expertiseLevel": "introductory",
+      "searchIntent": "commercial",
+      "focus_keyword": "خرید عمده پلاسکو مستقیم از کارخانه",
+      "tags": [
+        "پلاسکو-عمده",
+        "لوازم-آشپزخانه",
+        "خرید-عمده",
+        "فروش-کارخانه",
+        "سفارش-تولید"
+      ],
+      "summary": "چطور بنکداران، پخش‌کننده‌های استانی و فروشگاه‌های لوازم آشپزخانه می‌توانند کاتالوگ PDF محصولات پلاسکو ترنج را دانلود کنند و سفارش عمده خود را مستقیم از کارخانه با پیش‌فاکتور رسمی ثبت نمایند.",
+      "seo": {
+        "metaTitle": "خرید عمده پلاسکو مستقیم از کارخانه | ترنج پلاستیک",
+        "metaDescription": "راهنمای بنکداران برای خرید عمده پلاسکو مستقیم از کارخانه ترنج؛ دانلود کاتالوگ PDF بدون قیمت و ثبت استعلام با پیش‌فاکتور رسمی.",
+        "canonicalURL": "https://toranjplastic.ir/articles/plasco-wholesale-distribution-and-catalog-order-guide"
+      },
+      "image": "04-plasco-wholesale-catalog-cover.webp",
+      "image_alt": "کارتن‌های بسته‌بندی عمده و محصولات پلاستیکی نظم‌دهنده یخچال و ادویه‌پاش ترنج پلاستیک آماده ارسال روی پالت انبار کارخانه",
+      "faq": [
+        {
+          "question": "چطور می‌توانیم کاتالوگ محصولات پلاسکو ترنج پلاستیک را دانلود کنیم؟",
+          "answer": "در صفحه محصولات سایت می‌توانید مستقیم روی دکمه «دانلود کاتالوگ PDF محصولات» کلیک کنید تا فایل PDF شامل تصویر، نام، دسته‌بندی و خلاصه مشخصات محصولات منتشرشده را دریافت کنید."
+        },
+        {
+          "question": "چرا داخل سایت و کاتالوگ PDF قیمت درج نشده است؟",
+          "answer": "وب‌سایت ترنج پلاستیک فروشگاه تک‌فروشی آنلاین نیست؛ به دلیل نوسان قیمت مواد اولیه و تفاوت تیراژ و بسته‌بندی، قیمت روز پس از ثبت استعلام عمده در پیش‌فاکتور رسمی اعلام می‌شود."
+        },
+        {
+          "question": "آیا امکان خرید تکی یا خرده از کارخانه وجود دارد؟",
+          "answer": "خیر؛ فروش محصولات پلاسکو ترنج به‌صورت عمده برای بنکداران، پخش‌کننده‌ها و فروشگاه‌های لوازم خانگی انجام می‌شود."
+        },
+        {
+          "question": "حداقل تیراژ سفارش عمده پلاسکو چقدر است؟",
+          "answer": "تعداد در کارتن و حداقل سفارش هر محصول بسته به نوع کالا متفاوت است و هنگام بررسی استعلام توسط واحد فروش اطلاع‌رسانی می‌شود."
+        },
+        {
+          "question": "برای پیگیری وضعیت سفارش و دریافت پیش‌فاکتور PDF چه کنیم؟",
+          "answer": "پس از ثبت درخواست در فرم استعلام محصول، می‌توانید وضعیت سفارش و نسخه پیش‌فاکتور رسمی PDF خود را از پنل کاربری پیگیری و دانلود کنید."
+        }
+      ],
+      "references": [
+        {
+          "title": "صفحه فروش عمده محصولات پلاستیکی ترنج",
+          "url": "https://toranjplastic.ir/products",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "دانلود کاتالوگ PDF محصولات پلاسکو",
+          "url": "https://toranjplastic.ir/api/products/catalog.pdf",
+          "publisher": "Toranj Plastic"
+        },
+        {
+          "title": "راهنمای بسته‌بندی کارتن و ارسال عمده پلاسکو",
+          "url": "https://toranjplastic.ir/articles/wholesale-plasco-freight-shipping-carton-packaging-guide",
+          "publisher": "Toranj Plastic"
+        }
+      ],
+      "bodyBlocks": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "برای بنکداران، پخش‌کننده‌های استانی و مدیران خرید فروشگاه‌های لوازم خانگی، "
+            },
+            {
+              "type": "text",
+              "text": "خرید عمده پلاسکو مستقیم از کارخانه",
+              "bold": true
+            },
+            {
+              "type": "text",
+              "text": " به معنای حذف واسطه‌های میانی، ثبات کیفیت مواد اولیه و دسترسی مستقیم به خط تولید است. ترنج پلاستیک محصولات آشپزخانه و نظم‌دهنده‌های اختصاصی خود را مستقیم از کارخانه کهریزک (تهران) به‌صورت عمده عرضه می‌کند."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "گام اول: مشاهده و دانلود کاتالوگ PDF محصولات پلاسکو"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "پیش از تماس یا ثبت درخواست، می‌توانید همه محصولات فعال را در "
+            },
+            {
+              "type": "link",
+              "url": "/products",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "صفحه محصولات پلاسکو"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ببینید یا مستقیماً "
+            },
+            {
+              "type": "link",
+              "url": "/api/products/catalog.pdf",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "کاتالوگ PDF محصولات"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " را دانلود کنید تا تصویر، نام، دسته‌بندی و خلاصه مشخصات هر قلم را در تلفن همراه یا همراه با تیم فروش خود بررسی کنید. این فایل بدون قیمت تولید شده است تا به راحتی بتوانید اقلام مورد نیاز فروشگاه یا شبکه پخش خود را انتخاب نمایید."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 3,
+          "children": [
+            {
+              "type": "text",
+              "text": "محصولات شاخص خط تولید فعلی ترنج"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "link",
+                  "url": "/products/refrigerator-organizer",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "نظم‌دهنده یخچال شفاف"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "link",
+                  "url": "/products/spice-dispenser",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "نمک‌پاش و ادویه‌پاش پلاستیکی"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "link",
+                  "url": "/products/all-purpose-liquid-dispenser",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "مایع‌ریز و روغن‌ریز همه‌کاره ترنج"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "گام دوم: استعلام قیمت روز و دریافت پیش‌فاکتور رسمی"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "به دلیل فروش عمده B2B و تغییرات قیمت مواد پلیمری، قیمت‌ها به‌صورت آنلاین در سایت درج نمی‌شوند. فرآیند ثبت سفارش در سه مرحله ساده انجام می‌شود:"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "format": "unordered",
+          "children": [
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "ثبت استعلام عمده:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " اقلام انتخابی و تعداد کارتن یا تیراژ تقریبی را در "
+                },
+                {
+                  "type": "link",
+                  "url": "/inquiry/product",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "فرم استعلام محصول"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " ثبت کنید یا با شماره‌های واحد فروش ۰۹۱۳۲۰۷۵۹۲۵ و ۰۹۱۲۲۰۰۹۵۱۵ تماس بگیرید."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "بررسی و صدور پیش‌فاکتور رسمی:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " تیم فروش شرایط بسته‌بندی، قیمت روز و زمان تحویل را در قالب پیش‌فاکتور رسمی با فرمت PDF در پنل کاربری برایتان صادر می‌کند."
+                }
+              ]
+            },
+            {
+              "type": "list-item",
+              "children": [
+                {
+                  "type": "text",
+                  "text": "هماهنگی بارگیری و ارسال:",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": " نکات مربوط به چیدمان کارتن، پالت‌بندی و ارسال باربری بین‌شهری را می‌توانید در "
+                },
+                {
+                  "type": "link",
+                  "url": "/articles/wholesale-plasco-freight-shipping-carton-packaging-guide",
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "راهنمای بسته‌بندی کارتن و ارسال عمده پلاسکو"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " مطالعه کنید."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "چرا سفارش مستقیم از کارخانه برای بنکداران به‌صرفه‌تر است؟"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "علاوه بر حذف حاشیه سود واسطه‌ها، خرید مستقیم از کارخانه کهریزک باعث می‌شود در پارت‌های بعدی دقیقاً همان کیفیت مواد اولیه و یکنواختی رنگ را دریافت کنید و برای سفارش‌های مستمر استانی برنامه‌ریزی دقیق‌تری داشته باشید."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
