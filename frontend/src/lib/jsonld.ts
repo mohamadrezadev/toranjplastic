@@ -16,6 +16,7 @@ export function organizationJsonLd() {
     url: absoluteUrl("/"),
     email: "info@toranjplastic.com",
     logo: absoluteUrl("/icon-192.png"),
+    sameAs: ["https://www.instagram.com/toranjplasticir"],
     description: "تولید محصولات کاتالوگ اختصاصی، خدمات تزریق کارمزدی در کهریزک (با قالب مشتری) و تأمین مواد اولیه پلیمری.",
     address: {
       "@type": "PostalAddress",

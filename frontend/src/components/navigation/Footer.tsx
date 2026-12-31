@@ -99,6 +99,14 @@ export function Footer() {
                 </span>
               </div>
             </li>
+            <li>
+              <span className={styles.footerLabel}>اینستاگرام رسمی:</span>
+              <div>
+                <span dir="ltr">
+                  <ContactLink href="https://www.instagram.com/toranjplasticir">@toranjplasticir</ContactLink>
+                </span>
+              </div>
+            </li>
           </ul>
         </div>
 
